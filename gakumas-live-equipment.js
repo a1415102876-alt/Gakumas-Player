@@ -117,10 +117,15 @@ function radialTexture() {
 // flareScale. ProFlare's own canvas units are not recovered (the game renders flares in a
 // compute pass); FLARE_SIZE is matched to the reference video (fktn-001 38.3 s, back PAR stars).
 const FLARE_SIZE = 0.0016;
-// Overall flare brightness on top of ProFlare's own (also matched to the reference video).
-// Slightly under the old 0.8 star match so HDR bloom expands the cores less; atlas shapes
-// stay untouched (no depth occlusion — that erased the ProFlare elements).
-const FLARE_GAIN = 0.65;
+// Overall flare brightness on top of ProFlare's own. Below the old 0.8 star match so HDR bloom
+// expands cores less; atlas element shapes are unchanged.
+const FLARE_GAIN = 0.5;
+// Soft *source* occlusion (ProFlare-style): fade the whole flare from a multi-tap depth sample at
+// the lens. Do not cut sprites per fragment — that hollowed the atlas shapes. Authored live
+// fixtures usually leave RaycastPhysics / pixelBasedOcclusion off; this is the depth stand-in.
+const FLARE_OCC_RADIUS_UV = 0.014;
+const FLARE_OCC_BLEND = 1.0;
+const FLARE_OCC_BIAS = 0.35;
 const MAX_FLARE_ELEMENTS = 8;
 
 // Unity converts gamma colours set on materials/lights to linear; HDR values keep the curve.
@@ -131,6 +136,56 @@ const ADD_COLOR = { transparent: true, depthWrite: false, blending: THREE.Custom
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 // Same for textured glows, weighted by the texture's alpha.
 const ADD_TEXTURE = { ...ADD_COLOR, blendSrc: THREE.SrcAlphaFactor };
+
+/** Screen-space ProFlare sprite: depthTest off; whole-flare soft fade from lens visibility. */
+function createFlareMaterial(map, sharedDepth, occlusion) {
+    const material = new THREE.SpriteMaterial({
+        map, ...ADD_COLOR, sizeAttenuation: false, depthTest: false,
+    });
+    const uniforms = {
+        uSceneDepth: sharedDepth.uSceneDepth,
+        uDepthParams: sharedDepth.uDepthParams,
+        uLensUv: occlusion.uLensUv,
+        uLensDepth: occlusion.uLensDepth,
+        uOccRadius: occlusion.uOccRadius,
+        uOccBlend: occlusion.uOccBlend,
+        uOccBias: occlusion.uOccBias,
+    };
+    material.userData.flareOcclusion = uniforms;
+    material.onBeforeCompile = shader => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', `#include <common>
+uniform sampler2D uSceneDepth;
+uniform vec4 uDepthParams;
+uniform vec2 uLensUv;
+uniform float uLensDepth;
+uniform float uOccRadius;
+uniform float uOccBlend;
+uniform float uOccBias;`)
+            .replace(
+                'outgoingLight = diffuseColor.rgb;',
+                `float gkFlareVis = 1.0;
+if (uDepthParams.w > 0.5) {
+\tfloat vis = 0.0;
+\tvec2 tap[9];
+\ttap[0] = vec2(0.0);
+\ttap[1] = vec2(1.0, 0.0); tap[2] = vec2(-1.0, 0.0);
+\ttap[3] = vec2(0.0, 1.0); tap[4] = vec2(0.0, -1.0);
+\ttap[5] = vec2(0.707, 0.707); tap[6] = vec2(-0.707, 0.707);
+\ttap[7] = vec2(0.707, -0.707); tap[8] = vec2(-0.707, -0.707);
+\tfor (int i = 0; i < 9; i++) {
+\t\tfloat sceneDepth = texture2D(uSceneDepth, clamp(uLensUv + tap[i] * uOccRadius, 0.0, 1.0)).r;
+\t\tvis += smoothstep(uLensDepth - uOccBlend, uLensDepth + uOccBias, sceneDepth);
+\t}
+\tgkFlareVis = vis / 9.0;
+}
+outgoingLight = diffuseColor.rgb * gkFlareVis;`
+            );
+    };
+    material.customProgramCacheKey = () => 'gk-proflare-source-occ-v1';
+    return material;
+}
 
 export class LiveEquipmentRig {
     /** `baseUrl`: the live folder (flare atlas texture). */
@@ -280,12 +335,18 @@ export class LiveEquipmentRig {
                 // ProFlare draws its flares in screen space as an overlay: they keep their size
                 // with distance and are not cut per pixel by nearer geometry. A depth-tested
                 // screen-sized sprite at the lamp's depth gets hard edges from every nearer stand.
+                // Soft-occlude the whole flare from lens visibility instead (shared per lamp).
                 const count = Math.min(MAX_FLARE_ELEMENTS, Math.max(0, ...(fixture.flares || []).map(f => f?.elements?.length || 0)));
+                entry.flareOcclusion = {
+                    uLensUv: { value: new THREE.Vector2(0.5, 0.5) },
+                    uLensDepth: { value: 0 },
+                    uOccRadius: { value: FLARE_OCC_RADIUS_UV },
+                    uOccBlend: { value: FLARE_OCC_BLEND * this.units },
+                    uOccBias: { value: FLARE_OCC_BIAS * this.units },
+                };
                 entry.flareElements = [];
                 for (let i = 0; i < count; i += 1) {
-                    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-                        map: this.flareTexture, ...ADD_COLOR, sizeAttenuation: false, depthTest: false,
-                    }));
+                    const sprite = new THREE.Sprite(createFlareMaterial(this.flareTexture, this.beamShared, entry.flareOcclusion));
                     sprite.renderOrder = 12;
                     sprite.visible = false;
                     sprite.userData.gkNoVelocity = true;
@@ -490,6 +551,16 @@ export class LiveEquipmentRig {
             const ndc = this.scratch.ndc || (this.scratch.ndc = new THREE.Vector3());
             ndc.copy(lens).project(camera);
             const inFront = ndc.z < 1 && Math.abs(ndc.x) < 1.2 && Math.abs(ndc.y) < 1.2;
+            // Whole-flare source occlusion: multi-tap scene depth at the lens UV (same buffer as
+            // VLB). Brightness scales; atlas shapes stay intact.
+            const occ = entry.flareOcclusion;
+            if (occ) {
+                camera.updateMatrixWorld();
+                const lensView = this.scratch.lensView || (this.scratch.lensView = new THREE.Vector3());
+                lensView.copy(lens).applyMatrix4(camera.matrixWorldInverse);
+                occ.uLensUv.value.set(ndc.x * 0.5 + 0.5, ndc.y * 0.5 + 0.5);
+                occ.uLensDepth.value = -lensView.z;
+            }
             // sizeAttenuation off: sprite height in NDC = scale x projection[1][1]; NDC height is 2.
             const toNdc = 2 / camera.projectionMatrix.elements[5];
             const inverse = this.scratch.groupInverse || (this.scratch.groupInverse = new THREE.Matrix4());
