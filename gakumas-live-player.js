@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { BeatPlayerApp } from './beat-player.js?v=20261201-addlight-albedo';
 import { SCENE_IDOLS } from './scene-protocol.js?v=20261111-hkne-motions-v1';
 import { GakumasSceneStage } from './gakumas-scene.js?v=20261201-live-lights-24';
-import { LiveEquipmentRig } from './gakumas-live-equipment.js?v=20261201-flare-occ';
+import { LiveEquipmentRig } from './gakumas-live-equipment.js?v=20261201-flare-occ-v2';
 import { LiveVolumeTimeline } from './gakumas-live-volumes.js?v=20261130-volumes-v1';
 import { LiveMonitorCanvas, attachCanvasEmission, attachCanvasMonitor, createCanvasScreenMaterial } from './gakumas-live-monitor.js?v=20261201-monitor-video-v2';
 import { LiveDecoTimeline } from './gakumas-live-deco.js?v=20261201-deco-beams-v1';
