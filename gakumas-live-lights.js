@@ -53,7 +53,7 @@ const srgbToLinear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2
 const SPOTLIGHT_S_STAGE = 0.4;
 const Q_REAL_STAGE = 0.18;
 // One circular backlight halo (reference: white core behind the head, soft wrap on the silhouette).
-const HALO_SCREEN = 0.11;
+const HALO_SCREEN = 0.035;
 const HALO_BLEND = 12;
 
 function haloTexture() {
@@ -363,11 +363,15 @@ export class LiveStageLights {
         chosen.forEach((pick, index) => {
             const sprite = this.halos[index];
             sprite.position.copy(pick.light.position);
+            // Sprite is parented to the stage root, so scale is local. The opening frame blew out
+            // because a world-sized span was multiplied by the root's ~12.5 layout scale.
+            const rootScale = this.scratchScale || (this.scratchScale = new THREE.Vector3());
+            root.getWorldScale(rootScale);
             const span = pick.distance * HALO_SCREEN * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5);
-            sprite.scale.set(span, span, 1);
+            const local = span / Math.max(rootScale.y, 1e-4);
+            sprite.scale.set(local, local, 1);
             const peak = pick.peak;
-            const raw = peak * (String(pick.light.path).includes('SpotLight_S') || String(pick.light.path).includes('Spot Light_S') ? 1 / SPOTLIGHT_S_STAGE : 1);
-            const gain = Math.min(3.6, 1.1 + raw * 0.12) * pick.facing;
+            const gain = Math.min(0.55, 0.22 + peak * 0.04) * pick.facing;
             sprite.material.color.setRGB(
                 Math.min(pick.light.color[0] / peak, 1.4) * gain,
                 Math.min(pick.light.color[1] / peak, 1.4) * gain,
