@@ -534,6 +534,7 @@ export class LiveEquipmentRig {
             // VLB beams use). Keeps backlight bloom around the silhouette; dims over the idol.
             const occ = entry.flareOcclusion;
             if (occ) {
+                camera.updateMatrixWorld();
                 const lensView = this.scratch.lensView || (this.scratch.lensView = new THREE.Vector3());
                 lensView.copy(lens).applyMatrix4(camera.matrixWorldInverse);
                 occ.uLensDepth.value = -lensView.z;
