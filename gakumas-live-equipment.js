@@ -117,13 +117,10 @@ function radialTexture() {
 // flareScale. ProFlare's own canvas units are not recovered (the game renders flares in a
 // compute pass); FLARE_SIZE is matched to the reference video (fktn-001 38.3 s, back PAR stars).
 const FLARE_SIZE = 0.0016;
-// Overall flare brightness on top of ProFlare's own (matched to the reference video stars).
-const FLARE_GAIN = 0.75;
-// Per-pixel soft fade against the scene depth (same idea as VLB). Whole-flare lens occlusion
-// killed the backlight bloom the game keeps around the silhouette; sampling gl_FragCoord keeps
-// glow in the open sky/audience while dimming streaks that cross the idol. Blend is wide so
-// nearer stands do not cut hard steps the way a raw depthTest did.
-const FLARE_OCCLUSION_BLEND = 1.5;
+// Overall flare brightness on top of ProFlare's own (also matched to the reference video).
+// Slightly under the old 0.8 star match so HDR bloom expands the cores less; atlas shapes
+// stay untouched (no depth occlusion — that erased the ProFlare elements).
+const FLARE_GAIN = 0.65;
 const MAX_FLARE_ELEMENTS = 8;
 
 // Unity converts gamma colours set on materials/lights to linear; HDR values keep the curve.
@@ -134,40 +131,6 @@ const ADD_COLOR = { transparent: true, depthWrite: false, blending: THREE.Custom
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 // Same for textured glows, weighted by the texture's alpha.
 const ADD_TEXTURE = { ...ADD_COLOR, blendSrc: THREE.SrcAlphaFactor };
-
-/** Screen-space ProFlare sprite: depthTest off, soft per-pixel fade vs lens depth. */
-function createFlareMaterial(map, sharedDepth, occlusion) {
-    const material = new THREE.SpriteMaterial({
-        map, ...ADD_COLOR, sizeAttenuation: false, depthTest: false,
-    });
-    const uniforms = {
-        uSceneDepth: sharedDepth.uSceneDepth,
-        uDepthParams: sharedDepth.uDepthParams,
-        uLensDepth: occlusion.uLensDepth,
-        uOcclusionBlend: occlusion.uOcclusionBlend,
-    };
-    material.userData.flareOcclusion = uniforms;
-    material.onBeforeCompile = shader => {
-        Object.assign(shader.uniforms, uniforms);
-        shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', `#include <common>
-uniform sampler2D uSceneDepth;
-uniform vec4 uDepthParams;
-uniform float uLensDepth;
-uniform float uOcclusionBlend;`)
-            .replace(
-                'outgoingLight = diffuseColor.rgb;',
-                `float gkFlareOcc = 1.0;
-if (uDepthParams.w > 0.5 && uOcclusionBlend > 0.0) {
-\tfloat sceneDepth = texture2D(uSceneDepth, gl_FragCoord.xy * uDepthParams.xy).r;
-\tgkFlareOcc = clamp((sceneDepth - uLensDepth) / uOcclusionBlend, 0.0, 1.0);
-}
-outgoingLight = diffuseColor.rgb * gkFlareOcc;`
-            );
-    };
-    material.customProgramCacheKey = () => 'gk-proflare-occlusion-v2';
-    return material;
-}
 
 export class LiveEquipmentRig {
     /** `baseUrl`: the live folder (flare atlas texture). */
@@ -317,15 +280,12 @@ export class LiveEquipmentRig {
                 // ProFlare draws its flares in screen space as an overlay: they keep their size
                 // with distance and are not cut per pixel by nearer geometry. A depth-tested
                 // screen-sized sprite at the lamp's depth gets hard edges from every nearer stand.
-                // Soft-occlude the whole flare from the lens depth sample instead (shared per lamp).
                 const count = Math.min(MAX_FLARE_ELEMENTS, Math.max(0, ...(fixture.flares || []).map(f => f?.elements?.length || 0)));
-                entry.flareOcclusion = {
-                    uLensDepth: { value: 0 },
-                    uOcclusionBlend: { value: FLARE_OCCLUSION_BLEND * this.units },
-                };
                 entry.flareElements = [];
                 for (let i = 0; i < count; i += 1) {
-                    const sprite = new THREE.Sprite(createFlareMaterial(this.flareTexture, this.beamShared, entry.flareOcclusion));
+                    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                        map: this.flareTexture, ...ADD_COLOR, sizeAttenuation: false, depthTest: false,
+                    }));
                     sprite.renderOrder = 12;
                     sprite.visible = false;
                     sprite.userData.gkNoVelocity = true;
@@ -530,15 +490,6 @@ export class LiveEquipmentRig {
             const ndc = this.scratch.ndc || (this.scratch.ndc = new THREE.Vector3());
             ndc.copy(lens).project(camera);
             const inFront = ndc.z < 1 && Math.abs(ndc.x) < 1.2 && Math.abs(ndc.y) < 1.2;
-            // Soft per-pixel occlusion compares each fragment to this lens eye depth (same buffer
-            // VLB beams use). Keeps backlight bloom around the silhouette; dims over the idol.
-            const occ = entry.flareOcclusion;
-            if (occ) {
-                camera.updateMatrixWorld();
-                const lensView = this.scratch.lensView || (this.scratch.lensView = new THREE.Vector3());
-                lensView.copy(lens).applyMatrix4(camera.matrixWorldInverse);
-                occ.uLensDepth.value = -lensView.z;
-            }
             // sizeAttenuation off: sprite height in NDC = scale x projection[1][1]; NDC height is 2.
             const toNdc = 2 / camera.projectionMatrix.elements[5];
             const inverse = this.scratch.groupInverse || (this.scratch.groupInverse = new THREE.Matrix4());
