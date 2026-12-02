@@ -99,5 +99,5 @@ test('settings markup exposes a saved horizontal dialogue font-size control', ()
   const html = fs.readFileSync(new URL('../sandbox-home.html', import.meta.url), 'utf8');
   assert.match(html, /id="sandboxDialogueFontSize"[^>]*type="range"/);
   assert.match(html, /id="sandboxDialogueFontSizeValue"/);
-  assert.match(html, /sandbox-home\.js\?v=20261202-live-remote/);
+  assert.match(html, /sandbox-home\.js\?v=20261202-profile-bytes/);
 });

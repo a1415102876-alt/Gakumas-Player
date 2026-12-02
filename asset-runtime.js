@@ -23,7 +23,7 @@ async function probeLocalMirror() {
 }
 export function loadResourceLibrary() {
     libraryPromise ||= Promise.all([
-        ...['library.json?v=20261119-agitato', 'gakumas-motion-map.json?v=20261111-hkne-motions-v1', 'resource-manifest.json?v=20261202-secondary-profiles']
+        ...['library.json?v=20261119-agitato', 'gakumas-motion-map.json?v=20261111-hkne-motions-v1', 'resource-manifest.json?v=20261202-profile-bytes']
             .map(name => json(new URL(name, ROOT))),
         probeLocalMirror(),
         // Exported costumes (optional): merged as extra packs, assets and profiles.

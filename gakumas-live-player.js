@@ -18,7 +18,7 @@
 // URL: ?live=<id> or ?data=<folder or URL with live.json>&costume=<costume>&quality=high
 // With neither, the song is fktn-001 on the public R2 copy (gakumas-live/<id>/).
 import * as THREE from 'three';
-import { BeatPlayerApp } from './beat-player.js?v=20261202-idol-no-camera-cull';
+import { BeatPlayerApp } from './beat-player.js?v=20261202-profile-bytes';
 import { SCENE_IDOLS } from './scene-protocol.js?v=20261111-hkne-motions-v1';
 import { GakumasSceneStage } from './gakumas-scene.js?v=20261201-live-lights-24';
 import { LiveEquipmentRig } from './gakumas-live-equipment.js?v=20261202-lasers-2';

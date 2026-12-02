@@ -1,5 +1,5 @@
-import { BeatPlayerApp } from './beat-player.js?v=20261120-kllj-agitato-specular';
-import { loadResourceLibrary } from './asset-runtime.js?v=20261202-secondary-profiles';
+import { BeatPlayerApp } from './beat-player.js?v=20261202-profile-bytes';
+import { loadResourceLibrary } from './asset-runtime.js?v=20261202-profile-bytes';
 import { resourceCatalog } from './dialogue-asset-plan.js?v=20261119-agitato';
 import { motionAvailability } from './library-client.js?v=20261017-browser-cache-v1';
 import { indexMotionFiles } from './core.js?v=20261011-stage-cue-rules-v4';

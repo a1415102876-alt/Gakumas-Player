@@ -1,5 +1,5 @@
-import { BeatPlayerApp } from '../beat-player.js?v=20261202-sandbox-migrate-v1';
-import { setLivePictureOptions } from '../live-portrait.js?v=20261202-idol-no-camera-cull';
+import { BeatPlayerApp } from '../beat-player.js?v=20261202-profile-bytes';
+import { setLivePictureOptions } from '../live-portrait.js?v=20261202-profile-bytes';
 import { beatActorId } from '../beat-player-core.js?v=20261112-custom-bg-transition-v1';
 import { advanceSandboxMinutes, applyStoryMinutes, buildSandboxSnapshot, createSandboxState, parseSandboxAdvance, parseSandboxClockSet, parseTimeMark, setSandboxClock, validateAction } from './sandbox-core.js?v=20261202-save-export-v1';
 import { buildActionBeat, runSandboxAction } from './sandbox-beat.js?v=20261125-calendar-v1';

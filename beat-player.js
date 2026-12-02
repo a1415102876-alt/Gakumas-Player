@@ -1,5 +1,5 @@
 import { createExportedBeatVoiceCache } from './beat-local-jobs.js';
-import { createSceneDirector } from './live-portrait.js?v=20261202-live-merge';
+import { createSceneDirector } from './live-portrait.js?v=20261202-profile-bytes';
 import { resolveSharedStageMode } from './stage-mode.js?v=20261112-single-renderer-v1';
 import { performanceRecommendations } from './performance-monitor-core.js?v=20261030-perf-diagnostic-v2';
 import { sceneIdolId } from './scene-protocol.js?v=20261111-hkne-motions-v1';
@@ -14,9 +14,9 @@ import { BEAT_BACKGROUND_NAMES, backgroundAssetUrl, preloadBackgrounds } from '.
 import { TtsLipSyncAnalyzer } from './tts-lip-sync.js?v=20261107-surprise-mouth-v1';
 import { BeatAudioPlayback } from './beat-audio-playback.js';
 import { readBeatAudioVolumes } from './beat-audio.js';
-import { loadResourceLibrary, ResourceSession } from './asset-runtime.js?v=20261202-secondary-profiles';
+import { loadResourceLibrary, ResourceSession } from './asset-runtime.js?v=20261202-profile-bytes';
 import { buildDialogueAssetPlan } from './dialogue-asset-plan.js?v=20261202-live-merge';
-import { createResourceLoading } from './resource-loading.js';
+import { createResourceLoading } from './resource-loading.js?v=20261202-profile-bytes';
 import { ResourceBarrier } from './resource-barrier.js';
 import { buildChatPrompt, createChatBridge, normalizeChatReply } from './beat-chat.js?v=producer-voice-v1';
 import { estimateTypewriterDuration, isProducerSpeaker, typewriterDelayMs, TYPEWRITER_DEFAULTS } from './dialogue-reveal.js?v=producer-voice-v1';

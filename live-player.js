@@ -7,7 +7,7 @@
 // stage/stage.glb, audio.wav. URL: ?data=<folder>&cast=fktn,hski,ttmr,kllj
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { BeatPlayerApp } from './beat-player.js?v=20261120-kllj-agitato-specular';
+import { BeatPlayerApp } from './beat-player.js?v=20261202-profile-bytes';
 import { SCENE_IDOLS } from './scene-protocol.js?v=20261111-hkne-motions-v1';
 import { activeClip, StageTimeline } from './live-stage-timeline.js?v=20261123-float-v1';
 import { LiveScreenVideos } from './live-screen-video.js?v=20261120-aiknow-screen-video-v1';
@@ -23,7 +23,7 @@ import { LiveParticleSim } from './live-particle-sim.js?v=20261123-particle-sim-
 import { scenePost } from './gakumas-scene-core.js?v=20261123-scsp-bloom-cover';
 import { createFaceExpressionTrack, createMouthTrack, LiveFaceRig } from './scsp-live-expression.js?v=20261117-scsp-face-v2';
 import { parseLiveCast, parseLiveCostumes, liveCostumeOptions, isValidLiveCast, isValidLiveCostumes, buildLiveCastUrl } from './live-cast.js?v=20261123-live-outfits';
-import { loadResourceLibrary } from './asset-runtime.js?v=20261202-secondary-profiles';
+import { loadResourceLibrary } from './asset-runtime.js?v=20261202-profile-bytes';
 import { exportedOutfits, OUTFIT_GROUPS } from './outfit-library.js?v=20261123-outfits';
 import { createLiveExportLayout, LIVE_EXPORT_FPS, LIVE_EXPORT_HEIGHT, LIVE_EXPORT_WIDTH, makeIvfFrame, makeIvfHeader } from './live-export-format.js?v=20261118-export-layout-v1';
 

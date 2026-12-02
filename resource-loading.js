@@ -1,4 +1,4 @@
-import { resourceStore } from './asset-runtime.js?v=20261202-secondary-profiles';
+import { resourceStore } from './asset-runtime.js?v=20261202-profile-bytes';
 
 const mb = bytes => (Number(bytes || 0) / 1024 ** 2).toFixed(1);
 export function resourceProgressText(progress = {}) {

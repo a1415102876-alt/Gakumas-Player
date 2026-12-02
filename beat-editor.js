@@ -1,6 +1,6 @@
 import { beatVoiceFingerprint, canExportBeatVoice, getExportedBeatVoice, listBeatJobs, listExportedBeatVoices, loadBeatJob, normalizeBeatJobName, saveBeatJob, synthesizeBeatVoice, writeExportedBeatVoice } from './beat-local-jobs.js';
 import { actorPoseFromObject, cameraPoseFromObject } from './scene-free-look.js?v=20261102-actor-pose-v1';
-import { BeatPlayerApp } from './beat-player.js?v=20261202-live-merge';
+import { BeatPlayerApp } from './beat-player.js?v=20261202-profile-bytes';
 import { beatBackgroundLabel } from './beat-background-labels.js';
 import { BEAT_BGM_STOP, loadBeatAudioCatalog } from './beat-audio.js';
 import { BEAT_BACKGROUND_NAMES } from './beat-backgrounds.js?v=20261017-browser-cache-v1';
