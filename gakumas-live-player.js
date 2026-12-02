@@ -17,29 +17,40 @@
 //
 // URL: ?data=<folder with live.json>&costume=<costume>&quality=high
 import * as THREE from 'three';
-import { BeatPlayerApp } from './beat-player.js?v=20261201-addlight-albedo';
+import { BeatPlayerApp } from './beat-player.js?v=20261202-idol-no-camera-cull';
 import { SCENE_IDOLS } from './scene-protocol.js?v=20261111-hkne-motions-v1';
 import { GakumasSceneStage } from './gakumas-scene.js?v=20261201-live-lights-24';
-import { LiveEquipmentRig } from './gakumas-live-equipment.js?v=20261201-flare-source-occ';
-import { LiveVolumeTimeline } from './gakumas-live-volumes.js?v=20261130-volumes-v1';
-import { LiveMonitorCanvas, attachCanvasEmission, attachCanvasMonitor, createCanvasScreenMaterial } from './gakumas-live-monitor.js?v=20261201-monitor-video-v2';
+import { LiveEquipmentRig } from './gakumas-live-equipment.js?v=20261202-lasers-2';
+import { LiveVolumeTimeline } from './gakumas-live-volumes.js?v=20261202-timed-volumes';
+import { LiveMonitorCanvas, attachCanvasEmission, attachCanvasMonitor, attachPrefabCanvasEmission, createCanvasScreenMaterial } from './gakumas-live-monitor.js?v=20261202-prefab-canvas-emission-2';
 import { LiveDecoTimeline } from './gakumas-live-deco.js?v=20261201-deco-beams-v1';
 import { LivePlanarReflections } from './gakumas-live-reflection.js?v=20261201-planar-lights-v1';
-import { LiveCrowd } from './gakumas-live-crowd.js?v=20261201-crowd-hide-near-v3';
+import { LiveCrowd } from './gakumas-live-crowd.js?v=20261202-crowd-facing-v1';
+import { BokehDepthOfField, dofCurve } from './gakumas-bokeh-dof.js?v=20261202-vldof-v3';
+import { applyStageMaterialsToProps, averageProbeSH, crowdStageMaterial } from './gakumas-live-stage-materials.js?v=20261202-crowd-hide-audience-only';
 import { LiveEffects } from './gakumas-live-effects.js?v=20261201-effects-v7';
-import { LiveStageLights } from './gakumas-live-lights.js?v=20261201-halo-scale';
+import { LiveStageLights } from './gakumas-live-lights.js?v=20261202-no-backlight-disc';
 import { LiveActorShadow } from './gakumas-live-actor-shadow.js?v=20261201-actor-shadow-v2';
-import { LiveActorProps } from './gakumas-live-actor-props.js?v=20261201-actor-props-v2';
+import { LiveActorProps } from './gakumas-live-actor-props.js?v=20261202-node-matrix';
 import { sceneActorLight, sceneDepthFog, scenePost, sceneSphereFog } from './gakumas-scene-core.js?v=20261201-actor-light-raw';
 
 const params = new URLSearchParams(location.search);
 const DATA = (params.get('data') || './output/gakumas-live/fktn-001/').replace(/\/?$/, '/');
-// ?costume= wins; otherwise the costume convert_live.py recorded in live.json.
-let COSTUME = params.get('costume') || 'Default';
+const EMBED = params.get('embed') === '1';
+const AUTOPLAY = params.get('autoplay') === '1';
+// ?costume= wins (including Default / Solo1 / outfit:<key>); otherwise live.json's costume.
+const rawCostumeParam = String(params.get('costume') || '').trim().replace(/^outfit:/i, '');
+let COSTUME = rawCostumeParam || 'Default';
 const HIGH_QUALITY = params.get('quality') === 'high';
 const NAME_BY_ID = Object.fromEntries(Object.entries(SCENE_IDOLS).map(([name, id]) => [id, name]));
 const qs = id => document.getElementById(id);
 const status = message => { qs('glStatus').textContent = message; qs('glStatus').hidden = !message; };
+function notifyParent(type, detail = {}) {
+    if (!EMBED || !window.parent || window.parent === window) return;
+    try {
+        window.parent.postMessage({ source: 'gakumas-live', type, ...detail }, '*');
+    } catch { /* ignore cross-origin postMessage errors */ }
+}
 
 const elements = {
     stage: qs('glStage'), background: qs('glBackground'), script: qs('glScript'),
@@ -167,12 +178,17 @@ function takeOverMotion(player, clip) {
 const live = await fetch(DATA + 'live.json').then(response => {
     if (!response.ok) throw new Error(`live.json ${response.status}`);
     return response.json();
-}).catch(error => { status('无法载入 Live 清单，请检查 ?data= 路径。'); throw error; });
+}).catch(error => {
+    status('无法载入 Live 清单，请检查 ?data= 路径。');
+    notifyParent('liveError', { message: '无法载入 Live 清单，请检查 Live 资源路径。' });
+    throw error;
+});
 if (live.format !== 'gakumas-live/1' || !live.actors?.length) {
     status('这不是学马仕 Live 数据（gakumas-live/1）。');
+    notifyParent('liveError', { message: 'Live 数据格式不受支持。' });
     throw new Error('unexpected live.json');
 }
-if (!params.get('costume') && live.costume) COSTUME = live.costume;
+if (!rawCostumeParam && live.costume) COSTUME = live.costume;
 const camera = await (await fetch(DATA + live.camera)).json();
 qs('glSeek').max = String(live.duration);
 document.title = `Live ${live.live}`;
@@ -191,7 +207,11 @@ do {
     ok = await promise;
 } while (!ok && promise !== app.preloadPromise);
 app.stop?.();
-if (!ok) { status('偶像模型没有加载成功，请刷新重试。'); throw new Error('preload failed'); }
+if (!ok) {
+    status('偶像模型没有加载成功，请刷新重试。');
+    notifyParent('liveError', { message: '偶像模型没有加载成功，请重试。' });
+    throw new Error('preload failed');
+}
 app.scenePool?.present?.('', null);
 app.applyBackground?.({ background: '' });
 
@@ -236,6 +256,17 @@ for (const actor of live.actors) {
 }
 if (!actors.length) { status('没有可用的偶像。'); throw new Error('no actors'); }
 const host = actors[0];
+const sharedStage = app.director.stage;
+// Drive animation, secondary motion and stage composition from this page's own
+// single RAF loop so the rendered pose and secondary motion never drift a frame
+// apart (and each frame only composes once).
+sharedStage?.pauseLoop?.();
+for (const actor of actors) {
+    if (actor.player.physicsProxy) {
+        actor.player.physicsProxy.dispose();
+        actor.player.physicsProxy = null;
+    }
+}
 
 status('正在加载舞台…');
 let stage = null;
@@ -274,6 +305,8 @@ if (sceneRoot && live.equipment) {
             const props = await (await fetch(DATA + live.props)).json();
             const buffer = await (await fetch(DATA + live.props.replace(/[^/]*$/, '') + props.file)).arrayBuffer();
             qs('glStage').dataset.liveProps = String(rig.setProps(props, new Float32Array(buffer)));
+            // Moving stage objects (kllj-001's lifts: the floor when lowered) in the stage's light.
+            if (stage) qs('glStage').dataset.liveStageLitProps = String(await applyStageMaterialsToProps(stage, rig, props.roots || []));
         }
     } catch (error) {
         console.warn('[GakumasLive] equipment failed', error);
@@ -398,6 +431,10 @@ if (stage && live.monitor) {
         }
         qs('glStage').dataset.liveScreens = String(screens);
         if (screens) monitor.renderChara = renderMonitorChara;
+        // CanvasEmission meshes on the prefab (kllj-001's elevator LED rims).
+        if (rig?.prefab) {
+            qs('glStage').dataset.livePrefabCanvas = String(await attachPrefabCanvasEmission(rig.prefab, rig.prefabParser, data, base, monitor.target.texture));
+        }
     } catch (error) {
         console.warn('[GakumasLive] monitor canvas failed', error);
         monitor = null;
@@ -424,7 +461,28 @@ let crowd = null;
 if (sceneRoot && live.crowd) {
     try {
         const data = await (await fetch(DATA + live.crowd)).json();
-        crowd = new LiveCrowd(data);
+        // Textured, stage-lit bodies (crowd.json variants carry the albedo); the game's crowd is
+        // lit like the seats around it, near black except where the lights reach.
+        let createBodyMaterial = null;
+        if (stage && data.variants?.some(variant => variant.material?.map)) {
+            const crowdBase = DATA + live.crowd.replace(/[^/]*$/, '');
+            const loader = new THREE.TextureLoader();
+            const maps = new Map();
+            // The crowd rings the stage: its centre is the lit stage, so average the probes
+            // where people stand (~1 in 40) instead (kllj-001: 0.07 there vs 0.52 at the centre).
+            const step = Math.max(1, Math.floor(data.people.length / 250));
+            const crowdSH = averageProbeSH(stage, data.people.filter((_, i) => i % step === 0).map(person => [person[0], person[1] + 1, person[2]]));
+            createBodyMaterial = ({ material, bones, boneCount, cameraLocal, hideRadius }) => {
+                if (!material?.map) return null;
+                if (!maps.has(material.map)) {
+                    const texture = loader.load(crowdBase + material.map);
+                    texture.colorSpace = THREE.SRGBColorSpace;
+                    maps.set(material.map, texture);
+                }
+                return crowdStageMaterial(stage, { map: maps.get(material.map), color: material.color, bones, boneCount, cameraLocal, hideRadius, sh: crowdSH });
+            };
+        }
+        crowd = new LiveCrowd(data, { createBodyMaterial });
         sceneRoot.add(crowd.group);
         qs('glStage').dataset.liveCrowd = String(data.people.length);
     } catch (error) {
@@ -520,10 +578,10 @@ function applyStageLights(time) {
     }
     const camera = host.player.camera;
     const cameraPoint = camera ? cameraStage.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(stageInverse) : null;
-    stageLights.update(stage, time, { head, camera, cameraStage: cameraPoint });
+    const hips = hipsBone ? hipsStage.setFromMatrixPosition(hipsBone.matrixWorld).applyMatrix4(stageInverse) : head;
+    stageLights.update(stage, time, { head, hips, camera, cameraStage: cameraPoint });
     // The idol is lit by the same real-time lights (additional lights, URP attenuation),
     // ranked at her hips, times the volume's additiveLightScale.
-    const hips = hipsBone ? hipsStage.setFromMatrixPosition(hipsBone.matrixWorld).applyMatrix4(stageInverse) : head;
     stage.sceneLightEntries = stageLights.actorEntries(hips || head);
 }
 
@@ -674,11 +732,51 @@ void main() {
     rig.setSceneDepth(depthCopy.target.texture, width, height);
 }
 
-function applyFrame(time) {
+// VLDOF (gakumas-bokeh-dof.js): the volume's settings, focused like VLCinemachineFocusPoint at
+// |camera - target| + offset (the idol's head for VirtualActor targets, an exported point for
+// the others, the volume's focalPoint when the vcam has no target).
+const bokehDof = new BokehDepthOfField();
+const focusPoint = new THREE.Vector3();
+const focusCamera = new THREE.Vector3();
+function applyDepthOfField(resolved, pose) {
+    const post = host.player.postPass;
+    if (!post) return;
+    post.bokehDof = bokehDof;
+    const dof = resolved?.activeComponents?.VLDOF ? resolved.stack.VLDOF : null;
+    const cut = pose && camera.cuts?.[pose.cut];
+    const view = host.player.camera;
+    if (!dof || !cut || !view || !sceneRoot) {
+        bokehDof.settings = null;
+        return;
+    }
+    sceneRoot.matrixWorld.decompose(rootPos, rootQuat, rootScale);
+    const scale = rootScale.x || 1;
+    let focus = Number(dof.focalPoint) || 0;
+    let target = null;
+    if (cut.focus_target?.startsWith('VirtualActor') && headBone) {
+        headBone.updateWorldMatrix(true, false);
+        target = focusPoint.setFromMatrixPosition(headBone.matrixWorld);
+    } else if (cut.focus_position) {
+        target = unityPointToStage(cut.focus_position[0], cut.focus_position[1], cut.focus_position[2], focusPoint);
+    }
+    if (target) {
+        view.updateMatrixWorld();
+        focus = Math.max(0, focusCamera.setFromMatrixPosition(view.matrixWorld).distanceTo(target) / scale + (Number(cut.focus_offset) || 0));
+    }
+    const near = Number(cut.near) || 0.1;
+    const far = Number(cut.far) || 1000;
+    const curve = dofCurve(dof, { focus, near, far, focalLength: pose.focal });
+    bokehDof.settings = curve ? { dof, ...curve, farDepth: far * scale, unit: scale, focus } : null;
+}
+
+function applyFrame(time, { physicsStep = 0, resetPhysics = false } = {}) {
     copySceneDepth();
     const frame = Math.min(Math.max(Math.round(time * live.fps), 0), live.frames - 1);
     const baseYaw = rootYawDegrees();
     for (const actor of actors) {
+        if (actor.player.secondaryMotionBound) {
+            actor.player.secondaryMotion.restoreBeforeAnimation?.();
+        }
         const root = actor.data.root;
         if (root?.position) {
             const p = root.position;
@@ -707,6 +805,16 @@ function applyFrame(time) {
             actor.action.time = Math.min(time, actor.action.getClip().duration);
             actor.player.animationMixer.update(0);
         }
+        if (actor.player.secondaryMotionBound) {
+            actor.player.model?.updateWorldMatrix?.(true, false);
+            if (resetPhysics) {
+                actor.player.secondaryMotion.reset();
+                actor.player.secondaryMotion.update(physicsStep > 0 ? physicsStep : 1 / 60, { maxFixedSteps: 1, dropRemainder: true });
+            } else if (physicsStep > 0) {
+                actor.player.secondaryMotion.update(physicsStep);
+            }
+        }
+        actor.player.facialEffects?.update?.();
         actor.applyFace?.(time);
     }
     actorProps?.update(time, actorPropTargets);
@@ -716,35 +824,98 @@ function applyFrame(time) {
     }
     rig?.update(time, host.player.camera);
     applyStageLights(time);
-    applyActorShadow(applyVolumes(time));
+    const resolvedVolumes = applyVolumes(time);
+    applyActorShadow(resolvedVolumes);
+    applyDepthOfField(resolvedVolumes, pose);
     applyDeco(time);
     effects?.update(time, host.player.camera);
     if (monitor && host.player.renderer) monitor.update(host.player.renderer, time);
     renderReflections();
-    for (const actor of actors) actor.player.renderFrame?.();
+    if (sharedStage) sharedStage.compose();
+    else for (const actor of actors) actor.player.renderFrame?.();
     qs('glTime').textContent = `${fmt(time)} / ${fmt(live.duration)}  ·  镜头 ${pose ? pose.cut + 1 : '-'}/${camera.cuts.length}`;
     if (!scrubbing) seek.value = String(time);
 }
 
-function tick() {
-    applyFrame(liveFromAudio(audio.currentTime));
+let lastTickMs = 0;
+let lastAppliedTime = null;
+function tick(now) {
+    const dt = lastTickMs > 0 ? Math.min(Math.max((now - lastTickMs) / 1000, 0), 0.05) : 0;
+    lastTickMs = now;
+    if (!scrubbing) {
+        const time = liveFromAudio(audio.currentTime);
+        const jumped = lastAppliedTime === null || Math.abs(time - lastAppliedTime) > 0.25;
+        applyFrame(time, { physicsStep: jumped ? 0 : dt, resetPhysics: jumped });
+        lastAppliedTime = time;
+    }
     requestAnimationFrame(tick);
 }
 
+let finishedNotified = false;
+function emitLiveEnded(completed) {
+    if (!EMBED || finishedNotified) return;
+    finishedNotified = true;
+    audio.pause();
+    playButton.textContent = '播放';
+    notifyParent('liveEnded', {
+        live: live.live,
+        completed: Boolean(completed),
+        currentTime: Number(audio.currentTime) || 0,
+        duration: Number(live.duration) || 0,
+    });
+}
+
+const finishButton = qs('glFinish');
+const autoplayGate = qs('glAutoplayGate');
+const autoplayBtn = qs('glAutoplayBtn');
+if (EMBED && finishButton) {
+    finishButton.hidden = false;
+    finishButton.addEventListener('click', () => emitLiveEnded(false));
+}
+async function startLivePlayback() {
+    try {
+        await audio.play();
+        playButton.textContent = '暂停';
+        if (autoplayGate) autoplayGate.hidden = true;
+        return true;
+    } catch {
+        playButton.textContent = '播放';
+        if (EMBED && autoplayGate) autoplayGate.hidden = false;
+        return false;
+    }
+}
+if (autoplayBtn) {
+    autoplayBtn.addEventListener('click', () => { void startLivePlayback(); });
+}
+
 playButton.addEventListener('click', () => {
-    if (audio.paused) { void audio.play(); playButton.textContent = '暂停'; } else { audio.pause(); playButton.textContent = '播放'; }
+    if (audio.paused) { void startLivePlayback(); } else { audio.pause(); playButton.textContent = '播放'; }
 });
 seek.addEventListener('input', () => {
     scrubbing = true;
     const time = Number(seek.value) || 0;
     audio.currentTime = audioFromLive(time);
-    applyFrame(time);
+    applyFrame(time, { resetPhysics: true });
+    lastAppliedTime = time;
 });
-seek.addEventListener('change', () => { scrubbing = false; });
-audio.addEventListener('ended', () => { playButton.textContent = '播放'; });
+seek.addEventListener('change', () => {
+    scrubbing = false;
+    const time = Number(seek.value) || 0;
+    applyFrame(time, { resetPhysics: true });
+    lastAppliedTime = time;
+});
+audio.addEventListener('ended', () => {
+    playButton.textContent = '播放';
+    if (EMBED && !finishedNotified) {
+        status('演出结束！正在宣布结果…');
+        setTimeout(() => emitLiveEnded(true), 900);
+    }
+});
 const start = Number(params.get('t'));
 if (Number.isFinite(start) && start > 0) audio.currentTime = audioFromLive(start);
 playButton.disabled = false;
 status('');
-window.gakumasLive = { live, camera, actors, stage, rig, crowd, effects, volumeTimeline, decoTimeline, monitor, reflections, stageLights, actorShadow, actorProps, audio, applyFrame, cameraAt, liveFromAudio, audioFromLive };
+notifyParent('liveReady', { live: live.live, duration: Number(live.duration) || 0, costume: COSTUME, idol: live.actors[0]?.idol || '' });
+if (AUTOPLAY) void startLivePlayback();
+window.gakumasLive = { bokehDof, live, camera, actors, stage, rig, crowd, effects, volumeTimeline, decoTimeline, monitor, reflections, stageLights, actorShadow, actorProps, audio, applyFrame, cameraAt, liveFromAudio, audioFromLive };
 requestAnimationFrame(tick);

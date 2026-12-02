@@ -21615,69 +21615,8 @@
       "_quartzDriverFrillJobBones": "capture-array-empty",
       "_quartzDriverWaistJobBones": "capture-array-empty"
     }
-  },
+  },
   "hairRootColliderSkip": [
-    {
-      "particles": [
-        "LeftSubHair1_S",
-        "LeftHair1_S",
-        "LeftBackHair1_S"
-      ],
-      "colliders": [
-        "Spine2",
-        "LeftShoulder"
-      ]
-    },
-    {
-      "particles": [
-        "RightSubHair1_S",
-        "RightHair1_S",
-        "RightBackHair1_S"
-      ],
-      "colliders": [
-        "Spine2",
-        "RightShoulder"
-      ]
-    },
-    {
-      "particles": [
-        "LeftSideHair1_S",
-        "LeftSideHair2_S",
-        "LeftSideHair3_S",
-        "LeftSideHair4_S",
-        "LeftSideHair5_S",
-        "LeftSideHair6_S",
-        "LeftSideHair7_S_End",
-        "LeftSideSubHair1_S",
-        "LeftSideSubHair2_S",
-        "LeftSideSubHair3_S",
-        "LeftSideSubHair4_S",
-        "LeftSideSubHair5_S_End"
-      ],
-      "colliders": [
-        "Spine2",
-        "LeftShoulder"
-      ]
-    },
-    {
-      "particles": [
-        "RightSideHair1_S",
-        "RightSideHair2_S",
-        "RightSideHair3_S",
-        "RightSideHair4_S",
-        "RightSideHair5_S",
-        "RightSideHair6_S",
-        "RightSideHair7_S_End",
-        "RightSideSubHair1_S",
-        "RightSideSubHair2_S",
-        "RightSideSubHair3_S",
-        "RightSideSubHair4_S_End"
-      ],
-      "colliders": [
-        "Spine2",
-        "RightShoulder"
-      ]
-    },
     {
       "particles": [
         "RightSideSubHair3_S",
@@ -21712,6 +21651,31 @@
     "Rear-hair rotations over 15 degrees per step changed from 5145 to 39 with this profile configuration; all configured springs resolved and the replay had no resets.",
     "The pair-specific arm exclusions target measured excessive contacts only. Other hand and forearm contacts remain active.",
     "This profile adaptation does not claim equivalence to the native Unity secondary-motion solver.",
-    "Replay GLB: E:/gakumas-pmx-workflow/output/ssmk-schl-0000/ssmk-schl-0000.glb"
+    "Replay GLB: E:/gakumas-pmx-workflow/output/ssmk-schl-0000/ssmk-schl-0000.glb",
+    "Hair contact adaptation (2026-11-19): stableHairContacts keeps hair angle limits during contact; hairStaticCollisionMargin adds 1.5 cm against Head_Face (cheek skin sits up to 2 cm outside the capsule); hairContactHistoryColliders resolves body contacts on the particle's previous side instead of the rest side (stops strands being kicked through shoulders/neck). Checked by replaying the idol's story VMDs.",
+    "Torso/shoulder hairRootColliderSkip removed (2026-11-19): side hair no longer passes through Spine2/shoulders; the rear-hair kick it hid is handled by hairContactHistoryColliders. Hand/forearm pair skips kept."
+  ],
+  "stableHairContacts": true,
+  "hairStaticCollisionMargin": {
+    "colliders": [
+      "Head_Face"
+    ],
+    "meters": 0.015
+  },
+  "hairContactHistoryColliders": [
+    "Hips",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftLeg",
+    "LeftShoulder",
+    "LeftToeBase",
+    "Neck",
+    "RightForeArm",
+    "RightHand",
+    "RightLeg",
+    "RightShoulder",
+    "RightToeBase",
+    "Spine1",
+    "Spine2"
   ]
 }

@@ -1,0 +1,72 @@
+<beat id="dear-shro-001-001" speaker="producer" cue="talk" background="env_3d_adv_corridor-00-00-noon" shot="medium" wait="text"><display lang="zh">真是段独特的经历。负责她的制作人恐怕会很辛苦吧。</display></beat>
+<beat id="dear-shro-001-002" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">（……一名女学生摇摇晃晃地走了过来）</display></beat>
+<beat id="dear-shro-001-003" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那个，你还好吗？</display></beat>
+<beat id="dear-shro-001-004" speaker="shro" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……………………………………</display><tts lang="ja">……………………………………</tts></beat>
+<beat id="dear-shro-001-005" speaker="shro" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">………………………………饿。</display><tts lang="ja">………………………………きゅう。</tts></beat>
+<beat id="dear-shro-001-006" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">！？ 什……什么……</display></beat>
+<beat id="dear-shro-001-007" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" background="env_2d_adv_school-nurseoffice-00-noon.png" shot="medium" wait="text"><display lang="zh">嗯……嗯嗯…………</display><tts lang="ja">ん……んん…………</tts></beat>
+<beat id="dear-shro-001-008" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你醒了吗？</display></beat>
+<beat id="dear-shro-001-009" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……这里是哪里？</display><tts lang="ja">……どこ？</tts></beat>
+<beat id="dear-shro-001-010" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">是保健室。你不记得了吗？你刚才突然晕倒了———</display></beat>
+<beat id="dear-shro-001-011" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">记得。是你把我搬过来的吗？</display><tts lang="ja">覚えてる。運んでくれたの？</tts></beat>
+<beat id="dear-shro-001-012" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">谢谢你。</display><tts lang="ja">ありがとう。</tts></beat>
+<beat id="dear-shro-001-013" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不客气。请躺回床上休息吧。</display></beat>
+<beat id="dear-shro-001-014" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">校医应该很快就会回来。</display></beat>
+<beat id="dear-shro-001-015" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你是……</display><tts lang="ja">あなたは……</tts></beat>
+<beat id="dear-shro-001-016" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">制作人吗？</display><tts lang="ja">プロデューサーの人？</tts></beat>
+<beat id="dear-shro-001-017" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我是制作人科一年级的制作人。</display></beat>
+<beat id="dear-shro-001-018" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我叫筱泽……广。</display><tts lang="ja">わたし、篠澤……広。</tts></beat>
+<beat id="dear-shro-001-019" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">初次见面。</display><tts lang="ja">はじめまして。</tts></beat>
+<beat id="dear-shro-001-020" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">彼此彼此。</display></beat>
+<beat id="dear-shro-001-021" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">…………………………………………</display><tts lang="ja">…………………………………………</tts></beat>
+<beat id="dear-shro-001-022" speaker="shro" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那个。</display><tts lang="ja">えっと。</tts></beat>
+<beat id="dear-shro-001-023" speaker="shro" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我想请你培育我。</display><tts lang="ja">わたしをプロデュースしてほしい。</tts></beat>
+<beat id="dear-shro-001-024" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">太、太突然了吧。</display></beat>
+<beat id="dear-shro-001-025" speaker="shro" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……为什么？</display><tts lang="ja">……なんで？</tts></beat>
+<beat id="dear-shro-001-026" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你不适合做偶像。</display></beat>
+<beat id="dear-shro-001-027" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">呵呵。</display><tts lang="ja">ふふ。</tts></beat>
+<beat id="dear-shro-001-028" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是吗。</display><tts lang="ja">そうなんだ。</tts></beat>
+<beat id="dear-shro-001-029" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">（心情变好了……？）</display></beat>
+<beat id="dear-shro-001-030" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你了解过我吗？</display><tts lang="ja">わたしのこと、知ってるの？</tts></beat>
+<beat id="dear-shro-001-031" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">已经调查过了。毕竟你很有名。</display></beat>
+<beat id="dear-shro-001-032" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是吗？</display><tts lang="ja">そうなの？</tts></beat>
+<beat id="dear-shro-001-033" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">14岁就从大学毕业的天才少女。拥有日本顶尖头脑的神童。而且，</display></beat>
+<beat id="dear-shro-001-034" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">在入学考试的实技测试中，打破了初星学园建校以来的记录。</display></beat>
+<beat id="dear-shro-001-035" speaker="shro" cue="talk" face="jiai1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……好害羞。</display><tts lang="ja">……照れる。</tts></beat>
+<beat id="dear-shro-001-036" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">实技明明是0分，居然还能入学啊。</display></beat>
+<beat id="dear-shro-001-037" speaker="shro" cue="talk" face="jiai1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是因为笔试满分吗？</display><tts lang="ja">筆記が満点だったから？</tts></beat>
+<beat id="dear-shro-001-038" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">即便如此，按理来说应该也是不合格的。</display></beat>
+<beat id="dear-shro-001-039" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">完全无法想象你能成为偶像……</display></beat>
+<beat id="dear-shro-001-040" speaker="shro" cue="talk" face="jiai1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">面试的时候，有个奇怪的老爷爷。</display><tts lang="ja">面接のとき、へんなおじいちゃんが。</tts></beat>
+<beat id="dear-shro-001-041" speaker="学园长" cue="talk" shot="medium" wait="text"><display lang="zh">你很有前途！就在这所学园里以顶级偶像为目标努力吧！</display></beat>
+<beat id="dear-shro-001-042" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">——他是这么说的。</display><tts lang="ja">——って。</tts></beat>
+<beat id="dear-shro-001-043" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……怎么可能。</display></beat>
+<beat id="dear-shro-001-044" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">（学园长到底看到了什么……？）</display></beat>
+<beat id="dear-shro-001-045" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">好冷淡的眼神。我能看出来你对我的评价很低。</display><tts lang="ja">つめたい目。わたしをすごく 低評価しているのがわかるよ。</tts></beat>
+<beat id="dear-shro-001-046" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我认为老爷爷错了，而你是对的。自信一点。</display><tts lang="ja">おじいちゃんじゃなくて、あなたが正しいと思う。自信もって。</tts></beat>
+<beat id="dear-shro-001-047" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……啊，谢、谢谢？</display></beat>
+<beat id="dear-shro-001-048" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嗯，不客气。</display><tts lang="ja">うん、どういたしまして。</tts></beat>
+<beat id="dear-shro-001-049" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……被寄予厚望的你，却抛弃了一切，来到了初星学园。</display></beat>
+<beat id="dear-shro-001-050" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你为什么想成为偶像？</display></beat>
+<beat id="dear-shro-001-051" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……可能是因为，这看起来最不适合我吧。</display><tts lang="ja">……いちばんわたしに向いてなさそう だから、かな。</tts></beat>
+<beat id="dear-shro-001-052" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">制作人……</display><tts lang="ja">プロデューサー……</tts></beat>
+<beat id="dear-shro-001-053" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你一脸完全搞不懂的样子。</display><tts lang="ja">ちっともわからない、って、顔してる。</tts></beat>
+<beat id="dear-shro-001-054" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我确实搞不懂一点。</display></beat>
+<beat id="dear-shro-001-055" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">一起相处一段时间，或许就能明白了？</display><tts lang="ja">しばらく一緒にいれば、わかるかも？</tts></beat>
+<beat id="dear-shro-001-056" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">筱泽同学的情况。虽然我很在意……</display></beat>
+<beat id="dear-shro-001-057" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">但如果是让我来培育的话，恕我不能接受。</display></beat>
+<beat id="dear-shro-001-058" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">先试试嘛。</display><tts lang="ja">おためし。</tts></beat>
+<beat id="dear-shro-001-059" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">如果不喜欢了，解约就行了。</display><tts lang="ja">いやになったら、契約解除すればいい。</tts></beat>
+<beat id="dear-shro-001-060" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">为什么要做到这个地步……</display></beat>
+<beat id="dear-shro-001-061" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">因为没有其他人愿意当我的制作人。</display><tts lang="ja">プロデューサーになってくれそうな人、他にいないから。</tts></beat>
+<beat id="dear-shro-001-062" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">而为了成为偶像，我需要一个制作人。</display><tts lang="ja">わたしがアイドルになるためには、プロデューサーが必要だから。</tts></beat>
+<beat id="dear-shro-001-063" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">还是不明白吗？</display><tts lang="ja">まだ、わかりにくい？</tts></beat>
+<beat id="dear-shro-001-064" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不……我明白了。</display></beat>
+<beat id="dear-shro-001-065" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……暂定一个月吧。</display></beat>
+<beat id="dear-shro-001-066" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">太好了。</display><tts lang="ja">うれしい。</tts></beat>
+<beat id="dear-shro-001-067" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那个。</display><tts lang="ja">あのね。</tts></beat>
+<beat id="dear-shro-001-068" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我……完全不适合当偶像。</display><tts lang="ja">わたし……アイドルに、ちっとも向いていないけど。</tts></beat>
+<beat id="dear-shro-001-069" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">但我一定会认真、全力以赴地努力。</display><tts lang="ja">本気で、全力で、がんばるよ。</tts></beat>
+<beat id="dear-shro-001-070" speaker="shro" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">因为这样一定会很开心。</display><tts lang="ja">それはきっと、楽しいから。</tts></beat>
+<beat id="dear-shro-001-071" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">虽然顺势接受了培育任务……</display></beat>
+<beat id="dear-shro-001-072" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">但还是很不安。</display></beat>

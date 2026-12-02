@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4d7b0">
+  <title>初星日常沙盒</title>
+  <link rel="stylesheet" href="./beat-player.css?v=20261106-hide-2d-floor-v1">
+  <link rel="stylesheet" href="./sandbox-home.css?v=20261202-phone-retry-v1">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="sandbox-home-page">
+  <main class="sandbox-home-app">
+    <section id="sandboxStart" class="sandbox-start" hidden>
+      <h1>初星日常</h1>
+      <p>选择要担当的偶像</p>
+      <div id="sandboxStartIdols" class="sandbox-start-idols" role="listbox" aria-label="担当偶像"></div>
+      <button id="sandboxStartBtn" class="sandbox-start-go" type="button">开始育成</button>
+      <button id="sandboxStartImportBtn" class="sandbox-start-player-link" type="button">导入已有存档 (.json)</button>
+      <a id="sandboxStartPlayerLink" class="sandbox-start-player-link" href="./gakumas-player.html">怪文书制作 · Gakumas Player</a>
+    </section>
+    <header class="sandbox-topbar">
+      <button type="button" class="sandbox-day-chip" data-panel="calendar" aria-label="打开育成日历"><small>DAY</small><strong id="sandboxDay">1</strong></button>
+      <button type="button" id="sandboxTimeBtn" class="sandbox-time-pill" data-panel="plan" aria-label="打开快速度过今天"><small>现在</small><strong id="sandboxClock">上午 08:00</strong></button>
+      <div class="sandbox-resource-strip" aria-label="当前资源">
+        <span><b>活动力</b><strong id="sandboxActivity">80/100</strong><em>＋</em></span>
+        <span><b>初星币</b><strong id="sandboxCoins">0</strong><em>＋</em></span>
+        <span title="好感度"><b>好感</b><strong id="sandboxAffinity">0</strong></span>
+        <span id="sandboxStressChip" class="sandbox-stress-chip" data-level="low" title="压力状态"><b>压力</b><strong id="sandboxStress">0</strong></span>
+      </div>
+      <div class="sandbox-idol-select"><button type="button" data-panel="info"><strong id="sandboxProduceName">藤田琴音</strong><small>担当</small><b>⌄</b></button><button type="button" id="sandboxPhoneCorner" class="sandbox-phone-launch" aria-label="打开小手机"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><circle cx="12" cy="18" r="1"></circle></svg></button><button type="button" data-panel="info" aria-label="设置">设</button></div>
+    </header>
+
+    <section class="sandbox-stage-wrap" aria-label="初星学园主页">
+      <div id="beatStage" class="beat-stage sandbox-stage" data-shot="medium" aria-label="家·教室三维场景">
+        <div id="beatBackground" class="beat-background" aria-hidden="true"></div>
+        <div class="stage-light stage-light-left"></div>
+        <div class="stage-light stage-light-right"></div>
+        <div class="stage-floor"></div>
+        <div class="stage-vignette"></div>
+
+        <div class="gk-ambient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="sandbox-scene-label"><span class="sandbox-live-dot"></span><span id="sandboxSceneLabel">家·教室 · 午</span></div>
+        <div id="sandboxSlotBar" class="sandbox-slot-bar" aria-label="今天的时段" hidden></div>
+        <div class="gk-hud gk-hud-left">
+          <button id="sandboxGrowthCard" class="gk-growth-card" type="button" aria-live="polite" hidden></button>
+          <button id="sandboxBondCard" class="gk-growth-card gk-bond-card" type="button" aria-live="polite" hidden></button>
+          <button id="sandboxBondHook" class="sandbox-event-hook sandbox-bond-hook" type="button" hidden></button>
+          <button id="sandboxRestHook" class="sandbox-event-hook sandbox-rest-hook" type="button" hidden></button>
+          <button id="sandboxEventHook" class="sandbox-event-hook" type="button" hidden><small>今天</small><strong></strong><em></em></button>
+          <button id="sandboxEventRetryBtn" class="sandbox-event-hook sandbox-event-retry" type="button" hidden><small>今天</small><strong>再试一次</strong><em>这次的事件没写成</em></button>
+          <button id="sandboxSideStoryHook" class="sandbox-event-hook sandbox-side-hook" type="button" hidden><small>就在这里</small><strong></strong><em></em></button>
+          <button id="sandboxSlotEndBtn" class="sandbox-event-hook sandbox-slot-end" type="button" hidden><small>这个时段</small><strong>回到家教室</strong><em></em></button>
+        </div>
+        <div class="gk-hud gk-hud-right">
+          <button class="sandbox-banner" type="button" data-panel="quests"><small>本日限定</small><strong>和担当一起<br>完成新的课题</strong><em>NEW / 主线课题</em></button>
+          <button type="button" id="sandboxConditionChip" class="sandbox-condition-chip" aria-label="今日状况" hidden></button>
+          <section id="sandboxSlotChooser" class="sandbox-slot-chooser" aria-label="这个时段的安排" hidden></section>
+          <section id="sandboxOutingCard" class="sandbox-slot-chooser sandbox-outing-card" aria-label="外出事件的选择" hidden></section>
+          <section id="sandboxDebutCard" class="sandbox-slot-chooser sandbox-outing-card sandbox-debut-card" aria-label="初次公演登台流程" hidden></section>
+        </div>
+        <div id="sandboxCutIn" class="gk-cutin" aria-hidden="true" hidden><span class="gk-cutin-band"></span><strong></strong><small></small></div>
+
+        <div class="sandbox-side-actions sandbox-side-right" aria-label="右侧入口">
+          <button type="button" data-panel="journal" aria-label="查看每日行动日志"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5L19 6v14.5H6z"/><path d="M9 9h7M9 12.5h7M9 16h4.5"/></svg></span><b>日志</b></button>
+          <button type="button" data-panel="quests"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.5 5.4 5.9.6-4.4 4 1.2 5.8L12 16.1 6.8 19l1.2-5.8-4.4-4 5.9-.6z"/></svg></span><b>课题</b><i>1</i></button>
+          <button type="button" data-panel="commissions"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7.5" width="16" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M4 12.5h16"/></svg></span><b>委托</b></button>
+        </div>
+
+        <div class="sandbox-idol-card">
+          <small>担当育成中</small>
+          <strong id="sandboxIdolCardName">藤田琴音</strong>
+          <span id="sandboxIdolMeta">第 1 日 · 家·教室</span>
+          <span id="sandboxReadiness">Step 1 · First Live 准备中</span>
+        </div>
+
+        <div class="sandbox-story-chrome">
+          <div class="sandbox-dialogue-stack">
+            <div id="beatDialogueCard" class="dialogue-card sandbox-dialogue-card" tabindex="0" aria-label="行动演出对话框">
+              <img id="beatSpeakerPortrait" class="beat-speaker-portrait" hidden alt="" draggable="false">
+              <div class="speaker-plate"><strong id="beatSpeaker">藤田琴音</strong></div>
+              <p id="beatText">正在准备主页……</p>
+              <button id="advanceBeatBtn" class="dialogue-advance" type="button" aria-label="下一段"></button>
+            </div>
+            <div class="sandbox-stage-commands">
+              <button id="sandboxBondEpisodeBtn" class="sandbox-bond-button" type="button">第一话</button>
+              <button id="sandboxAreaBtn" class="sandbox-bond-button" type="button" hidden>店内</button>
+              <button id="sandboxPresenceBtn" class="sandbox-bond-button" type="button" aria-haspopup="dialog" aria-controls="sandboxPresenceDialog" hidden>在场</button>
+              <button id="sandboxOrderBtn" class="sandbox-bond-button" type="button">指令</button>
+              <button id="sandboxPassTimeBtn" class="sandbox-bond-button" type="button" hidden>度过</button>
+            </div>
+            <div id="sandboxSuggestPanel" class="sandbox-suggest-panel" hidden></div>
+            <div id="beatChatComposer" class="sandbox-live-chat">
+              <input id="chatInput" type="text" maxlength="1200" placeholder="和琴音说点什么" aria-label="对偶像说" autocomplete="off">
+              <button id="sandboxSuggestBtn" class="sandbox-suggest-toggle" type="button" aria-expanded="false" aria-controls="sandboxSuggestPanel">选项</button>
+              <button id="sendChatBtn" type="button">发送</button>
+            </div>
+            <p id="chatStatus" class="sandbox-live-chat-status" role="status"></p>
+            <div id="sandboxRetryBar" class="sandbox-retry-bar" role="alert" hidden><span data-retry-text></span><button type="button" data-retry-run>重新生成</button><button type="button" data-retry-fallback hidden>用简短版继续</button></div>
+          </div>
+          <div id="chatLog" hidden></div>
+          <div class="sandbox-player-toolbar" aria-label="播放控制">
+            <button id="previousBeatBtn" type="button" title="上一段"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M18 5.5 9.5 12 18 18.5z"/></svg><span class="toolbar-label">上一段</span></button>
+            <button id="playBeatBtn" type="button" aria-pressed="false" title="播放 / 暂停"><svg class="gk-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 19 12 8 18.5z"/></svg><svg class="gk-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg><span class="toolbar-label">播放</span></button>
+            <button id="nextBeatBtn" type="button" title="下一段"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M6 5.5 14.5 12 6 18.5z"/></svg><span class="toolbar-label">下一段</span></button>
+            <button id="stopBeatBtn" type="button" title="停止"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg><span class="toolbar-label">停止</span></button>
+            <label title="自动播放"><input id="beatAutoPlay" type="checkbox" checked><span class="toolbar-label">自动</span></label>
+          </div>
+        </div>
+
+        <div class="sandbox-corner-actions"><button type="button" data-panel="info" aria-label="沙盒说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6h.01"/></svg></button><button type="button" id="sandboxSettingsBtn" data-panel="settings" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg></button></div>
+      </div>
+    </section>
+
+    <section id="sandboxProduceBoard" class="sandbox-produce-board" hidden>
+      <div class="sandbox-score-band">
+        <button id="sandboxPhoneBtn" class="sandbox-phone-btn" type="button" aria-label="打开小手机">
+          <span class="sandbox-phone-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><circle cx="12" cy="18" r="1"></circle></svg></span>
+        </button>
+        <div id="sandboxStatMeters" class="sandbox-stat-meters" aria-label="能力值"></div>
+        <button id="sandboxNotebookBtn" class="sandbox-notebook-btn" type="button" aria-label="打开 P 手账">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5V20H8.2A2.2 2.2 0 0 0 6 22.2V5.5A2 2 0 0 1 8 3.5z"></path><path d="M7 3.5A2 2 0 0 0 5 5.5v14"></path></svg>
+          <span>P手帳</span>
+        </button>
+      </div>
+      <p id="sandboxActionPrompt" class="sandbox-action-prompt">请选择行动</p>
+      <div id="sandboxProduceActions" class="sandbox-produce-actions"></div>
+      <p id="sandboxProduceStatus" class="sandbox-produce-status" role="status"></p>
+    </section>
+
+    <nav class="sandbox-bottom-nav" aria-label="沙盒导航">
+      <button type="button" data-panel="chat"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H11l-4.5 3.5V16h0a2 2 0 0 1-2-2z"/><path d="M8.5 10.3h.01M12 10.3h.01M15.5 10.3h.01"/></svg></span><b>互动</b><em>TALK</em></button>
+      <button type="button" data-panel="actions"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6.5l10-2v12"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></span><b>上课/训练</b><em>LESSON</em></button>
+      <button class="is-active" type="button" data-panel="home" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.3l-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg></span><b>主页</b><em>HOME</em></button>
+      <button type="button" data-panel="map"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span><b>外出</b><em>OUTING</em></button>
+      <button type="button" data-panel="shop"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.2 11H6.2z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></span><b>商店</b><em>SHOP</em></button>
+    </nav>
+
+    <section id="sandboxPanel" class="sandbox-panel" hidden aria-live="polite">
+      <div class="sandbox-panel-heading"><div><small id="sandboxPanelEyebrow">DAILY ACTION</small><h2 id="sandboxPanelTitle">今天做什么</h2><div id="sandboxMapSwitch" class="sandbox-map-switch" hidden><button type="button" data-map-mode="city" aria-pressed="true">天川市</button><button type="button" data-map-mode="campus" aria-pressed="false">学园</button></div></div><button id="sandboxPanelClose" type="button" aria-label="关闭面板">×</button></div>
+      <p id="sandboxPanelDescription">选择一个行动，前端会先检查时长、体力和每日次数。</p>
+      <div id="sandboxQuestList" class="sandbox-quest-list" hidden></div>
+      <div id="sandboxCommissionList" class="sandbox-quest-list" hidden></div>
+      <div id="sandboxMapSurface" class="sandbox-map-surface" hidden></div>
+      <div id="sandboxMapList" class="sandbox-map-list" hidden></div>
+      <div id="sandboxCalendarView" class="sandbox-calendar-view" hidden></div>
+      <div id="sandboxShopView" class="sandbox-shop-view" hidden></div>
+      <div id="sandboxJournalView" class="sandbox-journal-view" hidden>
+        <div id="sandboxBondTracks" class="sandbox-growth-tracks sandbox-bond-tracks" hidden></div>
+        <div id="sandboxGrowthTracks" class="sandbox-growth-tracks"></div>
+        <div id="sandboxJournalSummary" class="sandbox-journal-summary"></div>
+        <div id="sandboxJournalEntries" class="sandbox-journal-entries"></div>
+        <button id="sandboxSettleDayBtn" class="sandbox-settle-day-button" type="button">结束今天并进入下一天</button>
+      </div>
+      <div id="sandboxSettingsView" class="sandbox-settings" hidden>
+        <section class="sandbox-settings-section">
+          <h3>API 配置</h3>
+          <label for="sandboxApiTransport">连接方式</label>
+          <select id="sandboxApiTransport">
+            <option value="openai">直接连接（OpenAI 兼容）</option>
+            <option value="tavern">经由 SillyTavern 转发</option>
+          </select>
+          <div id="sandboxApiDirect" class="sandbox-settings-group">
+            <label for="sandboxApiBase">API 地址</label>
+            <input id="sandboxApiBase" type="url" placeholder="https://example.com/v1" autocomplete="off" spellcheck="false">
+            <label for="sandboxApiKey">密钥</label>
+            <input id="sandboxApiKey" type="password" placeholder="只保存在本机" autocomplete="off">
+          </div>
+          <div id="sandboxApiTavern" class="sandbox-settings-group" hidden>
+            <label for="sandboxTavernSource">来源</label>
+            <select id="sandboxTavernSource"></select>
+            <label for="sandboxTavernProxy">反向代理地址</label>
+            <input id="sandboxTavernProxy" type="url" placeholder="留空则用 SillyTavern 里保存的密钥" autocomplete="off" spellcheck="false">
+            <label for="sandboxTavernPassword">代理密码</label>
+            <input id="sandboxTavernPassword" type="password" placeholder="只保存在本机，只发给 SillyTavern" autocomplete="off">
+            <p class="sandbox-settings-note">请求交给 SillyTavern 后端转发，接口格式和跨域由它处理。需要从 SillyTavern 打开本页。</p>
+          </div>
+          <label for="sandboxApiModel">模型</label>
+          <input id="sandboxApiModel" type="text" placeholder="模型名" autocomplete="off" spellcheck="false">
+        </section>
+        <section class="sandbox-settings-section">
+          <h3>语音</h3>
+          <div class="sandbox-settings-toggle">
+            <label for="sandboxTtsEnabled">启用角色语音</label>
+            <input id="sandboxTtsEnabled" type="checkbox">
+          </div>
+          <label for="sandboxTtsProxy">语音代理 URL</label>
+          <input id="sandboxTtsProxy" type="url" placeholder="https://example.com/api/fish-tts" autocomplete="off" spellcheck="false">
+          <label for="sandboxTtsModel">语音模型</label>
+          <input id="sandboxTtsModel" type="text" placeholder="s2.1-pro-free" autocomplete="off" spellcheck="false">
+          <label for="sandboxTtsKey">Fish API Key</label>
+          <input id="sandboxTtsKey" type="password" placeholder="只保存在本机" autocomplete="off">
+        </section>
+        <section class="sandbox-settings-section">
+          <h3>画面</h3>
+          <div class="sandbox-settings-toggle">
+            <label for="sandboxTaaEnabled">时间抗锯齿</label>
+            <input id="sandboxTaaEnabled" type="checkbox" checked>
+          </div>
+          <p class="sandbox-settings-note">叠几帧减轻角色锯齿。2D 背景图本身不经过这道处理。</p>
+          <div class="sandbox-settings-toggle">
+            <label for="sandboxPlateSharpen">2D 角色锐化</label>
+            <input id="sandboxPlateSharpen" type="checkbox" checked>
+          </div>
+          <p class="sandbox-settings-note">2D 背景时让角色边缘更利。关掉后更接近三维舞台的观感。</p>
+          <div class="sandbox-settings-range-row">
+            <label for="sandboxDialogueFontSize">横屏对话框字体</label>
+            <output id="sandboxDialogueFontSizeValue" for="sandboxDialogueFontSize">23px</output>
+          </div>
+          <input id="sandboxDialogueFontSize" type="range" min="14" max="30" step="1" value="23">
+          <p class="sandbox-settings-note">只影响电脑横屏布局，手机竖屏仍使用原来的字号。</p>
+        </section>
+        <section class="sandbox-settings-section">
+          <h3>存档</h3>
+          <div class="sandbox-plan-actions"><button id="sandboxSaveSettingsBtn" type="button">保存</button><button id="sandboxResetBtn" type="button">重置存档</button><button id="sandboxSettingsHomeBtn" type="button">回到首页</button></div>
+          <div class="sandbox-plan-actions"><button id="sandboxExportSaveBtn" type="button">导出完整存档</button><button id="sandboxImportSaveBtn" type="button">导入存档</button><button id="sandboxExportContextBtn" type="button">导出可读上下文</button></div>
+          <input id="sandboxImportSaveInput" type="file" accept=".json,application/json" hidden>
+          <p id="sandboxSaveTransferStatus" class="sandbox-settings-note" role="status">完整存档 (.json) 包含全部数值、对话、往日记忆、初星圈、手机 LINE 聊天记录与可读上下文，可随时完整导入恢复。</p>
+        </section>
+        <section class="sandbox-settings-section">
+          <h3>调试</h3>
+          <div class="sandbox-plan-actions"><button id="sandboxDebugOpenBtn" type="button">打开调试控制台</button></div>
+          <p class="sandbox-settings-note">也可以在页面上按 ` 键（Esc 左下、1 左边那个）打开。</p>
+        </section>
+      </div>
+      <div id="sandboxActionList" class="sandbox-action-list">
+        <button type="button" data-action-kind="lesson"><span>上课</span><small>60 分钟 · 成长</small></button>
+        <button type="button" data-action-kind="training"><span>训练</span><small>60 分钟 · 成长</small></button>
+        <button type="button" data-action-kind="commission"><span>接委托</span><small>120 分钟 · 初星币</small></button>
+        <button type="button" data-action-kind="explore"><span>自由探索</span><small>60 分钟 · 学园地图</small></button>
+        <button type="button" data-action-kind="chat"><span>闲聊</span><small>30 分钟 · 关系</small></button>
+        <button type="button" data-action-kind="rest"><span>休息</span><small>60 分钟 · 恢复</small></button>
+      </div>
+      <div id="sandboxLongPlan" class="sandbox-long-plan">
+        <label for="sandboxCustomTimeInput">自定义时间</label>
+        <input id="sandboxCustomTimeInput" class="sandbox-pass-input" type="text" inputmode="text" placeholder="例如 09:00、第1日 22:00、倒退 8小时" autocomplete="off">
+        <div class="sandbox-plan-actions"><button id="sandboxCustomTimeBtn" type="button">设定</button></div>
+        <p id="sandboxCustomTimeStatus" class="sandbox-plan-preview"></p>
+        <label for="sandboxPlanInput">快速度过今天</label>
+        <textarea id="sandboxPlanInput" rows="2" placeholder="例如：上午上两节课，下午接委托，晚上休息"></textarea>
+        <div class="sandbox-plan-actions"><button id="sandboxPreviewPlanBtn" type="button">预览一天安排</button><button id="sandboxCommitPlanBtn" type="button" disabled>确认推进</button></div>
+        <button id="sandboxAiPlanBtn" class="sandbox-ai-plan-button" type="button">让 AI 整理这段安排</button>
+        <p id="sandboxPlanPreview" class="sandbox-plan-preview"></p>
+      </div>
+      <div id="sandboxPanelStatus" class="sandbox-panel-status"></div>
+    </section>
+    <dialog id="sandboxGameDialog" class="sandbox-game-dialog" aria-labelledby="sandboxGameTitle"></dialog>
+    <dialog id="sandboxDebugDialog" class="sandbox-debug-dialog" aria-labelledby="sandboxDebugTitle"></dialog>
+    <dialog id="sandboxPresenceDialog" class="sandbox-presence-dialog" aria-labelledby="sandboxPresenceTitle">
+      <header><div><small id="sandboxPresenceTime"></small><h2 id="sandboxPresenceTitle">当前在场</h2></div><button id="sandboxPresenceClose" type="button" aria-label="关闭在场名单">×</button></header>
+      <ul id="sandboxPresenceList" class="sandbox-presence-list"></ul>
+      <p class="sandbox-presence-note">偶像会按自己的日程活动，名单随游戏时间更新。</p>
+    </dialog>
+    <div id="sandboxOrderDialog" class="sandbox-travel-dialog" hidden>
+      <div class="sandbox-travel-card" role="dialog" aria-modal="true" aria-labelledby="sandboxOrderTitle">
+        <h2 id="sandboxOrderTitle">指令</h2>
+        <p id="sandboxOrderText">可以让她跟随、留在这里，或前往别的地点。</p>
+        <div id="sandboxOrderChoices" class="sandbox-travel-choices"></div>
+        <button id="sandboxOrderBack" type="button" hidden>返回</button>
+        <button id="sandboxOrderClose" type="button">取消</button>
+      </div>
+    </div>
+    <div id="sandboxPassDialog" class="sandbox-travel-dialog" hidden>
+      <div class="sandbox-travel-card" role="dialog" aria-modal="true" aria-labelledby="sandboxPassTitle">
+        <h2 id="sandboxPassTitle">推进时间</h2>
+        <p id="sandboxPassText">在制作人的家把时间往前拨。写分钟、钟点，或明天。到 24:00 会进入第二天。</p>
+        <p id="sandboxPassNow"></p>
+        <label for="sandboxPassInput">推进多久，或推进到几点</label>
+        <input id="sandboxPassInput" class="sandbox-pass-input" type="text" inputmode="text" placeholder="例如 90、2小时、18:00" autocomplete="off">
+        <div class="sandbox-pass-quick" aria-label="快捷推进">
+          <button type="button" data-pass-minutes="15">15 分钟</button>
+          <button type="button" data-pass-minutes="30">30 分钟</button>
+          <button type="button" data-pass-minutes="60">1 小时</button>
+          <button type="button" data-pass-minutes="120">2 小时</button>
+        </div>
+        <p id="sandboxPassStatus" role="status"></p>
+        <button id="sandboxPassConfirm" type="button">推进</button>
+        <button id="sandboxPassClose" type="button">取消</button>
+      </div>
+    </div>
+    <div id="sandboxTravelDialog" class="sandbox-travel-dialog" hidden>
+      <div class="sandbox-travel-card" role="dialog" aria-modal="true" aria-labelledby="sandboxTravelTitle">
+        <h2 id="sandboxTravelTitle">学园正门</h2>
+        <p id="sandboxTravelText">要前往正门，还是从这里外出？</p>
+        <div id="sandboxTravelChoices" class="sandbox-travel-choices"></div>
+        <button id="sandboxTravelBack" type="button" hidden>返回</button>
+        <button id="sandboxTravelClose" type="button">取消</button>
+      </div>
+    </div>
+
+    <section id="sandboxPhone" class="sandbox-phone" hidden aria-label="小手机">
+      <div class="sandbox-phone-bezel" role="dialog" aria-modal="true" aria-labelledby="sandboxPhoneGreeting">
+        <div class="sandbox-phone-notch" aria-hidden="true"></div>
+        <div class="sandbox-phone-screen">
+          <div class="sandbox-phone-status is-home">
+            <span id="sandboxPhoneClock">09:00</span>
+            <span class="sandbox-phone-status-icons" aria-hidden="true"><i></i><i></i><b></b></span>
+          </div>
+          <div id="sandboxPhoneHome" class="sandbox-phone-home">
+            <p id="sandboxPhoneDate" class="sandbox-phone-date">第1日</p>
+            <p id="sandboxPhoneGreeting" class="sandbox-phone-greeting">初星通讯</p>
+            <div id="sandboxPhoneGrid" class="sandbox-phone-grid"></div>
+            <div id="sandboxPhoneDock" class="sandbox-phone-dock"></div>
+          </div>
+          <div id="sandboxPhoneLine" class="sandbox-phone-page" hidden>
+            <header class="sandbox-phone-bar">
+              <button type="button" data-phone-back>返回</button>
+              <h2 id="sandboxPhoneLineTitle">聊天</h2>
+              <button type="button" id="sandboxPhoneAdd">添加</button>
+            </header>
+            <div id="sandboxPhoneLineBody" class="sandbox-phone-body"></div>
+            <p id="sandboxPhoneLineStatus" class="sandbox-phone-status-line"></p>
+            <div id="sandboxPhoneLineRetry" class="sandbox-phone-retry" hidden></div>
+            <form id="sandboxPhoneLineForm" class="sandbox-phone-composer" hidden>
+              <input id="sandboxPhoneLineInput" maxlength="200" placeholder="发一条消息" autocomplete="off">
+              <button type="button" id="sandboxPhoneDispatch" class="sandbox-phone-dispatch">邀请到当前地点</button>
+              <button type="submit">发送</button>
+            </form>
+          </div>
+          <div id="sandboxPhoneMusic" class="sandbox-phone-page" hidden>
+            <header class="sandbox-phone-bar">
+              <button type="button" data-phone-back>返回</button>
+              <h2>音乐</h2>
+              <button type="button" data-phone-home>主屏幕</button>
+            </header>
+            <div id="sandboxPhoneMusicList" class="sandbox-phone-body"></div>
+            <div class="sandbox-phone-now">
+              <div><strong id="sandboxPhoneNowTitle">还没有播放</strong><span id="sandboxPhoneNowArtist"></span></div>
+              <button type="button" id="sandboxPhonePrev">上一首</button>
+              <button type="button" id="sandboxPhonePlay">播放</button>
+              <button type="button" id="sandboxPhoneNext">下一首</button>
+            </div>
+            <audio id="sandboxPhoneAudio" preload="none"></audio>
+          </div>
+          <div id="sandboxPhoneFeed" class="sandbox-phone-page" hidden>
+            <header class="sandbox-phone-bar">
+              <button type="button" data-phone-back>返回</button>
+              <h2 id="sandboxPhoneFeedTitle">动态</h2>
+              <button type="button" data-phone-home>主屏幕</button>
+            </header>
+            <div id="sandboxPhoneFeedBody" class="sandbox-phone-body"></div>
+          </div>
+          <div id="sandboxPhoneSimple" class="sandbox-phone-page" hidden>
+            <header class="sandbox-phone-bar">
+              <button type="button" data-phone-back>返回</button>
+              <h2 id="sandboxPhoneSimpleTitle">应用</h2>
+              <button type="button" data-phone-home>主屏幕</button>
+            </header>
+            <p id="sandboxPhoneSimpleText" class="sandbox-phone-note"></p>
+          </div>
+          <button type="button" id="sandboxPhoneClose" class="sandbox-phone-close">收起</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="sandboxLiveModal" class="sandbox-live-modal" role="dialog" aria-modal="true" aria-label="初次公演 3D 舞台 Live" hidden>
+      <iframe id="sandboxLiveFrame" class="sandbox-live-frame" allow="autoplay; fullscreen" title="初次公演 3D 舞台 Live"></iframe>
+      <div id="sandboxLiveFallback" class="sandbox-live-fallback" hidden>
+        <p id="sandboxLiveFallbackMsg">3D 舞台 Live 载入失败</p>
+        <div class="sandbox-live-fallback-actions">
+          <button type="button" id="sandboxLiveRetryBtn" class="is-primary">重试载入 3D Live</button>
+          <button type="button" id="sandboxLiveSkipBtn">直接宣布结果</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sandboxDebutResultModal" class="sandbox-debut-result-modal" role="dialog" aria-modal="true" aria-label="初次公演结果发表" hidden>
+      <div id="sandboxDebutResultCard" class="sandbox-debut-result-card"></div>
+    </div>
+  </main>
+
+  <textarea id="beatScript" hidden></textarea>
+  <span id="beatProgress" hidden></span><span id="beatShot" hidden></span><span id="beatStatus" hidden></span><ul id="beatDiagnostics" hidden></ul>
+  <script src="./fish-tts.js?v=20261106-tts-host-v1"></script>
+  <script src="./playlist-data.js?v=20261027-phone-v1"></script>
+  <script type="module" src="./sandbox/sandbox-home.js?v=20261202-phone-retry-v1"></script>
+</body>
+</html>

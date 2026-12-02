@@ -179,7 +179,9 @@ export function renderSceneVelocity(renderer, root, pass, target, camera, { curr
     // USE_SKINNING and their motion stays at zero.
     const skinLayer = 31;
     root.traverse((obj) => {
-        if (obj.isInstancedMesh || obj.isLine || obj.isPoints || obj.isSprite) {
+        // gkNoVelocity: additive effects whose shape comes from their own vertex shader
+        // (e.g. live light beams); the override material would draw their raw geometry.
+        if (obj.isInstancedMesh || obj.isLine || obj.isPoints || obj.isSprite || obj.userData?.gkNoVelocity) {
             hidden.push([obj, obj.visible]);
             obj.visible = false;
             return;

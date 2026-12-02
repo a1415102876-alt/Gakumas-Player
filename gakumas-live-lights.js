@@ -47,14 +47,16 @@ const _matrix = new THREE.Matrix4();
 const _sphere = new THREE.Sphere();
 
 const srgbToLinear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-// No shadows: SpotLight_S washes the whole floor blue-purple, and the short wide Q reallights
-// print extra discs the reference video does not have. Stage shading only — the backlight halo
-// below still uses the pre-scale colour.
-const SPOTLIGHT_S_STAGE = 0.4;
+// No shadows: the short wide Q reallights print extra discs the reference video does not have.
+// Stage shading only - the backlight halo below still uses the pre-scale colour.
+// (Spot Light_S* used to be scaled by 0.4 here because hski-001 Spot Light_S_02 washed the floor
+// from its rest position 11 m ahead; it follows the idol through a PositionConstraint, which
+// lights.py now bakes - checked against the hski-001 F9 capture.)
 const Q_REAL_STAGE = 0.18;
-// One circular backlight halo (reference: white core behind the head, soft wrap on the silhouette).
-const HALO_SCREEN = 0.035;
-const HALO_BLEND = 12;
+// Soft disc at the lamp, about a fifth of the frame tall. Occlusion is one sample at the
+// lamp: a per-pixel depth cut traced the idol and left a coloured stroke around her.
+const HALO_SCREEN = 0.2;
+const HALO_BLEND = 4;
 
 function haloTexture() {
     const size = 128;
@@ -85,6 +87,7 @@ function createHaloMaterial(map, sharedDepth) {
         uDepthParams: sharedDepth?.uDepthParams || { value: new THREE.Vector4(0, 0, 0, 0) },
         uLightDepth: { value: 0 },
         uBlend: { value: HALO_BLEND },
+        uCenter: { value: new THREE.Vector2(0.5, 0.5) },
     };
     material.userData.halo = uniforms;
     material.userData.outlineParameters = { visible: false, keepAlive: true };
@@ -95,15 +98,16 @@ function createHaloMaterial(map, sharedDepth) {
 uniform sampler2D uSceneDepth;
 uniform vec4 uDepthParams;
 uniform float uLightDepth;
-uniform float uBlend;`)
+uniform float uBlend;
+uniform vec2 uCenter;`)
             .replace('outgoingLight = diffuseColor.rgb;', `float gkHalo = 1.0;
 if (uDepthParams.w > 0.5) {
-\tfloat sceneDepth = texture2D(uSceneDepth, gl_FragCoord.xy * uDepthParams.xy).r;
-\tgkHalo = clamp((sceneDepth - uLightDepth) / max(uBlend, 1e-3), 0.0, 1.0);
+\tfloat sceneDepth = texture2D(uSceneDepth, uCenter).r;
+\tgkHalo = smoothstep(uLightDepth - uBlend, uLightDepth + 1.5, sceneDepth);
 }
 outgoingLight = diffuseColor.rgb * gkHalo;`);
     };
-    material.customProgramCacheKey = () => 'gk-live-backlight-halo-v1';
+    material.customProgramCacheKey = () => 'gk-live-backlight-halo-v2';
     return material;
 }
 
@@ -186,7 +190,7 @@ export class LiveStageLights {
      * `camera`: the view camera. Like Unity, only lights whose bounds meet its frustum are
      * drawn; `cameraStage` (camera position in stage metres) ranks them.
      */
-    update(stage, time, { head = null, camera = null, cameraStage = null } = {}) {
+    update(stage, time, { head = null, hips = null, camera = null, cameraStage = null } = {}) {
         const uniforms = stage?.shared;
         if (!uniforms) return;
         if (!this.enabled) {
@@ -208,9 +212,6 @@ export class LiveStageLights {
                 const v = k => this.samples[o0 + k] + (this.samples[o1 + k] - this.samples[o0 + k]) * a;
                 let r = v(6), g = v(7), b = v(8);
                 if (Math.max(r, g, b) <= 1e-4) continue;
-                if (String(this.timeline[i].path).includes('SpotLight_S') || String(this.timeline[i].path).includes('Spot Light_S')) {
-                    r *= SPOTLIGHT_S_STAGE; g *= SPOTLIGHT_S_STAGE; b *= SPOTLIGHT_S_STAGE;
-                }
                 const light = this.pool[slot++];
                 const info = this.timeline[i];
                 light.path = info.path;
@@ -218,9 +219,17 @@ export class LiveStageLights {
                 light.layers = info.layers ?? STAGE_LAYER;
                 light.position.set(v(0), v(1), v(2));
                 // CampusLight anchored on the idol (VirtualActor_00/Head): position is head-relative.
-                if (this.channels > 12 && v(12) > 0.5) {
+                // Anchored on the idol: 1 = head (CampusLight anchor, PositionConstraint on
+                // VirtualActor_00/Head), 2 = hips on the floor plane (VirtualActor_00/Hips-PosXZ).
+                const anchor = this.channels > 12 ? Math.round(v(12)) : 0;
+                if (anchor === 1) {
                     if (!head) continue;
                     light.position.add(head);
+                } else if (anchor === 2) {
+                    const base = hips || head;
+                    if (!base) continue;
+                    light.position.x += base.x;
+                    light.position.z += base.z;
                 }
                 light.forward.set(v(3), v(4), v(5));
                 if (info.lookAt && head) light.forward.subVectors(head, light.position);
@@ -311,10 +320,12 @@ export class LiveStageLights {
         uniforms.gkLightCount.value = used.length;
         this.active = used;
         this.stats = { candidates: candidates.length, visible: visible.length, used: used.length };
-        this.updateBacklightHalo(stage, camera, used);
+        // The added disc sprites are off. They sat in front of the backlight and
+        // read as two round plates behind the idol.
+        this.halos?.forEach(sprite => { sprite.visible = false; });
     }
 
-    /** Circular halo on the brightest camera-facing spot near screen centre (the video's backlight). */
+    /** Soft glow on the brightest camera-facing spot near screen centre (the video's backlight). */
     updateBacklightHalo(stage, camera, used) {
         const root = stage?.root;
         if (!root || !camera) {
@@ -379,7 +390,10 @@ export class LiveStageLights {
             );
             const view = pick.world.clone().applyMatrix4(camera.matrixWorldInverse);
             const halo = sprite.material.userData.halo;
-            if (halo) halo.uLightDepth.value = -view.z;
+            if (halo) {
+                halo.uLightDepth.value = -view.z;
+                halo.uCenter.value.set(pick.ndc.x * 0.5 + 0.5, pick.ndc.y * 0.5 + 0.5);
+            }
             sprite.visible = true;
         });
         for (let i = chosen.length; i < this.halos.length; i += 1) this.halos[i].visible = false;

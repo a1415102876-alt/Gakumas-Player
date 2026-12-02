@@ -17306,7 +17306,49 @@ function WebGLMorphtargets( gl, capabilities, textures ) {
 	const influencesList = {};
 	const morphInfluences = new Float32Array( 8 );
 	const morphTextures = new WeakMap();
+	// gakumas-player patch: glTF meshes split into one primitive per material
+	// share the same morph accessors (GLTFLoader caches them), yet each
+	// primitive is its own geometry. Share one texture between geometries whose
+	// morph attributes are the very same objects instead of uploading a copy
+	// per primitive (a split face mesh otherwise uploads its blendshapes 9x).
+	const sharedMorphTextures = new WeakMap(); // first morph attribute -> entries
 	const morph = new Vector4();
+
+	function sameAttributes( a, b ) {
+
+		if ( a.length !== b.length ) return false;
+		for ( let i = 0; i < a.length; i ++ ) if ( a[ i ] !== b[ i ] ) return false;
+		return true;
+
+	}
+
+	function findSharedMorphTexture( geometry, sources ) {
+
+		const first = sources.position[ 0 ] || sources.normal[ 0 ] || sources.color[ 0 ];
+		const candidates = first ? sharedMorphTextures.get( first ) : undefined;
+		if ( candidates === undefined ) return undefined;
+		return candidates.find( entry => entry.vertexCount === geometry.attributes.position.count
+			&& sameAttributes( entry.sources.position, sources.position )
+			&& sameAttributes( entry.sources.normal, sources.normal )
+			&& sameAttributes( entry.sources.color, sources.color ) );
+
+	}
+
+	function releaseMorphTexture( geometry, entry ) {
+
+		entry.users.delete( geometry );
+		morphTextures.delete( geometry );
+		if ( entry.users.size > 0 ) return;
+		entry.texture.dispose();
+		const candidates = entry.key ? sharedMorphTextures.get( entry.key ) : undefined;
+		if ( candidates !== undefined ) {
+
+			const index = candidates.indexOf( entry );
+			if ( index >= 0 ) candidates.splice( index, 1 );
+
+		}
+
+	}
 
 	const workInfluences = [];
 
@@ -17330,17 +17372,49 @@ function WebGLMorphtargets( gl, capabilities, textures ) {
 
 			let entry = morphTextures.get( geometry );
 
-			if ( entry === undefined || entry.count !== morphTargetsCount ) {
+			if ( entry !== undefined && entry.count !== morphTargetsCount ) {
 
-				if ( entry !== undefined ) entry.texture.dispose();
+				releaseMorphTexture( geometry, entry );
+				entry = undefined;
+
+			}
+
+			const morphSources = {
+				position: geometry.morphAttributes.position || [],
+				normal: geometry.morphAttributes.normal || [],
+				color: geometry.morphAttributes.color || []
+			};
+
+			if ( entry === undefined ) {
+
+				entry = findSharedMorphTexture( geometry, morphSources );
+
+				if ( entry !== undefined ) {
+
+					entry.users.add( geometry );
+					morphTextures.set( geometry, entry );
+					const sharedEntry = entry;
+					const releaseShared = function () {
+
+						releaseMorphTexture( geometry, sharedEntry );
+						geometry.removeEventListener( 'dispose', releaseShared );
+
+					};
+					geometry.addEventListener( 'dispose', releaseShared );
+
+				}
+
+			}
+
+			if ( entry === undefined ) {
 
 				const hasMorphPosition = geometry.morphAttributes.position !== undefined;
 				const hasMorphNormals = geometry.morphAttributes.normal !== undefined;
 				const hasMorphColors = geometry.morphAttributes.color !== undefined;
 
-				const morphTargets = geometry.morphAttributes.position || [];
-				const morphNormals = geometry.morphAttributes.normal || [];
-				const morphColors = geometry.morphAttributes.color || [];
+				const morphTargets = morphSources.position;
+				const morphNormals = morphSources.normal;
+				const morphColors = morphSources.color;
 
 				let vertexDataCount = 0;
 
@@ -17417,23 +17491,35 @@ function WebGLMorphtargets( gl, capabilities, textures ) {
 
 				}
 
+				const key = morphTargets[ 0 ] || morphNormals[ 0 ] || morphColors[ 0 ];
+
 				entry = {
 					count: morphTargetsCount,
 					texture: texture,
-					size: new Vector2( width, height )
+					size: new Vector2( width, height ),
+					vertexCount: geometry.attributes.position.count,
+					sources: morphSources,
+					users: new Set( [ geometry ] ),
+					key: key
 				};
 
 				morphTextures.set( geometry, entry );
 
-				function disposeTexture() {
+				if ( key ) {
 
-					texture.dispose();
+					if ( ! sharedMorphTextures.has( key ) ) sharedMorphTextures.set( key, [] );
+					sharedMorphTextures.get( key ).push( entry );
 
-					morphTextures.delete( geometry );
+				}
+
+				const ownEntry = entry;
+				const disposeTexture = function () {
+
+					releaseMorphTexture( geometry, ownEntry );
 
 					geometry.removeEventListener( 'dispose', disposeTexture );
 
-				}
+				};
 
 				geometry.addEventListener( 'dispose', disposeTexture );
 

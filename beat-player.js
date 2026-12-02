@@ -1,20 +1,20 @@
-import { createSceneDirector } from './live-portrait.js?v=20261115-lamp-taa-v3';
+import { createSceneDirector } from './live-portrait.js?v=20261202-idol-no-camera-cull';
 import { resolveSharedStageMode } from './stage-mode.js?v=20261112-single-renderer-v1';
 import { performanceRecommendations } from './performance-monitor-core.js?v=20261030-perf-diagnostic-v2';
 import { sceneIdolId } from './scene-protocol.js?v=20261111-hkne-motions-v1';
-import { buildStageSlides, cameraWalkOffset, parseBeatScript, resolveActorPoses, resolveBeatCue } from './beat-protocol.js?v=20261113-hkne-onsen-v1';
+import { buildStageSlides, cameraWalkOffset, parseBeatScript, resolveActorPoses, resolveBeatCue } from './beat-protocol.js?v=20261119-agitato';
 import { applyActorPose, applyCameraPose } from './scene-free-look.js?v=20261103-camera-lens-v1';
-import { BeatScenePool } from './beat-scene-pool.js?v=20261115-lamp-taa-v3';
+import { BeatScenePool } from './beat-scene-pool.js?v=20261202-bg-return-v1';
 import { isBeatScene } from './beat-background-assets.js?v=20261108-chat-clock-v1';
 import { beatSpeakerStyle } from './beat-speaker-theme.js?v=20261007-speaker-colors-v1';
 import { BEAT_ACTOR_NAMES, BEAT_CUES, BEAT_EFFECTS, BEAT_FACES, BEAT_OVERLAYS, BEAT_POSITIONS, BEAT_SHOTS, BEAT_SPEAKER_NAMES, backgroundDepthBlur, backgroundPanAmount, backgroundPanPosition, beatActorId, beatBackgroundChanged, buildBackgroundPlan, estimateBeatHold, getShotPreset, plateCoverToBackground, preparedStageCovers, resolveBeatCameraPreset, resolveBeatShot, stagePlateCover, stagePositionOffset, zoomPlateCover } from './beat-player-core.js?v=20261112-custom-bg-transition-v1';
 import { BEAT_BACKGROUND_NAMES, backgroundAssetUrl, preloadBackgrounds } from './beat-backgrounds.js?v=20261017-browser-cache-v1';
 import { TtsLipSyncAnalyzer } from './tts-lip-sync.js?v=20261107-surprise-mouth-v1';
-import { loadResourceLibrary, ResourceSession } from './asset-runtime.js?v=20261114-manifest-fix-v1';
-import { buildDialogueAssetPlan } from './dialogue-asset-plan.js?v=20261112-custom-background-v2';
+import { loadResourceLibrary, ResourceSession } from './asset-runtime.js?v=20261202-secondary-profiles';
+import { buildDialogueAssetPlan } from './dialogue-asset-plan.js?v=20261119-agitato';
 import { createResourceLoading } from './resource-loading.js';
 import { ResourceBarrier } from './resource-barrier.js';
-import { buildChatPrompt, createChatBridge, normalizeChatReply } from './beat-chat.js?v=20261113-hkne-onsen-v1';
+import { buildChatPrompt, createChatBridge, normalizeChatReply } from './beat-chat.js?v=20261202-sandbox-migrate-v1';
 import { estimateTypewriterDuration, isProducerSpeaker, typewriterDelayMs, TYPEWRITER_DEFAULTS } from './dialogue-reveal.js';
 import { listCustomBackgrounds, loadCustomBackgroundImage } from './custom-background.js?v=20261112-custom-background-v3';
 
@@ -132,6 +132,8 @@ export class BeatPlayerApp {
         };
         // Empty while WebGL works; otherwise the reason shown to the user.
         this.renderUnavailable = '';
+        // Extra options for every actor runtime (a Live passes memory budgets).
+        this.runtimeOptions = { ...(options.runtimeOptions || {}) };
         this.director = this.createDirector();
         this.scenePool = new BeatScenePool(this.elements.stage, { stage: this.director.stage });
         this.resourceGeneration = 0;
@@ -655,8 +657,10 @@ export class BeatPlayerApp {
         }
     }
 
-    async sendChatMessage(value) {
+    /** options.retry：重新生成上一轮，不再把玩家那句话重复写进记录。 */
+    async sendChatMessage(value, options = {}) {
         const text = String(value || '').trim();
+        const retry = options?.retry === true;
         const inline = Boolean(this.inlineChat);
         if ((!this.chatState.active && !inline) || !text || this.chatState.pending) return false;
         if (this.state.playing && !inline) return false;
@@ -673,8 +677,12 @@ export class BeatPlayerApp {
             this.setChatStatus(error.message || String(error), 'error');
             return false;
         }
-        this.appendChatLine('user', text, '你');
-        if (this.elements.chatInput) this.elements.chatInput.value = '';
+        if (!retry) {
+            this.appendChatLine('user', text, '你');
+            if (this.elements.chatInput) this.elements.chatInput.value = '';
+        }
+        this.chatState.lastText = text;
+        if (typeof this.onChatSending === 'function') this.onChatSending({ text, retry });
         this.chatState.pending = true;
         this.chatState.idolPresent = idolHere;
         this.chatState.requestId = `beat-chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -700,6 +708,7 @@ export class BeatPlayerApp {
             this.setChatControlsDisabled(false);
             this.setChatStatus(error.message || '闲聊生成失败，请重试。', 'error');
             this.appendChatLine('system', error.message || '闲聊生成失败，请重试。', '系统');
+            if (typeof this.onChatFailed === 'function') this.onChatFailed({ text, error });
             return false;
         }
     }
@@ -727,6 +736,7 @@ export class BeatPlayerApp {
             if (this.inlineChat) this.chatState.active = false;
             this.setChatStatus(result.error || '闲聊回复无法播放。', 'error');
             this.appendChatLine('system', result.error || '闲聊回复无法播放。', '系统');
+            if (typeof this.onChatFailed === 'function') this.onChatFailed({ text: this.chatState.lastText || '', error: new Error(result.error || '闲聊回复无法播放。') });
             return false;
         }
         const replyText = result.beats.map(beat => `${NAME_MAP[beat.speaker] || beat.speaker}：${beat.text}`).join('\n');
@@ -1490,6 +1500,7 @@ export class BeatPlayerApp {
             cameraDistanceFactor: 1.6,
             cameraTargetY: 0.71,
             autoIdleAdditiveOnHold: true,
+            ...this.runtimeOptions,
         };
         let director;
         try {

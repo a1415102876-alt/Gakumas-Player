@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live 播放（实验）</title>
+  <link rel="icon" href="./assets/star.png">
+  <link rel="stylesheet" href="./beat-player.css?v=20261106-hide-2d-floor-v1">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #eee; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+    /* .beat-stage is a rounded 9:16 card in the Beat player; a Live fills the window. */
+    .lv-stage { position: fixed !important; inset: 0 0 56px 0 !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: auto !important; border-radius: 0 !important; margin: 0 !important; background: #000; }
+    .lv-stage .beat-background { background: #000; }
+    .lv-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #111; box-sizing: border-box; }
+    .lv-bar button { min-width: 64px; height: 34px; border: 0; border-radius: 17px; background: #f39800; color: #111; font-weight: 700; cursor: pointer; }
+    .lv-bar button:disabled { opacity: .4; cursor: default; }
+    .lv-bar input[type=range] { flex: 1; }
+    .lv-time { font-variant-numeric: tabular-nums; min-width: 110px; text-align: right; }
+    .lv-status { position: fixed; z-index: 30; left: 16px; top: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,.72); pointer-events: none; }
+    .lv-record-tools { position: fixed; z-index: 31; left: 16px; top: 56px; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 8px; border: 1px solid #444; border-radius: 6px; background: rgba(17,17,17,.94); }
+    .lv-record-tools button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 4px; background: #f39800; color: #111; font: inherit; font-weight: 650; cursor: pointer; white-space: nowrap; }
+    .lv-record-tools button:disabled { opacity: .45; cursor: default; }
+    .lv-record-tools progress { width: min(180px, 28vw); height: 8px; accent-color: #f39800; }
+    .lv-record-status { min-width: 0; overflow-wrap: anywhere; color: #ccc; font-size: 12px; }
+    .lv-record-tools a { color: #9bd5ff; white-space: nowrap; }
+    .lv-cast-toggle { position: fixed; z-index: 31; right: 16px; top: 12px; min-height: 36px; padding: 0 14px; border: 1px solid #555; border-radius: 6px; background: #171717; color: #eee; font: inherit; cursor: pointer; }
+    .lv-cast-toggle:hover { border-color: #f39800; }
+    .lv-cast-panel { position: fixed; z-index: 31; top: 56px; right: 16px; width: min(340px, calc(100vw - 32px)); padding: 14px; border: 1px solid #444; border-radius: 6px; background: #171717; box-shadow: 0 10px 32px #000a; box-sizing: border-box; }
+    .lv-cast-panel[hidden] { display: none; }
+    .lv-cast-title { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+    .lv-cast-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 10px 0; }
+    .lv-cast-field { display: grid; min-width: 0; gap: 4px; }
+    .lv-cast-field label { color: #bbb; font-size: 12px; }
+    .lv-cast-row select { width: 100%; min-width: 0; height: 34px; padding: 0 8px; border: 1px solid #555; border-radius: 4px; background: #222; color: #eee; font: inherit; }
+    .lv-cast-note { margin: 10px 0; color: #aaa; font-size: 12px; }
+    .lv-cast-actions { display: flex; gap: 8px; align-items: center; }
+    .lv-cast-actions button { height: 34px; padding: 0 12px; border: 0; border-radius: 4px; background: #f39800; color: #111; font: inherit; font-weight: 650; cursor: pointer; }
+    .lv-cast-actions button:disabled { opacity: .45; cursor: default; }
+    .lv-cast-error { min-width: 0; color: #ff9c87; font-size: 12px; }
+    .lv-hidden { display: none !important; }
+    @media (max-width: 520px) { .lv-bar { gap: 8px; padding: 0 10px; } .lv-time { min-width: 90px; font-size: 12px; } .lv-cast-panel { top: 54px; right: 10px; } .lv-cast-toggle { right: 10px; } }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="lvStage" class="beat-stage lv-stage" data-shot="keep" aria-label="Live 舞台">
+    <div id="lvBackground" class="beat-background" aria-hidden="true"></div>
+  </div>
+  <div id="lvStatus" class="lv-status">正在加载…</div>
+  <button id="lvCastToggle" class="lv-cast-toggle" type="button" aria-expanded="false" aria-controls="lvCastPanel" disabled>换角色</button>
+  <section id="lvCastPanel" class="lv-cast-panel" aria-label="角色替换" hidden>
+    <h2 class="lv-cast-title">角色替换</h2>
+    <div id="lvCastRows"></div>
+    <p class="lv-cast-note">应用后会重新载入场景，并保留当前播放位置。</p>
+    <div class="lv-cast-actions">
+      <button id="lvCastApply" type="button" disabled>应用更换</button>
+      <span id="lvCastError" class="lv-cast-error" role="status"></span>
+    </div>
+  </section>
+  <div class="lv-record-tools" aria-label="视频导出">
+    <button id="lvRecord" type="button" disabled>导出 1080p60</button>
+    <progress id="lvRecordProgress" max="1" value="0" hidden></progress>
+    <span id="lvRecordStatus" class="lv-record-status" role="status"></span>
+    <a id="lvRecordDownload" href="#" download="scsp-live-1080p60.mp4" hidden>下载 MP4</a>
+  </div>
+  <div class="lv-bar">
+    <button id="lvPlay" type="button" disabled>播放</button>
+    <input id="lvSeek" type="range" min="0" max="147.45" step="0.01" value="0" aria-label="进度">
+    <span id="lvTime" class="lv-time">0:00.0 / 0:00.0</span>
+  </div>
+  <!-- BeatPlayerApp expects these; the Live page drives the stage itself. -->
+  <div class="lv-hidden">
+    <textarea id="lvScript"></textarea>
+    <div id="lvDialogueCard"></div><div id="lvPortrait"></div><div id="lvChoices"></div><div id="lvChoiceList"></div>
+    <div id="lvProgress"></div><div id="lvSpeaker"></div><div id="lvText"></div><div id="lvShot"></div><div id="lvBeatStatus"></div><div id="lvDiagnostics"></div>
+  </div>
+  <script type="module" src="./live-player.js?v=20261202-secondary-sync"></script>
+</body>
+</html>

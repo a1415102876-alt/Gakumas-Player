@@ -1,0 +1,36 @@
+<beat id="dear-ttmr-001-001" speaker="producer" cue="talk" background="env_3d_adv_vocalroom-00-00-noon" shot="medium" wait="text"><display lang="zh">事前信息就这些了……好，去招募吧。</display></beat>
+<beat id="dear-ttmr-001-002" speaker="ttmr" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">——请你出去。</display><tts lang="ja">——出て行っていただけますか。</tts></beat>
+<beat id="dear-ttmr-001-003" speaker="ttmr" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你打扰到我的练习了。</display><tts lang="ja">レッスンの邪魔です。</tts></beat>
+<beat id="dear-ttmr-001-004" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你是月村手毬同学，对吧。</display></beat>
+<beat id="dear-ttmr-001-005" speaker="ttmr" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你是谁？</display><tts lang="ja">あなたは？</tts></beat>
+<beat id="dear-ttmr-001-006" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我是这样的人。</display></beat>
+<beat id="dear-ttmr-001-007" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我有话想跟你说。练习结束后能不能给我一点时间？</display></beat>
+<beat id="dear-ttmr-001-008" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">不用等了。现在就说吧。</display><tts lang="ja">待たなくていいです。いま、ここで聞きます。</tts></beat>
+<beat id="dear-ttmr-001-009" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那我就直说了。</display></beat>
+<beat id="dear-ttmr-001-010" speaker="ttmr" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我拒绝。</display><tts lang="ja">お断りします。</tts></beat>
+<beat id="dear-ttmr-001-011" speaker="ttmr" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我不能相信一个没有好好调查我就来的家伙。</display><tts lang="ja">私のことをよく調べもせずに きた方を、信用できません。</tts></beat>
+<beat id="dear-ttmr-001-012" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我自认为调查得很充分了。基于此，我想招募你。</display></beat>
+<beat id="dear-ttmr-001-013" speaker="ttmr" cue="talk" face="kyoto1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……诶？</display><tts lang="ja">……えっ？</tts></beat>
+<beat id="dear-ttmr-001-014" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你知道我引发的问题……吗？</display><tts lang="ja">私が起こした問題を……知っていると？</tts></beat>
+<beat id="dear-ttmr-001-015" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">知道。</display></beat>
+<beat id="dear-ttmr-001-016" speaker="ttmr" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">即便如此，你还想培育我吗？</display><tts lang="ja">なのに私を、プロデュースしたいんですか？</tts></beat>
+<beat id="dear-ttmr-001-017" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">没错。</display></beat>
+<beat id="dear-ttmr-001-018" speaker="ttmr" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">………让我考虑一下。</display><tts lang="ja">………少し、考えさせてください。</tts></beat>
+<beat id="dear-ttmr-001-019" speaker="ttmr" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（有个制作人或许能帮到我）</display><tts lang="ja">（プロデューサーの存在は、私の助けになるかもしれない）</tts></beat>
+<beat id="dear-ttmr-001-020" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（不，不要抱太大希望。我已经决定了）</display><tts lang="ja">（いいえ、期待はしないでおこう。私は、そう決めたんだから）</tts></beat>
+<beat id="dear-ttmr-001-021" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">月村同学……你在生气吗？</display></beat>
+<beat id="dear-ttmr-001-022" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">没什么。我在考虑，请别打扰我。</display><tts lang="ja">なんでもありません。考え中なので、話しかけないでください。</tts></beat>
+<beat id="dear-ttmr-001-023" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（……我看起来那么生气吗……？）</display><tts lang="ja">（……そんなに怒ってる みたいに見えるのかな……？）</tts></beat>
+<beat id="dear-ttmr-001-024" speaker="ttmr" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（……总之）</display><tts lang="ja">（……ともあれ）</tts></beat>
+<beat id="dear-ttmr-001-025" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（这倒也不是什么坏事……我想）</display><tts lang="ja">（悪い話じゃない……と、思う）</tts></beat>
+<beat id="dear-ttmr-001-026" speaker="ttmr" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（光是能享受制度的好处，就已经有足够的优势了……再说）</display><tts lang="ja">（制度の恩恵を受けられるだけでも、十分なメリットだし……それに）</tts></beat>
+<beat id="dear-ttmr-001-027" speaker="ttmr" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（‘现在的我’会被招募真是不可思议）</display><tts lang="ja">（『いまの私』をスカウトしよう なんて人、他にいるわけない）</tts></beat>
+<beat id="dear-ttmr-001-028" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">——我决定了。</display><tts lang="ja">——決めました。</tts></beat>
+<beat id="dear-ttmr-001-029" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我允许你来培育我。</display><tts lang="ja">私をプロデュースさせてあげます。</tts></beat>
+<beat id="dear-ttmr-001-030" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（等等，我干嘛这么骄傲地说啊！）</display><tts lang="ja">（って、なんでこんな 偉そうに言ってるの私！）</tts></beat>
+<beat id="dear-ttmr-001-031" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（呜呜……是不是把他惹怒了……？）</display><tts lang="ja">（ぅぅ……怒らせちゃった……？）</tts></beat>
+<beat id="dear-ttmr-001-032" speaker="ttmr" cue="talk" face="kyoto1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">诶？ 啊，嗯……咳咳。</display><tts lang="ja">えっ？ え、ええ…………コホン。</tts></beat>
+<beat id="dear-ttmr-001-033" speaker="ttmr" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我有一个梦想。我发誓一定要实现的梦想。</display><tts lang="ja">私には夢があるの。必ず叶えると誓った夢が。</tts></beat>
+<beat id="dear-ttmr-001-034" speaker="ttmr" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">所以……</display><tts lang="ja">だから、その……</tts></beat>
+<beat id="dear-ttmr-001-035" speaker="ttmr" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">不要让我失望。</display><tts lang="ja">私を失望させないで。</tts></beat>
+<beat id="dear-ttmr-001-036" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">总算成功招募了……接下来要好好建立信任。</display></beat>

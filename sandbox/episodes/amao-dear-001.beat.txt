@@ -1,0 +1,66 @@
+<beat id="dear-amao-001-001" speaker="producer" cue="talk" background="env_2d_adv_dormitory-gate-00-noon.png" shot="medium" wait="text"><display lang="zh">事前信息就这些了……好，去招募吧。</display></beat>
+<beat id="dear-amao-001-002" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不好意思……请问，可以打扰一下吗？</display></beat>
+<beat id="dear-amao-001-003" speaker="一般学生" cue="talk" shot="medium" wait="text"><display lang="zh">……嗯？</display></beat>
+<beat id="dear-amao-001-004" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">请问住在这个宿舍的有村麻央同学，现在在哪里？</display></beat>
+<beat id="dear-amao-001-005" speaker="一般学生" cue="talk" shot="medium" wait="text"><display lang="zh">麻央学姐？嗯……好像在上舞蹈课——不过，</display></beat>
+<beat id="dear-amao-001-006" speaker="一般学生" cue="talk" shot="medium" wait="text"><display lang="zh">你，你是谁啊？感觉有点可疑……</display></beat>
+<beat id="dear-amao-001-007" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……！？抱歉。我是制作人科一年级的——</display></beat>
+<beat id="dear-amao-001-008" speaker="amao" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你在这里做什么？</display><tts lang="ja">ここでなにをしているんです？</tts></beat>
+<beat id="dear-amao-001-009" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……啊，呃……哎呀！？</display></beat>
+<beat id="dear-amao-001-010" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">（……胳膊被扭了！？）</display></beat>
+<beat id="dear-amao-001-011" speaker="amao" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">反抗是没用的。因为我学过格斗技。</display><tts lang="ja">抵抗は無駄ですよ。格闘技を嗜んでいるので。</tts></beat>
+<beat id="dear-amao-001-012" speaker="一般学生" cue="talk" shot="medium" wait="text"><display lang="zh">……麻央学姐！</display></beat>
+<beat id="dear-amao-001-013" speaker="amao" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">没事吧。</display><tts lang="ja">大丈夫ですか。</tts></beat>
+<beat id="dear-amao-001-014" speaker="一般学生" cue="talk" shot="medium" wait="text"><display lang="zh">是，是的，谢谢你救了我……</display></beat>
+<beat id="dear-amao-001-015" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">有后辈说女子宿舍有可疑人物出现，所以我过来看看。</display><tts lang="ja">女子寮の敷地に不審者が出たって、後輩の子が教えてくれたんです。</tts></beat>
+<beat id="dear-amao-001-016" speaker="amao" cue="talk" face="ikari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">请你认栽吧。总之，先报警——</display><tts lang="ja">観念してください。とりあえず、警備に通報を——</tts></beat>
+<beat id="dear-amao-001-017" speaker="amao" cue="talk" face="ikari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">可疑人物都是这么说的。老实点——</display><tts lang="ja">不審者はみんなそう言うんです。おとなしく——</tts></beat>
+<beat id="dear-amao-001-018" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我是在找你——有村麻央，同学。</display></beat>
+<beat id="dear-amao-001-019" speaker="amao" cue="talk" face="normal1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……？ 找我？</display><tts lang="ja">……？ ボクを？</tts></beat>
+<beat id="dear-amao-001-020" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">是的。我是来招募你的。</display></beat>
+<beat id="dear-amao-001-021" speaker="amao" cue="talk" face="normal1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">什么！？</display><tts lang="ja">ええっ！？</tts></beat>
+<beat id="dear-amao-001-022" speaker="amao" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">……非常抱歉。原来你真的是制作人啊。</display><tts lang="ja">……すみませんでした。本当にプロデューサーだったんですね。</tts></beat>
+<beat id="dear-amao-001-023" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">误会解开了就好。</display></beat>
+<beat id="dear-amao-001-024" speaker="amao" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那么——你说要招募我是……</display><tts lang="ja">それで——ボクをスカウトしたいっていうのは……</tts></beat>
+<beat id="dear-amao-001-025" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">请让我来培育你。</display></beat>
+<beat id="dear-amao-001-026" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我拒绝。</display><tts lang="ja">お断りします。</tts></beat>
+<beat id="dear-amao-001-027" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……——</display></beat>
+<beat id="dear-amao-001-028" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那，那至少听我说一下——</display></beat>
+<beat id="dear-amao-001-029" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">不，不用了。</display><tts lang="ja">いいえ、結構です。</tts></beat>
+<beat id="dear-amao-001-030" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……因为，不管怎么说，你也会和其他人一样吧？</display><tts lang="ja">……だって、どうせあなたも、みんなと同じことを言うんでしょう？</tts></beat>
+<beat id="dear-amao-001-031" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你个子小，外表娇小可爱，不要再穿得像个男孩子了，</display><tts lang="ja">キミは小柄で可憐な外見なんだから、そんな少年みたいな格好はやめて、</tts></beat>
+<beat id="dear-amao-001-032" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">做一个可爱的偶像吧。</display><tts lang="ja">可愛いアイドルになりなさいって。</tts></beat>
+<beat id="dear-amao-001-033" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我才不想成为什么可爱的偶像。</display><tts lang="ja">ボクは可愛いアイドルになんて、なりたくない。</tts></beat>
+<beat id="dear-amao-001-034" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">从小就憧憬的，是像歌剧团明星那样，</display><tts lang="ja">子供の頃から憧れてきたのは、歌劇団のスターみたいな、</tts></beat>
+<beat id="dear-amao-001-035" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">帅气的偶像。</display><tts lang="ja">カッコいいアイドルなんです。</tts></beat>
+<beat id="dear-amao-001-036" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">——是的，我知道。</display></beat>
+<beat id="dear-amao-001-037" speaker="amao" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……知道？</display><tts lang="ja">……存じて？</tts></beat>
+<beat id="dear-amao-001-038" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">因为我已经详细了解了麻央同学的所有活动。</display></beat>
+<beat id="dear-amao-001-039" speaker="amao" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">全、全部吗？连童星时期的工作也吗？</display><tts lang="ja">ぜ、全部？子役時代の仕事もですか？</tts></beat>
+<beat id="dear-amao-001-040" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">是的，无论是作为偶像的活动，还是童星时期的工作，我都看过了。</display></beat>
+<beat id="dear-amao-001-041" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你想要成为的偶像模样，我也已经大致了解了。</display></beat>
+<beat id="dear-amao-001-042" speaker="amao" cue="talk" face="kyoto1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……——</display><tts lang="ja">……——</tts></beat>
+<beat id="dear-amao-001-043" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">基于此，有村麻央同学——</display></beat>
+<beat id="dear-amao-001-044" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……嗯，嗯。</display><tts lang="ja">……ふぅ、ん。</tts></beat>
+<beat id="dear-amao-001-045" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（总觉得，这个人有点不一样……）</display><tts lang="ja">（なんだか、この人は、ちょっと、違う感じがする……）</tts></beat>
+<beat id="dear-amao-001-046" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（以前的人，根本不想了解我）</display><tts lang="ja">（これまでの人たちは、ボクのこと、ぜんぜん知ろうともしないで）</tts></beat>
+<beat id="dear-amao-001-047" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（只是想把我当成可爱的偶像来对待）</display><tts lang="ja">（ただ可愛いアイドルとして、ボクを扱おうとしてきた）</tts></beat>
+<beat id="dear-amao-001-048" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（但是这个人，想要了解我……）</display><tts lang="ja">（けれどこの人は、ボクのことを 知ろうとしてくれてる……）</tts></beat>
+<beat id="dear-amao-001-049" speaker="amao" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（……或许，可以稍微相信一下？）</display><tts lang="ja">（……少しは、信じてみても、いいのかな？）</tts></beat>
+<beat id="dear-amao-001-050" speaker="amao" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……我明白了。</display><tts lang="ja">……わかりました。</tts></beat>
+<beat id="dear-amao-001-051" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">谢谢你！</display></beat>
+<beat id="dear-amao-001-052" speaker="amao" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">别那么高兴。我只是暂时听听……</display><tts lang="ja">そんなに喜ばないでください。いちおう、話だけは聞きますけど……</tts></beat>
+<beat id="dear-amao-001-053" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">对于培育的方式，我有一些条件。</display><tts lang="ja">プロデュースのやりかたには、条件をつけさせてもらいます。</tts></beat>
+<beat id="dear-amao-001-054" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">咳咳。既然你调查了我，应该知道，</display><tts lang="ja">こほん。ボクのことを調べたなら、わかると思いますけど、</tts></beat>
+<beat id="dear-amao-001-055" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我想成为像帅气王子一样的偶像。</display><tts lang="ja">ボクは、カッコいい王子様みたいな アイドルになりたいんです。</tts></beat>
+<beat id="dear-amao-001-056" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">到现在为止，所有找我的大人们——</display><tts lang="ja">これまで、ボクに声をかけてきた 大人のひとたちは、みんな——</tts></beat>
+<beat id="dear-amao-001-057" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">都想让我穿裙子，唱可爱的歌。</display><tts lang="ja">ボクにスカートをはかせて、可愛い歌を歌わせようとしました。</tts></beat>
+<beat id="dear-amao-001-058" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">如果你也这么说，我会拒绝的。</display><tts lang="ja">あなたも同じことを言うなら、お断りさせていただきます。</tts></beat>
+<beat id="dear-amao-001-059" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……我保证。</display></beat>
+<beat id="dear-amao-001-060" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我会全力帮助你，以你理想的形象闪耀。</display></beat>
+<beat id="dear-amao-001-061" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（他认可我的想法……？这个人真的……）</display><tts lang="ja">（ボクの想いを認めてくれる……？この人は、本当に……）</tts></beat>
+<beat id="dear-amao-001-062" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">（虽然快要放弃了，但如果是这个制作人——）</display><tts lang="ja">（諦めかけていたけど、このプロデューサーとなら——）</tts></beat>
+<beat id="dear-amao-001-063" speaker="amao" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你的话和其他大人不同。——我觉得可以相信你。</display><tts lang="ja">あなたの言葉は、ほかの大人とは違う。——信じられる気がします。</tts></beat>
+<beat id="dear-amao-001-064" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">如果可以的话——</display><tts lang="ja">ボクでよければ——</tts></beat>
+<beat id="dear-amao-001-065" speaker="amao" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">请多多指教，制作人。</display><tts lang="ja">よろしくお願いします、プロデューサー。</tts></beat>
+<beat id="dear-amao-001-066" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我要好好培育她，让她自信闪耀。</display></beat>

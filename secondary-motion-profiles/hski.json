@@ -17180,7 +17180,6 @@
       "radiusB": 0.30000001192092896,
       "kind": "capsule",
       "seatDynamicCorrectionDisableCollisionMask": 0,
-      "collisionMode": "hairVolume",
       "space": "pmxLocal",
       "unityOffsetA": [
         0.0625,
@@ -18905,7 +18904,6 @@
     "hairCollisionAtRenderedChild": "native evidence + stage adaptation: for the two HairSide2 roots, static collision is evaluated at the rendered PMX child joint and the physics tail receives the same correction. This keeps the modeling rest pose and native limits while preventing the visible side hair from entering Head_Face.",
     "nativeColliderOrder": "native evidence: static colliders are applied by nativeIndex; exported asset order is not used for the recovered collision pass.",
     "nativeSpine2Mask16": "native evidence: Spine2 mask16 is the long chest capsule, so it uses ordinary outside contact resolution rather than a hair-volume inside clamp.",
-    "hairStaticColliderSkip": "stage adaptation under visual verification: the full HSKI side-hair chain bypasses the oversized Spine2 mask16 torso capsule; Head_Face, neck, hand and other static collision paths remain preserved.",
     "staticCollisionIgnoreBones": "stage adaptation under visual verification: the two LRibbon chains use authored pose and limits without the over-sized static Spine2 mask64 projection; other ribbon nodes retain their native static collision path.",
     "hairRootColliderSkip": "stage adaptation: preserve the original HSKI root skip list; native root links use the child dynamic collision radius, so HairSide1 and SideHair1 keep the Unity Head_Face collision path without the oversized root shell.",
     "nativeParticleHairLimits": "native evidence: hski hair particles carry nativeBoneAxis and asymmetric limitInfo; use each spring's authored limit in the parent particle modeling frame.",
@@ -18913,7 +18911,8 @@
     "hairGravityFromPendulum": "inference + stage adaptation: use each hair tail particle pendulum as the gravity scale, capped at the hski reference 0.009.",
     "skipHairInitialRotationOffset": "native evidence + stage adaptation: hair initialRotationOffset is not seeded during reset because the captured modeling rest tail already supplies the visible rest pose.",
     "sideBackHairRestTail": "stage evidence: hair rest tails follow the parented PMX child. Unity modeling translations lie on the bone axis, while PMX stores the visible offset; modelingLocalTx.rotation stays in the limit frame and is not written onto the bone.",
-    "hairRestRotationRebase": "stage adaptation: once at rest, HSKI hair springs adopt the converted Unity local rotation while child joints stay in place and the skin inverse bind is rebuilt. Unity axis translations are not copied onto the joints, because those translations lie on the bone axis and are not the PMX tail direction. The Unity rotation is not written again during physics."
+    "hairRestRotationRebase": "stage adaptation: once at rest, HSKI hair springs adopt the converted Unity local rotation while child joints stay in place and the skin inverse bind is rebuilt. Unity axis translations are not copied onto the joints, because those translations lie on the bone axis and are not the PMX tail direction. The Unity rotation is not written again during physics.",
+    "spine2Mask16OutsideContact": "Spine2 mask-16 torso collider (r 0.3) uses the normal outside contact rule (2026-11-19); the hairVolume keep-inside rule pulled the side hair into the chest."
   },
   "hairCollisionAtRenderedChild": {
     "bones": [
@@ -18948,14 +18947,6 @@
     "RightBackSideLHair5_S_End"
   ],
   "nativePrewarmSteps": 0,
-  "hairStaticColliderSkip": {
-    "colliders": [
-      "Spine2"
-    ],
-    "masks": [
-      16
-    ]
-  },
   "staticCollisionIgnoreBones": [
     "CenterLeftLRibbon1_S",
     "CenterLeftLRibbon2_S_End",

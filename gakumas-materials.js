@@ -14,12 +14,23 @@ export function gakumasLoadedTextureKinds({ faceLayer = false } = {}) {
         : GAKUMAS_ACTIVE_TEXTURE_KINDS;
 }
 
-// Authored mdl_chr_fktn-cstm-0001_body material properties. m_bdyco shares
-// m_bdy's RampAdd atlas even though its albedo/def maps have a separate stem.
-// These values are variant data; other outfits keep their normal bindings.
+export function materialSpecularScale(modelKey, role) {
+    if (modelKey === 'kllj-cstm-0179' && ['body', 'bodyAccessory'].includes(role)) return 0.45;
+    return 1;
+}
+
+// Authored material properties that the GLB export does not carry:
+// - which RampAdd atlas stem to share
+// - Unity `_RampAddColor` (HDR tint multiplied into the atlas sample)
+// Default tint is white; Temari Solo1 body is authored ~0.40 gray-blue, so a
+// white fallback makes the sleeve/net RampAdd about 2.5× too bright.
 const authoredRampAdd = Object.freeze({
     't_chr_fktn-cstm-0001_bdy': { stem: 't_chr_fktn-cstm-0001_bdy', color: [0.84, 0.84, 0.84] },
     't_chr_fktn-cstm-0001_bdyco': { stem: 't_chr_fktn-cstm-0001_bdy', color: [1, 1, 1] },
+    't_chr_ttmr-cstm-0003_bdy': {
+        stem: 't_chr_ttmr-cstm-0003_bdy',
+        color: [0.3991634249687195, 0.40568819642066956, 0.43396228551864624],
+    },
 });
 
 export function textureDescriptor(path) {
@@ -60,16 +71,32 @@ export function selectMaterialTextures(material, entries) {
     const rampAdd = authoredRampAdd[descriptor.stem];
     const bindings = {};
     const ambiguous = [];
+    // Costume faces (ssmk-cstm-0043 swimsuit, the *-cstm-0065 series, ...)
+    // ship only their own fce col/sdw. The game's m_fce takes _DefMap,
+    // _LayerMap and _RampMap from the base face bundle it depends on
+    // (ssmk-base-0000, hrnm-base-0001, ttmr-base-0002...), which the export
+    // copies beside it. Without the def map the face falls back to plain
+    // N·L shading.
+    const costumeFace = descriptor.character && /_fc[ep]$/.test(descriptor.stem) && !/-base-\d{4}_fc[ep]$/.test(descriptor.stem);
+    let faceBase = '';
     for (const kind of GAKUMAS_TEXTURE_KINDS) {
         const candidates = entries.filter(entry => entry.kind === kind);
         let matches = candidates.filter(entry => entry.stem === descriptor.stem);
         if (kind === 'rampAdd' && rampAdd) {
             matches = candidates.filter(entry => entry.stem === rampAdd.stem);
         }
+        if (!matches.length && costumeFace && (kind === 'def' || kind === 'layer')) {
+            const baseFaces = candidates.filter(entry => entry.character === descriptor.character && /-base-\d{4}_fce$/.test(entry.stem));
+            const sameBase = faceBase ? baseFaces.filter(entry => entry.stem === `${faceBase}_fce`) : [];
+            matches = sameBase.length ? sameBase : baseFaces;
+            if (kind === 'def' && matches.length === 1) faceBase = matches[0].stem.replace(/_fce$/, '');
+        }
         if (!matches.length && kind === 'ramp') {
             matches = candidates.filter(entry => descriptor.character && entry.character === descriptor.character && entry.role === 'other');
-            const shared = matches.filter(entry => entry.stem === `t_chr_${descriptor.character}-base-0000`);
-            if (shared.length) matches = shared;
+            for (const stem of [faceBase, `t_chr_${descriptor.character}-base-0000`].filter(Boolean)) {
+                const shared = matches.filter(entry => entry.stem === stem);
+                if (shared.length) { matches = shared; break; }
+            }
         }
         // hir_hhl is the hair highlight mask. hir_sph is the source map of
         // the separate m_hir+ sphere layer; both share the hir stem but are

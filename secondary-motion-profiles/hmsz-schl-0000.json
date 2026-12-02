@@ -23292,18 +23292,29 @@
     }
   },
   "stageAdaptationNotes": {
-    "leftFrontHairHeadGap": "GLB visual adaptation: keep native Head_Face radius and add a 0.01 m profile-only contact margin for LeftFrontHair against Head_Face."
+    "leftFrontHairHeadGap": "GLB visual adaptation: keep native Head_Face radius and add a 0.01 m profile-only contact margin for LeftFrontHair against Head_Face.",
+    "hairContactAdaptation": "Hair contact adaptation (2026-11-19): stableHairContacts keeps hair angle limits during contact; hairStaticCollisionMargin adds 1.5 cm against Head_Face (cheek skin sits up to 2 cm outside the capsule); hairContactHistoryColliders resolves body contacts on the particle's previous side instead of the rest side (stops strands being kicked through shoulders/neck). Checked by replaying the idol's story VMDs.",
+    "headFaceMarginTune": "Head_Face hair margin tuned to 0.5 cm (2026-11-19): 1.5 cm and 0.8 cm still held the bangs visibly off the face."
   },
   "hairStaticCollisionMargin": {
-    "particles": [
-      "LeftFrontHair1_S",
-      "LeftFrontHair2_S",
-      "LeftFrontHair3_S",
-      "LeftFrontHair4_S_End"
-    ],
     "colliders": [
       "Head_Face"
     ],
-    "meters": 0.01
-  }
+    "meters": 0.005
+  },
+  "stableHairContacts": true,
+  "hairContactHistoryColliders": [
+    "Hips",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftLeg",
+    "Neck",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "RightLeg",
+    "Spine1",
+    "Spine2"
+  ]
 }

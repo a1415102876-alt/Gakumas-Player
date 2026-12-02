@@ -629,7 +629,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -674,7 +674,15 @@
         0.05236783251166344,
         1.1501257419586182,
         0.09946397691965103
-      ]
+      ],
+      "nativeDynamicIndex": 24,
+      "nativeBoneAxis": [
+        0.5113409747417338,
+        -0.2226315653653683,
+        0.830039513308336
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 47
     },
     {
       "bone": "FrontBelt3_S_End",
@@ -724,7 +732,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -769,7 +777,15 @@
         -0.04593966156244278,
         0.8657734990119934,
         0.1001426950097084
-      ]
+      ],
+      "nativeDynamicIndex": 2,
+      "nativeBoneAxis": [
+        -1.0,
+        2.274952527161733e-16,
+        -1.279660770044541e-16
+      ],
+      "nativeParentIndex": 1,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftCollar4_S",
@@ -819,7 +835,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -864,7 +880,15 @@
         -0.13443197309970856,
         0.7599918842315674,
         -0.1332719922065735
-      ]
+      ],
+      "nativeDynamicIndex": 74,
+      "nativeBoneAxis": [
+        -0.9999845910538823,
+        0.003754295932287374,
+        -0.004089366314329793
+      ],
+      "nativeParentIndex": 61,
+      "nativeChildIndex": 113
     },
     {
       "bone": "RightFrontSkirt2_S",
@@ -914,7 +938,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -959,7 +983,15 @@
         0.0631926953792572,
         0.9198223352432251,
         0.08712692558765411
-      ]
+      ],
+      "nativeDynamicIndex": 37,
+      "nativeBoneAxis": [
+        -0.9995877056039796,
+        -0.028483607148571708,
+        -0.003619796842082411
+      ],
+      "nativeParentIndex": 14,
+      "nativeChildIndex": 60
     },
     {
       "bone": "LeftForeArmSleeve1_S",
@@ -1009,7 +1041,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -1054,7 +1086,15 @@
         -0.44249528646469116,
         1.2653088569641113,
         -0.022409558296203613
-      ]
+      ],
+      "nativeDynamicIndex": 115,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 154
     },
     {
       "bone": "RightFrontSkirt4_S_End",
@@ -1104,7 +1144,7 @@
           0.0
         ],
         "radiusA": 0.029999997466802597,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1149,7 +1189,15 @@
         0.0797053799033165,
         0.7788693308830261,
         0.09929153323173523
-      ]
+      ],
+      "nativeDynamicIndex": 73,
+      "nativeBoneAxis": [
+        -1.0,
+        -3.412428505835109e-15,
+        -4.2655356322938863e-16
+      ],
+      "nativeParentIndex": 60,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightForeArmSleeve2_S",
@@ -1184,7 +1232,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.4000000059604645,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -1198,8 +1246,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.4000000059604645,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1244,7 +1292,15 @@
         0.442495197057724,
         1.2653088569641113,
         -0.022409513592720032
-      ]
+      ],
+      "nativeDynamicIndex": 157,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 119,
+      "nativeChildIndex": 191
     },
     {
       "bone": "LeftBackSkirt3_S",
@@ -1294,7 +1350,7 @@
           0.0
         ],
         "radiusA": 0.02500000037252903,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1339,7 +1395,15 @@
         -0.07103281468153,
         0.8312101364135742,
         -0.09229337424039841
-      ]
+      ],
+      "nativeDynamicIndex": 54,
+      "nativeBoneAxis": [
+        -1.0,
+        7.532684335685492e-16,
+        -3.766342167842746e-16
+      ],
+      "nativeParentIndex": 31,
+      "nativeChildIndex": 67
     },
     {
       "bone": "RightBackSkirt2_S",
@@ -1389,7 +1453,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1434,7 +1498,15 @@
         0.06215740367770195,
         0.9268948435783386,
         -0.07651723176240921
-      ]
+      ],
+      "nativeDynamicIndex": 35,
+      "nativeBoneAxis": [
+        -1.0,
+        1.7618364071128011e-15,
+        -2.2022955088910014e-16
+      ],
+      "nativeParentIndex": 12,
+      "nativeChildIndex": 58
     },
     {
       "bone": "LeftFrontSideSkirt4_S_End",
@@ -1484,7 +1556,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1529,7 +1601,15 @@
         -0.16247402131557465,
         0.742567241191864,
         0.03683138266205788
-      ]
+      ],
+      "nativeDynamicIndex": 68,
+      "nativeBoneAxis": [
+        -1.0,
+        -7.872220886174688e-16,
+        -7.872220886174688e-16
+      ],
+      "nativeParentIndex": 55,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftBackJacket2_S_End",
@@ -1579,7 +1659,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1624,7 +1704,15 @@
         -0.050806161016225815,
         1.072042465209961,
         -0.05090056359767914
-      ]
+      ],
+      "nativeDynamicIndex": 39,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 16,
+      "nativeChildIndex": -1
     },
     {
       "bone": "FrontBelt2_S",
@@ -1674,7 +1762,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1719,7 +1807,15 @@
         -0.04274866729974747,
         0.9437571167945862,
         0.09782608598470688
-      ]
+      ],
+      "nativeDynamicIndex": 1,
+      "nativeBoneAxis": [
+        -1.0,
+        2.437449119632031e-16,
+        2.89447085793868e-16
+      ],
+      "nativeParentIndex": 0,
+      "nativeChildIndex": 2
     },
     {
       "bone": "LeftCollar2_S",
@@ -1769,7 +1865,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1814,7 +1910,15 @@
         -0.10041088610887527,
         1.127949595451355,
         -0.08775592595338821
-      ]
+      ],
+      "nativeDynamicIndex": 41,
+      "nativeBoneAxis": [
+        -1.0,
+        -5.687380843058515e-16,
+        2.8436904215292575e-16
+      ],
+      "nativeParentIndex": 18,
+      "nativeChildIndex": 61
     },
     {
       "bone": "LeftLegSkin1_S",
@@ -1849,7 +1953,7 @@
       },
       "collisionMask": -1,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": -1,
@@ -1863,8 +1967,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -1909,7 +2013,15 @@
         -0.07201358675956726,
         0.3854988217353821,
         -0.010966953821480274
-      ]
+      ],
+      "nativeDynamicIndex": 3,
+      "nativeBoneAxis": [
+        -1.0,
+        3.46653463706308e-17,
+        6.93306927412616e-17
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 26
     },
     {
       "bone": "RightFrontSideSkirt3_S",
@@ -1959,7 +2071,7 @@
           0.0
         ],
         "radiusA": 0.029999997466802597,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2004,7 +2116,15 @@
         0.13314875960350037,
         0.8794847726821899,
         0.05416053906083107
-      ]
+      ],
+      "nativeDynamicIndex": 59,
+      "nativeBoneAxis": [
+        -0.9999880993741019,
+        0.0033191096342579424,
+        -0.0035755588943897757
+      ],
+      "nativeParentIndex": 36,
+      "nativeChildIndex": 72
     },
     {
       "bone": "LeftForeArmStrap1_S",
@@ -2054,7 +2174,7 @@
           0.0
         ],
         "radiusA": 0.02500000037252903,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2099,7 +2219,15 @@
         -0.30270546674728394,
         1.2985203266143799,
         -0.022409558296203613
-      ]
+      ],
+      "nativeDynamicIndex": 63,
+      "nativeBoneAxis": [
+        -0.9851286221138484,
+        0.1718185027640226,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 77
     },
     {
       "bone": "RightLegSkin1_S",
@@ -2134,7 +2262,7 @@
       },
       "collisionMask": -1,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": -1,
@@ -2148,8 +2276,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2194,7 +2322,15 @@
         0.07201358675956726,
         0.38549941778182983,
         -0.010966937057673931
-      ]
+      ],
+      "nativeDynamicIndex": 5,
+      "nativeBoneAxis": [
+        1.0,
+        1.0399608749819503e-16,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 28
     },
     {
       "bone": "LeftForeArmSleeve3_S_End",
@@ -2244,7 +2380,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -2289,7 +2425,15 @@
         -0.44249528646469116,
         1.2653088569641113,
         -0.022409558296203613
-      ]
+      ],
+      "nativeDynamicIndex": 189,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 154,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftFrontSkirt2_S",
@@ -2339,7 +2483,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2384,7 +2528,15 @@
         -0.06112293526530266,
         0.9223032593727112,
         0.0870099887251854
-      ]
+      ],
+      "nativeDynamicIndex": 33,
+      "nativeBoneAxis": [
+        -0.9999961668847399,
+        -0.0023820408376466736,
+        0.0014114167617945363
+      ],
+      "nativeParentIndex": 10,
+      "nativeChildIndex": 56
     },
     {
       "bone": "LeftFurisode3_S",
@@ -2434,7 +2586,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2479,7 +2631,15 @@
         -0.5097804665565491,
         1.1909393072128296,
         -0.14147910475730896
-      ]
+      ],
+      "nativeDynamicIndex": 155,
+      "nativeBoneAxis": [
+        -0.9999417332021288,
+        0.00018705769944205988,
+        -0.010793294684190147
+      ],
+      "nativeParentIndex": 116,
+      "nativeChildIndex": 190
     },
     {
       "bone": "RightFrontJacket2_S_End",
@@ -2529,7 +2689,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2574,7 +2734,15 @@
         0.05236783251166344,
         1.076831579208374,
         0.09946397691965103
-      ]
+      ],
+      "nativeDynamicIndex": 47,
+      "nativeBoneAxis": [
+        -1.0,
+        2.423600017733311e-16,
+        0.0
+      ],
+      "nativeParentIndex": 24,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightForeArmStrap2_S_End",
@@ -2624,7 +2792,7 @@
           0.0
         ],
         "radiusA": 0.02500000037252903,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2669,7 +2837,15 @@
         0.3457554578781128,
         1.3239357471466064,
         -0.027830883860588074
-      ]
+      ],
+      "nativeDynamicIndex": 81,
+      "nativeBoneAxis": [
+        -1.0,
+        2.826027968977952e-15,
+        -4.4156685370315687e-16
+      ],
+      "nativeParentIndex": 65,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightLegSkin2_S",
@@ -2704,7 +2880,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -2718,8 +2894,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2764,7 +2940,15 @@
         0.07201358675956726,
         0.38549941778182983,
         -0.010966937057673931
-      ]
+      ],
+      "nativeDynamicIndex": 28,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 5,
+      "nativeChildIndex": 51
     },
     {
       "bone": "LeftBackJacket1_S",
@@ -2814,7 +2998,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2859,7 +3043,15 @@
         -0.05080616846680641,
         1.1501257419586182,
         -0.05090056359767914
-      ]
+      ],
+      "nativeDynamicIndex": 16,
+      "nativeBoneAxis": [
+        -0.5916990384488455,
+        -0.2655370728405458,
+        -0.7611716697604991
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 39
     },
     {
       "bone": "LeftFrontSkirt3_S",
@@ -2909,7 +3101,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -2954,7 +3146,15 @@
         -0.06488069891929626,
         0.8293002843856812,
         0.09132058918476105
-      ]
+      ],
+      "nativeDynamicIndex": 56,
+      "nativeBoneAxis": [
+        -0.999902410594676,
+        -0.012671842523862721,
+        0.00588164041798212
+      ],
+      "nativeParentIndex": 33,
+      "nativeChildIndex": 69
     },
     {
       "bone": "LeftFrontSkirt1_S",
@@ -3004,7 +3204,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3049,7 +3249,15 @@
         -0.05736517161130905,
         1.0031487941741943,
         0.0824955403804779
-      ]
+      ],
+      "nativeDynamicIndex": 10,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 33
     },
     {
       "bone": "LeftBackSideSkirt3_S",
@@ -3099,7 +3307,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3144,7 +3352,15 @@
         -0.12515553832054138,
         0.830585241317749,
         -0.054096758365631104
-      ]
+      ],
+      "nativeDynamicIndex": 53,
+      "nativeBoneAxis": [
+        -1.0,
+        -2.998146801988689e-15,
+        -3.935067642707131e-15
+      ],
+      "nativeParentIndex": 30,
+      "nativeChildIndex": 66
     },
     {
       "bone": "RightBackSkirt1_S",
@@ -3194,7 +3410,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3239,7 +3455,15 @@
         0.05755732208490372,
         1.0035512447357178,
         -0.051847904920578
-      ]
+      ],
+      "nativeDynamicIndex": 12,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 35
     },
     {
       "bone": "RightForeArmStrap1_S",
@@ -3289,7 +3513,7 @@
           0.0
         ],
         "radiusA": 0.02500000037252903,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3334,7 +3558,15 @@
         0.3027053773403168,
         1.2985203266143799,
         -0.022409513592720032
-      ]
+      ],
+      "nativeDynamicIndex": 65,
+      "nativeBoneAxis": [
+        0.9851286221138484,
+        -0.1718185027640226,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 81
     },
     {
       "bone": "LeftFrontJacket2_S",
@@ -3384,7 +3616,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3429,7 +3661,15 @@
         -0.05172044411301613,
         1.0831276178359985,
         0.09881935268640518
-      ]
+      ],
+      "nativeDynamicIndex": 42,
+      "nativeBoneAxis": [
+        -0.9999070411410069,
+        -0.009620656725707917,
+        0.009661885985803148
+      ],
+      "nativeParentIndex": 19,
+      "nativeChildIndex": 62
     },
     {
       "bone": "LeftForeArmStrap2_S_End",
@@ -3479,7 +3719,7 @@
           0.0
         ],
         "radiusA": 0.02500000037252903,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3524,7 +3764,15 @@
         -0.345753014087677,
         1.3239400386810303,
         -0.027830541133880615
-      ]
+      ],
+      "nativeDynamicIndex": 77,
+      "nativeBoneAxis": [
+        -1.0,
+        5.652055937955904e-15,
+        -1.76626748061122e-16
+      ],
+      "nativeParentIndex": 63,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightBackJacket1_S",
@@ -3574,7 +3822,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3619,7 +3867,15 @@
         0.05080616846680641,
         1.1501257419586182,
         -0.05090053379535675
-      ]
+      ],
+      "nativeDynamicIndex": 21,
+      "nativeBoneAxis": [
+        0.5916991947701177,
+        -0.26553714299292114,
+        -0.7611715237707934
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 44
     },
     {
       "bone": "RightCollar2_S",
@@ -3669,7 +3925,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3714,7 +3970,15 @@
         0.10041092336177826,
         1.127949595451355,
         -0.08775594085454941
-      ]
+      ],
+      "nativeDynamicIndex": 46,
+      "nativeBoneAxis": [
+        -1.0,
+        -1.137476168611703e-15,
+        1.137476168611703e-15
+      ],
+      "nativeParentIndex": 23,
+      "nativeChildIndex": 64
     },
     {
       "bone": "LeftFrontSkirt4_S_End",
@@ -3764,7 +4028,7 @@
           0.0
         ],
         "radiusA": 0.030000001192092896,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3809,7 +4073,15 @@
         -0.0691394954919815,
         0.7410566806793213,
         0.09664079546928406
-      ]
+      ],
+      "nativeDynamicIndex": 69,
+      "nativeBoneAxis": [
+        -0.9999973568479854,
+        0.002269581826375977,
+        0.0003678251981609525
+      ],
+      "nativeParentIndex": 56,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightForeArmSleeve1_S",
@@ -3859,7 +4131,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -3904,7 +4176,15 @@
         0.442495197057724,
         1.2653088569641113,
         -0.022409513592720032
-      ]
+      ],
+      "nativeDynamicIndex": 119,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 157
     },
     {
       "bone": "RightBackSideSkirt4_S_End",
@@ -3954,7 +4234,7 @@
           0.0
         ],
         "radiusA": 0.034999996423721313,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -3999,7 +4279,15 @@
         0.1569715142250061,
         0.7923195362091064,
         -0.054377369582653046
-      ]
+      ],
+      "nativeDynamicIndex": 70,
+      "nativeBoneAxis": [
+        -0.9988889796115347,
+        0.03530362982981131,
+        -0.031216343979822883
+      ],
+      "nativeParentIndex": 57,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightBackSideSkirt1_S",
@@ -4049,7 +4337,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4094,7 +4382,15 @@
         0.09227010607719421,
         1.0036996603012085,
         -0.029469456523656845
-      ]
+      ],
+      "nativeDynamicIndex": 11,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 34
     },
     {
       "bone": "LeftBackSkirt4_S_End",
@@ -4144,7 +4440,7 @@
           0.0
         ],
         "radiusA": 0.03999999538064003,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4189,7 +4485,15 @@
         -0.07803182303905487,
         0.7449936866760254,
         -0.11252690106630325
-      ]
+      ],
+      "nativeDynamicIndex": 67,
+      "nativeBoneAxis": [
+        -1.0,
+        -3.9992252737468125e-16,
+        6.998644415285365e-16
+      ],
+      "nativeParentIndex": 54,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftCollar1_S",
@@ -4239,7 +4543,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4284,7 +4588,15 @@
         -0.08911900967359543,
         1.2515298128128052,
         -0.07330821454524994
-      ]
+      ],
+      "nativeDynamicIndex": 18,
+      "nativeBoneAxis": [
+        -0.6032643290359561,
+        0.532084807951312,
+        -0.5941026060035531
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 41
     },
     {
       "bone": "LeftCollar5_S",
@@ -4334,7 +4646,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4379,7 +4691,15 @@
         -0.15144261717796326,
         0.5737296938896179,
         -0.1548725962638855
-      ]
+      ],
+      "nativeDynamicIndex": 113,
+      "nativeBoneAxis": [
+        -0.9999995721125734,
+        -0.000909662181648672,
+        0.0001681944869235584
+      ],
+      "nativeParentIndex": 74,
+      "nativeChildIndex": 152
     },
     {
       "bone": "LeftFrontSideSkirt3_S",
@@ -4429,7 +4749,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4474,7 +4794,15 @@
         -0.14409150183200836,
         0.8309349417686462,
         0.03690584376454353
-      ]
+      ],
+      "nativeDynamicIndex": 55,
+      "nativeBoneAxis": [
+        -1.0,
+        3.8151507254781166e-16,
+        7.630301450956233e-16
+      ],
+      "nativeParentIndex": 32,
+      "nativeChildIndex": 68
     },
     {
       "bone": "RightBackSkirt4_S_End",
@@ -4524,7 +4852,7 @@
           0.0
         ],
         "radiusA": 0.03999999538064003,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4569,7 +4897,15 @@
         0.07062633335590363,
         0.785767674446106,
         -0.12193437665700912
-      ]
+      ],
+      "nativeDynamicIndex": 71,
+      "nativeBoneAxis": [
+        -1.0,
+        -7.963369480033779e-16,
+        -1.2777721786024062e-15
+      ],
+      "nativeParentIndex": 58,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightFurisode4_S",
@@ -4619,7 +4955,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4664,7 +5000,15 @@
         0.6047015190124512,
         1.1535402536392212,
         -0.18429695069789886
-      ]
+      ],
+      "nativeDynamicIndex": 192,
+      "nativeBoneAxis": [
+        -0.999586576530475,
+        0.023523699948909692,
+        0.016532137212065305
+      ],
+      "nativeParentIndex": 158,
+      "nativeChildIndex": 211
     },
     {
       "bone": "RightBackSideJacket1_S",
@@ -4714,7 +5058,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4759,7 +5103,15 @@
         0.09422045201063156,
         1.1501257419586182,
         -0.01084159966558218
-      ]
+      ],
+      "nativeDynamicIndex": 22,
+      "nativeBoneAxis": [
+        0.940448240321626,
+        -0.22757809550959737,
+        -0.25251795524315074
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 45
     },
     {
       "bone": "LeftArmSleeve2_S",
@@ -4794,7 +5146,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -4808,8 +5160,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4854,7 +5206,15 @@
         -0.23961420357227325,
         1.2653088569641113,
         -0.022409558296203613
-      ]
+      ],
+      "nativeDynamicIndex": 114,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 75,
+      "nativeChildIndex": 153
     },
     {
       "bone": "RightFrontSideJacket1_S",
@@ -4904,7 +5264,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -4949,7 +5309,15 @@
         0.1083795502781868,
         1.1501257419586182,
         0.049542780965566635
-      ]
+      ],
+      "nativeDynamicIndex": 25,
+      "nativeBoneAxis": [
+        0.9328874060831228,
+        -0.19625585833018702,
+        0.30200120139261755
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 48
     },
     {
       "bone": "RightFrontSkirt1_S",
@@ -4999,7 +5367,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5044,7 +5412,15 @@
         0.05462360009551048,
         1.003699541091919,
         0.08227267116308212
-      ]
+      ],
+      "nativeDynamicIndex": 14,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 37
     },
     {
       "bone": "LeftLegSkin3_S_End",
@@ -5079,7 +5455,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -5093,8 +5469,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5139,7 +5515,15 @@
         -0.07201358675956726,
         0.3854988217353821,
         -0.010966953821480274
-      ]
+      ],
+      "nativeDynamicIndex": 49,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 26,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightCollar3_S",
@@ -5189,7 +5573,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5234,7 +5618,15 @@
         0.1119164377450943,
         0.984520435333252,
         -0.10597965866327286
-      ]
+      ],
+      "nativeDynamicIndex": 64,
+      "nativeBoneAxis": [
+        -0.9998888079863759,
+        0.007282619937242187,
+        0.013012882479827338
+      ],
+      "nativeParentIndex": 46,
+      "nativeChildIndex": 78
     },
     {
       "bone": "LeftFrontJacket1_S",
@@ -5284,7 +5676,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5329,7 +5721,15 @@
         -0.05236783251166344,
         1.1501257419586182,
         0.09946397691965103
-      ]
+      ],
+      "nativeDynamicIndex": 19,
+      "nativeBoneAxis": [
+        -0.5113409747417338,
+        -0.2226315653653683,
+        0.830039513308336
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 42
     },
     {
       "bone": "LeftForeArmSleeve2_S",
@@ -5364,7 +5764,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.4000000059604645,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -5378,8 +5778,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.4000000059604645,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5424,7 +5824,15 @@
         -0.44249528646469116,
         1.2653088569641113,
         -0.022409558296203613
-      ]
+      ],
+      "nativeDynamicIndex": 154,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 115,
+      "nativeChildIndex": 189
     },
     {
       "bone": "BackZip2_S_End",
@@ -5474,7 +5882,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5519,7 +5927,15 @@
         2.000888343900442e-11,
         1.2071568965911865,
         -0.09598344564437866
-      ]
+      ],
+      "nativeDynamicIndex": 38,
+      "nativeBoneAxis": [
+        -1.0,
+        -3.857670472118126e-15,
+        -7.722875562133036e-17
+      ],
+      "nativeParentIndex": 15,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftFurisode2_S",
@@ -5569,7 +5985,7 @@
           0.0
         ],
         "radiusA": 0.03500000014901161,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5614,7 +6030,15 @@
         -0.4185062646865845,
         1.2241389751434326,
         -0.09490637481212616
-      ]
+      ],
+      "nativeDynamicIndex": 116,
+      "nativeBoneAxis": [
+        -1.0,
+        7.066136507355561e-15,
+        1.7665341926474187e-16
+      ],
+      "nativeParentIndex": 76,
+      "nativeChildIndex": 155
     },
     {
       "bone": "RightFrontSideJacket2_S_End",
@@ -5664,7 +6088,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5709,7 +6133,15 @@
         0.1083795577287674,
         1.072042465209961,
         0.049542780965566635
-      ]
+      ],
+      "nativeDynamicIndex": 48,
+      "nativeBoneAxis": [
+        -1.0,
+        -8.88653330922552e-19,
+        1.1374762635808665e-16
+      ],
+      "nativeParentIndex": 25,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftArmSleeve3_S_End",
@@ -5744,7 +6176,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -5758,8 +6190,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5804,7 +6236,15 @@
         -0.23961420357227325,
         1.2653088569641113,
         -0.022409558296203613
-      ]
+      ],
+      "nativeDynamicIndex": 153,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 114,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightCollar1_S",
@@ -5854,7 +6294,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5899,7 +6339,15 @@
         0.08911900967359543,
         1.2515298128128052,
         -0.07330819964408875
-      ]
+      ],
+      "nativeDynamicIndex": 23,
+      "nativeBoneAxis": [
+        0.603264365187472,
+        0.5320848398372887,
+        -0.5941025407371047
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 46
     },
     {
       "bone": "LeftFrontSideSkirt1_S",
@@ -5949,7 +6397,7 @@
           0.0
         ],
         "radiusA": 0.02499999850988388,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -5994,7 +6442,15 @@
         -0.10861668735742569,
         1.0014681816101074,
         0.037049565464258194
-      ]
+      ],
+      "nativeDynamicIndex": 9,
+      "nativeBoneAxis": [
+        -0.9999119131803755,
+        0.013272749524992501,
+        9.081848043472069e-08
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 32
     },
     {
       "bone": "LeftFrontSideJacket2_S_End",
@@ -6044,7 +6500,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6089,7 +6545,15 @@
         -0.1083795502781868,
         1.072042465209961,
         0.049542758613824844
-      ]
+      ],
+      "nativeDynamicIndex": 43,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 20,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightUpLegSkin3_S_End",
@@ -6124,7 +6588,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -6138,8 +6602,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6184,7 +6648,15 @@
         0.07201357930898666,
         0.7481860518455505,
         -0.00022942014038562775
-      ]
+      ],
+      "nativeDynamicIndex": 52,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 29,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftUpLegSkin3_S_End",
@@ -6219,7 +6691,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -6233,8 +6705,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6279,7 +6751,15 @@
         -0.07201357930898666,
         0.7481863498687744,
         -0.0002294648438692093
-      ]
+      ],
+      "nativeDynamicIndex": 50,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 27,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftFurisode5_S_End",
@@ -6329,7 +6809,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6374,7 +6854,15 @@
         -0.7211569547653198,
         1.116807222366333,
         -0.24809710681438446
-      ]
+      ],
+      "nativeDynamicIndex": 210,
+      "nativeBoneAxis": [
+        -1.0,
+        -4.788859228377955e-16,
+        -7.325263727352331e-16
+      ],
+      "nativeParentIndex": 190,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightFurisode1_S",
@@ -6424,7 +6912,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6469,7 +6957,15 @@
         0.332871675491333,
         1.2553088665008545,
         -0.05240951478481293
-      ]
+      ],
+      "nativeDynamicIndex": 80,
+      "nativeBoneAxis": [
+        0.30151134457776363,
+        0.30151134457776363,
+        0.904534033733291
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 120
     },
     {
       "bone": "RightBackSideSkirt2_S",
@@ -6519,7 +7015,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6564,7 +7060,15 @@
         0.10567039996385574,
         0.9574940800666809,
         -0.03388572484254837
-      ]
+      ],
+      "nativeDynamicIndex": 34,
+      "nativeBoneAxis": [
+        -0.9988239317265059,
+        -0.0037931117385595356,
+        -0.04833596708190828
+      ],
+      "nativeParentIndex": 11,
+      "nativeChildIndex": 57
     },
     {
       "bone": "RightBackJacket2_S_End",
@@ -6614,7 +7118,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6659,7 +7163,15 @@
         0.05080616846680641,
         1.072042465209961,
         -0.05090053379535675
-      ]
+      ],
+      "nativeDynamicIndex": 44,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 21,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightCollar4_S",
@@ -6709,7 +7221,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6754,7 +7266,15 @@
         0.1324785351753235,
         0.7597368359565735,
         -0.13327200710773468
-      ]
+      ],
+      "nativeDynamicIndex": 78,
+      "nativeBoneAxis": [
+        -0.9999902083707803,
+        0.00432833014296806,
+        0.0009212604066589563
+      ],
+      "nativeParentIndex": 64,
+      "nativeChildIndex": 117
     },
     {
       "bone": "LeftCollar3_S",
@@ -6804,7 +7324,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -6849,7 +7369,15 @@
         -0.11462636291980743,
         0.9845203161239624,
         -0.10597964376211166
-      ]
+      ],
+      "nativeDynamicIndex": 61,
+      "nativeBoneAxis": [
+        -0.9999223376377341,
+        0.011357491205687123,
+        0.005130895302193361
+      ],
+      "nativeParentIndex": 41,
+      "nativeChildIndex": 74
     },
     {
       "bone": "RightUpLegSkin1_S",
@@ -6884,7 +7412,7 @@
       },
       "collisionMask": -1,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": -1,
@@ -6898,8 +7426,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -6944,7 +7472,15 @@
         0.07201357930898666,
         0.7481860518455505,
         -0.00022942014038562775
-      ]
+      ],
+      "nativeDynamicIndex": 6,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 29
     },
     {
       "bone": "RightArmSleeve2_S",
@@ -6979,7 +7515,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -6993,8 +7529,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7039,7 +7575,15 @@
         0.23961412906646729,
         1.2653088569641113,
         -0.022409513592720032
-      ]
+      ],
+      "nativeDynamicIndex": 118,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 79,
+      "nativeChildIndex": 156
     },
     {
       "bone": "RightBackSideSkirt3_S",
@@ -7089,7 +7633,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7134,7 +7678,15 @@
         0.12849083542823792,
         0.8812971115112305,
         -0.04270361736416817
-      ]
+      ],
+      "nativeDynamicIndex": 57,
+      "nativeBoneAxis": [
+        -0.9992979374059753,
+        0.012407638022022518,
+        -0.03535085309971888
+      ],
+      "nativeParentIndex": 34,
+      "nativeChildIndex": 70
     },
     {
       "bone": "RightUpLegSkin2_S",
@@ -7169,7 +7721,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -7183,8 +7735,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7229,7 +7781,15 @@
         0.07201357930898666,
         0.7481860518455505,
         -0.00022942014038562775
-      ]
+      ],
+      "nativeDynamicIndex": 29,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 6,
+      "nativeChildIndex": 52
     },
     {
       "bone": "LeftUpLegSkin1_S",
@@ -7264,7 +7824,7 @@
       },
       "collisionMask": -1,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": -1,
@@ -7278,8 +7838,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -7324,7 +7884,15 @@
         -0.07201357930898666,
         0.7481863498687744,
         -0.0002294648438692093
-      ]
+      ],
+      "nativeDynamicIndex": 4,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 27
     },
     {
       "bone": "LeftArmSleeve1_S",
@@ -7374,7 +7942,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -7419,7 +7987,15 @@
         -0.23961420357227325,
         1.2653088569641113,
         -0.022409558296203613
-      ]
+      ],
+      "nativeDynamicIndex": 75,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 114
     },
     {
       "bone": "RightFrontSideSkirt4_S_End",
@@ -7469,7 +8045,7 @@
           0.0
         ],
         "radiusA": 0.034999996423721313,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7514,7 +8090,15 @@
         0.15862411260604858,
         0.7890740036964417,
         0.05685264989733696
-      ]
+      ],
+      "nativeDynamicIndex": 72,
+      "nativeBoneAxis": [
+        -0.9999456566528798,
+        0.009157868300076734,
+        0.004981685381420547
+      ],
+      "nativeParentIndex": 59,
+      "nativeChildIndex": -1
     },
     {
       "bone": "FrontBelt1_S",
@@ -7567,7 +8151,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7612,7 +8196,15 @@
         -0.039770402014255524,
         1.016541838645935,
         0.09566392749547958
-      ]
+      ],
+      "nativeDynamicIndex": 0,
+      "nativeBoneAxis": [
+        -0.33179099698643505,
+        0.6564579168252752,
+        0.6774789574268469
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 1
     },
     {
       "bone": "LeftBackSideJacket1_S",
@@ -7662,7 +8254,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7707,7 +8299,15 @@
         -0.09422045201063156,
         1.1501257419586182,
         -0.010841618292033672
-      ]
+      ],
+      "nativeDynamicIndex": 17,
+      "nativeBoneAxis": [
+        -0.9404481961699562,
+        -0.22757808482538058,
+        -0.2525181293053776
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 40
     },
     {
       "bone": "LeftBackSideSkirt4_S_End",
@@ -7757,7 +8357,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7802,7 +8402,15 @@
         -0.14213091135025024,
         0.7427628636360168,
         -0.0666438490152359
-      ]
+      ],
+      "nativeDynamicIndex": 66,
+      "nativeBoneAxis": [
+        -1.0,
+        2.359988772837022e-15,
+        3.9333146213950364e-16
+      ],
+      "nativeParentIndex": 53,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftCollar6_S_End",
@@ -7852,7 +8460,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7897,7 +8505,15 @@
         -0.16816210746765137,
         0.38646847009658813,
         -0.17444217205047607
-      ]
+      ],
+      "nativeDynamicIndex": 152,
+      "nativeBoneAxis": [
+        -0.9999236292994178,
+        -0.012332642202374502,
+        0.0008009400655648554
+      ],
+      "nativeParentIndex": 113,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightFurisode2_S",
@@ -7947,7 +8563,7 @@
           0.0
         ],
         "radiusA": 0.03500000014901161,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -7992,7 +8608,15 @@
         0.4185103476047516,
         1.2241389751434326,
         -0.09490634500980377
-      ]
+      ],
+      "nativeDynamicIndex": 120,
+      "nativeBoneAxis": [
+        -1.0,
+        1.413226935272429e-15,
+        0.0
+      ],
+      "nativeParentIndex": 80,
+      "nativeChildIndex": 158
     },
     {
       "bone": "RightFrontSkirt3_S",
@@ -8042,7 +8666,7 @@
           0.0
         ],
         "radiusA": 0.02499999850988388,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8087,7 +8711,15 @@
         0.07026956230401993,
         0.8613294363021851,
         0.09234033524990082
-      ]
+      ],
+      "nativeDynamicIndex": 60,
+      "nativeBoneAxis": [
+        -0.9999682017721642,
+        0.006434847302291197,
+        0.00471043360429647
+      ],
+      "nativeParentIndex": 37,
+      "nativeChildIndex": 73
     },
     {
       "bone": "LeftFrontSideJacket1_S",
@@ -8137,7 +8769,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8182,7 +8814,15 @@
         -0.1083795502781868,
         1.1501257419586182,
         0.049542758613824844
-      ]
+      ],
+      "nativeDynamicIndex": 20,
+      "nativeBoneAxis": [
+        -0.9328874602870879,
+        -0.19625586973332704,
+        0.30200102654514643
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 43
     },
     {
       "bone": "LeftBackSideSkirt2_S",
@@ -8232,7 +8872,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8277,7 +8917,15 @@
         -0.10733933746814728,
         0.922757625579834,
         -0.0409281849861145
-      ]
+      ],
+      "nativeDynamicIndex": 30,
+      "nativeBoneAxis": [
+        -1.0,
+        1.710201058660326e-15,
+        6.413253969976223e-16
+      ],
+      "nativeParentIndex": 7,
+      "nativeChildIndex": 53
     },
     {
       "bone": "RightCollar5_S_End",
@@ -8327,7 +8975,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8372,7 +9020,15 @@
         0.14840155839920044,
         0.6027339696884155,
         -0.14915883541107178
-      ]
+      ],
+      "nativeDynamicIndex": 117,
+      "nativeBoneAxis": [
+        -0.9998298478935991,
+        -0.012864473622112588,
+        -0.013220460638283405
+      ],
+      "nativeParentIndex": 78,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftBackSkirt1_S",
@@ -8422,7 +9078,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8467,7 +9123,15 @@
         -0.05704226344823837,
         1.0035512447357178,
         -0.051847904920578
-      ]
+      ],
+      "nativeDynamicIndex": 8,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 31
     },
     {
       "bone": "RightFurisode5_S_End",
@@ -8517,7 +9181,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8562,7 +9226,15 @@
         0.721829891204834,
         1.1109089851379395,
         -0.24242012202739716
-      ]
+      ],
+      "nativeDynamicIndex": 211,
+      "nativeBoneAxis": [
+        -1.0,
+        1.3375628903105559e-15,
+        3.735369669496523e-15
+      ],
+      "nativeParentIndex": 192,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightFrontSideSkirt1_S",
@@ -8612,7 +9284,7 @@
           0.0
         ],
         "radiusA": 0.02499999850988388,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8657,7 +9329,15 @@
         0.10102510452270508,
         1.003699541091919,
         0.0502137616276741
-      ]
+      ],
+      "nativeDynamicIndex": 13,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 36
     },
     {
       "bone": "BackZip1_S",
@@ -8707,7 +9387,7 @@
           0.0
         ],
         "radiusA": 0.029999999329447746,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8752,7 +9432,15 @@
         -2.5935451049008407e-05,
         1.2431260347366333,
         -0.08803034573793411
-      ]
+      ],
+      "nativeDynamicIndex": 15,
+      "nativeBoneAxis": [
+        -0.00020877858823343412,
+        0.565105117309138,
+        -0.8250188863308078
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 38
     },
     {
       "bone": "RightArmSleeve1_S",
@@ -8802,7 +9490,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -8847,7 +9535,15 @@
         0.23961412906646729,
         1.2653088569641113,
         -0.022409513592720032
-      ]
+      ],
+      "nativeDynamicIndex": 79,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 118
     },
     {
       "bone": "LeftUpLegSkin2_S",
@@ -8882,7 +9578,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -8896,8 +9592,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -8942,7 +9638,15 @@
         -0.07201357930898666,
         0.7481863498687744,
         -0.0002294648438692093
-      ]
+      ],
+      "nativeDynamicIndex": 27,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 4,
+      "nativeChildIndex": 50
     },
     {
       "bone": "RightFrontSideSkirt2_S",
@@ -8992,7 +9696,7 @@
           0.0
         ],
         "radiusA": 0.02499999850988388,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9037,7 +9741,15 @@
         0.11060482263565063,
         0.9624020457267761,
         0.051284968852996826
-      ]
+      ],
+      "nativeDynamicIndex": 36,
+      "nativeBoneAxis": [
+        -0.9993361732330873,
+        -0.03361873960841939,
+        -0.014035427139572615
+      ],
+      "nativeParentIndex": 13,
+      "nativeChildIndex": 59
     },
     {
       "bone": "RightArmSleeve3_S_End",
@@ -9072,7 +9784,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -9086,8 +9798,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9132,7 +9844,15 @@
         0.23961412906646729,
         1.2653088569641113,
         -0.022409513592720032
-      ]
+      ],
+      "nativeDynamicIndex": 156,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 118,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftLegSkin2_S",
@@ -9167,7 +9887,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -9181,8 +9901,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9227,7 +9947,15 @@
         -0.07201358675956726,
         0.3854988217353821,
         -0.010966953821480274
-      ]
+      ],
+      "nativeDynamicIndex": 26,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 3,
+      "nativeChildIndex": 49
     },
     {
       "bone": "LeftFrontJacket3_S_End",
@@ -9277,7 +10005,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9322,7 +10050,15 @@
         -0.05148472636938095,
         1.0452229976654053,
         0.09935438632965088
-      ]
+      ],
+      "nativeDynamicIndex": 62,
+      "nativeBoneAxis": [
+        -0.9998810644231115,
+        0.01411358240533718,
+        0.006218022176979591
+      ],
+      "nativeParentIndex": 42,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftBackSideSkirt1_S",
@@ -9372,7 +10108,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9417,7 +10153,15 @@
         -0.09172258526086807,
         1.0035512447357178,
         -0.029385298490524292
-      ]
+      ],
+      "nativeDynamicIndex": 7,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 30
     },
     {
       "bone": "RightForeArmSleeve3_S_End",
@@ -9467,7 +10211,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 0,
@@ -9512,7 +10256,15 @@
         0.442495197057724,
         1.2653088569641113,
         -0.022409513592720032
-      ]
+      ],
+      "nativeDynamicIndex": 191,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 157,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftFrontSideSkirt2_S",
@@ -9562,7 +10314,7 @@
           0.0
         ],
         "radiusA": 0.014999999664723873,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9607,7 +10359,15 @@
         -0.1251261830329895,
         0.9221043586730957,
         0.03698267787694931
-      ]
+      ],
+      "nativeDynamicIndex": 32,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        -6.574000468723872e-16
+      ],
+      "nativeParentIndex": 9,
+      "nativeChildIndex": 55
     },
     {
       "bone": "LeftFurisode4_S",
@@ -9657,7 +10417,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9702,7 +10462,15 @@
         -0.6040284633636475,
         1.1594384908676147,
         -0.18997396528720856
-      ]
+      ],
+      "nativeDynamicIndex": 190,
+      "nativeBoneAxis": [
+        -0.9995576960526619,
+        0.023817451833671233,
+        -0.017808460069451203
+      ],
+      "nativeParentIndex": 155,
+      "nativeChildIndex": 210
     },
     {
       "bone": "LeftBackSideJacket2_S_End",
@@ -9752,7 +10520,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9797,7 +10565,15 @@
         -0.09422044456005096,
         1.072042465209961,
         -0.010841618292033672
-      ]
+      ],
+      "nativeDynamicIndex": 40,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 17,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightBackSideJacket2_S_End",
@@ -9847,7 +10623,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9892,7 +10668,15 @@
         0.09422045946121216,
         1.072042465209961,
         -0.01084159966558218
-      ]
+      ],
+      "nativeDynamicIndex": 45,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 22,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightFurisode3_S",
@@ -9942,7 +10726,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -9987,7 +10771,15 @@
         0.510840117931366,
         1.1904679536819458,
         -0.13929346203804016
-      ]
+      ],
+      "nativeDynamicIndex": 158,
+      "nativeBoneAxis": [
+        -0.9999265426638835,
+        0.0005728620598246592,
+        0.01210706840292651
+      ],
+      "nativeParentIndex": 120,
+      "nativeChildIndex": 192
     },
     {
       "bone": "LeftBackSkirt2_S",
@@ -10037,7 +10829,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10082,7 +10874,15 @@
         -0.0636010393500328,
         0.922757625579834,
         -0.07080874592065811
-      ]
+      ],
+      "nativeDynamicIndex": 31,
+      "nativeBoneAxis": [
+        -1.0,
+        4.267657085248884e-16,
+        3.7342000489569105e-16
+      ],
+      "nativeParentIndex": 8,
+      "nativeChildIndex": 54
     },
     {
       "bone": "RightBackSkirt3_S",
@@ -10132,7 +10932,7 @@
           0.0
         ],
         "radiusA": 0.019999999552965164,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10177,7 +10977,15 @@
         0.06586926430463791,
         0.8650399446487427,
         -0.0964231938123703
-      ]
+      ],
+      "nativeDynamicIndex": 58,
+      "nativeBoneAxis": [
+        -1.0,
+        -6.494781861905035e-15,
+        -4.093932960841097e-15
+      ],
+      "nativeParentIndex": 35,
+      "nativeChildIndex": 71
     },
     {
       "bone": "LeftFurisode1_S",
@@ -10227,7 +11035,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10272,7 +11080,15 @@
         -0.33286765217781067,
         1.2553088665008545,
         -0.05240955948829651
-      ]
+      ],
+      "nativeDynamicIndex": 76,
+      "nativeBoneAxis": [
+        -0.30151134457776363,
+        -0.30151134457776363,
+        -0.904534033733291
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 116
     },
     {
       "bone": "RightLegSkin3_S_End",
@@ -10307,7 +11123,7 @@
       },
       "collisionMask": 0,
       "colliderType": 4,
-      "particleRadius": 0.05000000074505806,
+      "particleRadius": 0.0,
       "dynamicCollider": {
         "type": 4,
         "collisionMask": 0,
@@ -10321,8 +11137,8 @@
           0.0,
           0.0
         ],
-        "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusA": 0.0,
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10367,7 +11183,15 @@
         0.07201358675956726,
         0.38549941778182983,
         -0.010966937057673931
-      ]
+      ],
+      "nativeDynamicIndex": 51,
+      "nativeBoneAxis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 28,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftDHair1_S",
@@ -10417,7 +11241,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10462,7 +11286,15 @@
         -0.09009999781847,
         0.05291668325662613,
         -0.00595503905788064
-      ]
+      ],
+      "nativeDynamicIndex": 97,
+      "nativeBoneAxis": [
+        -0.8608855154496974,
+        0.5056071836211564,
+        -0.0568990787235705
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 136
     },
     {
       "bone": "CenterBackDHair3_S_End",
@@ -10512,7 +11344,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10557,7 +11389,15 @@
         -2.0737810524397708e-33,
         -0.022996176034212112,
         -0.11516745388507843
-      ]
+      ],
+      "nativeDynamicIndex": 159,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        4.8115570300968005e-32
+      ],
+      "nativeParentIndex": 121,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftHair3_S",
@@ -10607,7 +11447,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10652,7 +11492,15 @@
         -0.11257591843605042,
         0.011219300329685211,
         -0.003367522731423378
-      ]
+      ],
+      "nativeDynamicIndex": 175,
+      "nativeBoneAxis": [
+        -1.0,
+        -1.1125408227548452e-15,
+        0.0
+      ],
+      "nativeParentIndex": 138,
+      "nativeChildIndex": 202
     },
     {
       "bone": "CenterRightHairSub1_S",
@@ -10702,7 +11550,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10747,7 +11595,15 @@
         0.038099996745586395,
         0.17751668393611908,
         0.07894495874643326
-      ]
+      ],
+      "nativeDynamicIndex": 91,
+      "nativeBoneAxis": [
+        0.1924436427972128,
+        0.8966393761675487,
+        0.3987521453895987
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 130
     },
     {
       "bone": "CenterBackHair3_S",
@@ -10797,7 +11653,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10842,7 +11698,15 @@
         7.450580596923828e-09,
         0.026145949959754944,
         -0.165549173951149
-      ]
+      ],
+      "nativeDynamicIndex": 160,
+      "nativeBoneAxis": [
+        -0.9999999999999487,
+        3.2011167558380286e-07,
+        0.0
+      ],
+      "nativeParentIndex": 122,
+      "nativeChildIndex": 193
     },
     {
       "bone": "RightSideDHair2_S",
@@ -10892,7 +11756,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -10937,7 +11801,15 @@
         0.09520038217306137,
         0.007708583027124405,
         -0.03964463621377945
-      ]
+      ],
+      "nativeDynamicIndex": 150,
+      "nativeBoneAxis": [
+        -1.0,
+        -4.779105621469519e-16,
+        0.0
+      ],
+      "nativeParentIndex": 111,
+      "nativeChildIndex": 187
     },
     {
       "bone": "CenterFrontRightHair4_S_End",
@@ -10987,7 +11859,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11032,7 +11904,15 @@
         0.0292375311255455,
         0.0688357800245285,
         0.10422415286302567
-      ]
+      ],
+      "nativeDynamicIndex": 196,
+      "nativeBoneAxis": [
+        -1.0,
+        5.057243768105935e-15,
+        3.555874450856901e-16
+      ],
+      "nativeParentIndex": 164,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftBackSideHair3_S",
@@ -11082,7 +11962,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11127,7 +12007,15 @@
         -0.11481194943189621,
         0.019874058663845062,
         -0.10313709080219269
-      ]
+      ],
+      "nativeDynamicIndex": 172,
+      "nativeBoneAxis": [
+        -1.0,
+        1.6222436489370938e-15,
+        -6.083413683514102e-16
+      ],
+      "nativeParentIndex": 135,
+      "nativeChildIndex": 200
     },
     {
       "bone": "RightBackSideHair3_S",
@@ -11177,7 +12065,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11222,7 +12110,15 @@
         0.11481136083602905,
         0.019873641431331635,
         -0.1031356081366539
-      ]
+      ],
+      "nativeDynamicIndex": 181,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        4.0556091223427345e-16
+      ],
+      "nativeParentIndex": 144,
+      "nativeChildIndex": 205
     },
     {
       "bone": "LeftSideDHair2_S",
@@ -11272,7 +12168,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11317,7 +12213,15 @@
         -0.09520064294338226,
         0.00770854577422142,
         -0.03964485228061676
-      ]
+      ],
+      "nativeDynamicIndex": 139,
+      "nativeBoneAxis": [
+        -1.0,
+        -4.901646678881202e-16,
+        -7.842634978370848e-16
+      ],
+      "nativeParentIndex": 100,
+      "nativeChildIndex": 176
     },
     {
       "bone": "LeftHair4_S_End",
@@ -11367,7 +12271,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11412,7 +12316,15 @@
         -0.09055675566196442,
         -0.041254155337810516,
         0.015332832932472229
-      ]
+      ],
+      "nativeDynamicIndex": 202,
+      "nativeBoneAxis": [
+        -1.0,
+        3.558644854089456e-15,
+        -2.3724299027263043e-15
+      ],
+      "nativeParentIndex": 175,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftFrontHair4_S_End",
@@ -11462,7 +12374,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11507,7 +12419,15 @@
         -0.05486931651830673,
         0.016411423683166504,
         0.06690765917301178
-      ]
+      ],
+      "nativeDynamicIndex": 201,
+      "nativeBoneAxis": [
+        -1.0,
+        -9.059743810305035e-15,
+        7.765494487913444e-15
+      ],
+      "nativeParentIndex": 174,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftFrontHair3_S",
@@ -11557,7 +12477,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11602,7 +12522,15 @@
         -0.0824163556098938,
         0.06171579658985138,
         0.052670884877443314
-      ]
+      ],
+      "nativeDynamicIndex": 174,
+      "nativeBoneAxis": [
+        -0.9999999999999871,
+        -6.419960757090995e-09,
+        -1.6049901892727487e-07
+      ],
+      "nativeParentIndex": 137,
+      "nativeChildIndex": 201
     },
     {
       "bone": "RightDHair1_S",
@@ -11652,7 +12580,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11697,7 +12625,15 @@
         0.09009999781847,
         0.05291668325662613,
         -0.00595503905788064
-      ]
+      ],
+      "nativeDynamicIndex": 107,
+      "nativeBoneAxis": [
+        0.8608855154496974,
+        0.5056071836211564,
+        -0.0568990787235705
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 146
     },
     {
       "bone": "CenterFrontHair3_S",
@@ -11747,7 +12683,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11792,7 +12728,15 @@
         0.0018540951423346996,
         0.09633098542690277,
         0.11664486676454544
-      ]
+      ],
+      "nativeDynamicIndex": 161,
+      "nativeBoneAxis": [
+        -1.0,
+        5.616938527497092e-15,
+        -9.654113257610056e-16
+      ],
+      "nativeParentIndex": 123,
+      "nativeChildIndex": 194
     },
     {
       "bone": "CenterFrontRightHair2_S",
@@ -11842,7 +12786,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11887,7 +12831,15 @@
         0.03181857615709305,
         0.12240941822528839,
         0.10839605331420898
-      ]
+      ],
+      "nativeDynamicIndex": 126,
+      "nativeBoneAxis": [
+        -1.0,
+        -2.7016833427892946e-15,
+        1.688552089243309e-16
+      ],
+      "nativeParentIndex": 87,
+      "nativeChildIndex": 164
     },
     {
       "bone": "CenterBackHair4_S_End",
@@ -11937,7 +12889,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -11982,7 +12934,15 @@
         1.4901161193847656e-08,
         -0.010144904255867004,
         -0.16273248195648193
-      ]
+      ],
+      "nativeDynamicIndex": 193,
+      "nativeBoneAxis": [
+        -1.0,
+        -1.8872264884139627e-15,
+        5.697200459355189e-32
+      ],
+      "nativeParentIndex": 160,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterLeftHair1_S",
@@ -12032,7 +12992,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12077,7 +13037,15 @@
         -0.052299998700618744,
         0.14771668612957,
         0.08284495770931244
-      ]
+      ],
+      "nativeDynamicIndex": 88,
+      "nativeBoneAxis": [
+        -0.29505766906003805,
+        0.8333640950960204,
+        0.4673812757627845
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 127
     },
     {
       "bone": "RightCenterHair2_S",
@@ -12127,7 +13095,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12172,7 +13140,15 @@
         0.07596379518508911,
         0.11317349970340729,
         0.07048622518777847
-      ]
+      ],
+      "nativeDynamicIndex": 145,
+      "nativeBoneAxis": [
+        -1.0,
+        8.881783866129e-15,
+        4.440892098500626e-16
+      ],
+      "nativeParentIndex": 106,
+      "nativeChildIndex": 182
     },
     {
       "bone": "LeftBackSideHair2_S",
@@ -12222,7 +13198,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12267,7 +13243,15 @@
         -0.10753774642944336,
         0.06276045739650726,
         -0.0980103462934494
-      ]
+      ],
+      "nativeDynamicIndex": 135,
+      "nativeBoneAxis": [
+        -1.0,
+        -7.240585353670544e-17,
+        -4.8270569024470293e-17
+      ],
+      "nativeParentIndex": 96,
+      "nativeChildIndex": 172
     },
     {
       "bone": "LeftDHair3_S_End",
@@ -12317,7 +13301,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12362,7 +13346,15 @@
         -0.05770605802536011,
         -0.03987390547990799,
         0.014675987884402275
-      ]
+      ],
+      "nativeDynamicIndex": 173,
+      "nativeBoneAxis": [
+        -1.0,
+        3.56459564436298e-15,
+        -2.3763970962419868e-15
+      ],
+      "nativeParentIndex": 136,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightSideDHair3_S_End",
@@ -12412,7 +13404,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12457,7 +13449,15 @@
         0.07631336152553558,
         -0.03587283194065094,
         -0.028891438618302345
-      ]
+      ],
+      "nativeDynamicIndex": 187,
+      "nativeBoneAxis": [
+        -1.0,
+        1.459020037610851e-15,
+        8.206987541708746e-16
+      ],
+      "nativeParentIndex": 150,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterLeftUHair3_S_End",
@@ -12507,7 +13507,7 @@
           0.0
         ],
         "radiusA": 0.010000000707805157,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12552,7 +13552,15 @@
         -0.06744974106550217,
         0.04375879466533661,
         0.058672063052654266
-      ]
+      ],
+      "nativeDynamicIndex": 166,
+      "nativeBoneAxis": [
+        -1.0,
+        1.1842378929335002e-15,
+        0.0
+      ],
+      "nativeParentIndex": 128,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightBackSideHair4_S_End",
@@ -12602,7 +13610,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12647,7 +13655,15 @@
         0.11552907526493073,
         -0.02719154953956604,
         -0.09541270136833191
-      ]
+      ],
+      "nativeDynamicIndex": 205,
+      "nativeBoneAxis": [
+        -1.0,
+        2.7930138907935265e-16,
+        9.310045955818828e-16
+      ],
+      "nativeParentIndex": 181,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterBackHair1_S",
@@ -12697,7 +13713,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12742,7 +13758,15 @@
         0.0,
         0.10661667585372925,
         -0.13695503771305084
-      ]
+      ],
+      "nativeDynamicIndex": 83,
+      "nativeBoneAxis": [
+        -0.0,
+        0.6142855153833748,
+        -0.789083839392356
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 122
     },
     {
       "bone": "CenterFrontLeftHair2_S",
@@ -12792,7 +13816,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12837,7 +13861,15 @@
         -0.026623545214533806,
         0.12227139621973038,
         0.10620442777872086
-      ]
+      ],
+      "nativeDynamicIndex": 125,
+      "nativeBoneAxis": [
+        -1.0,
+        -5.639227928205484e-15,
+        1.7622586619149587e-15
+      ],
+      "nativeParentIndex": 86,
+      "nativeChildIndex": 163
     },
     {
       "bone": "LeftBackDHair1_S",
@@ -12887,7 +13919,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -12932,7 +13964,15 @@
         -0.05260000005364418,
         0.0551166795194149,
         -0.10685503482818604
-      ]
+      ],
+      "nativeDynamicIndex": 93,
+      "nativeBoneAxis": [
+        -0.40080792575368973,
+        0.41998482832847567,
+        -0.8142270878734786
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 132
     },
     {
       "bone": "RightSideHair1_S",
@@ -12982,7 +14022,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13027,7 +14067,15 @@
         0.11869999766349792,
         0.1070166751742363,
         -0.03945503756403923
-      ]
+      ],
+      "nativeDynamicIndex": 112,
+      "nativeBoneAxis": [
+        0.7210649952893073,
+        0.6500925012580497,
+        -0.23967689161970468
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 151
     },
     {
       "bone": "LeftHair1_S",
@@ -13077,7 +14125,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13122,7 +14170,15 @@
         -0.10359999537467957,
         0.1062166765332222,
         0.011944961734116077
-      ]
+      ],
+      "nativeDynamicIndex": 99,
+      "nativeBoneAxis": [
+        -0.6959822223478218,
+        0.7135610220505801,
+        0.08024595931209531
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 138
     },
     {
       "bone": "LeftBackDHair2_S",
@@ -13172,7 +14228,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13217,7 +14273,15 @@
         -0.049184951931238174,
         0.015157435089349747,
         -0.1108156219124794
-      ]
+      ],
+      "nativeDynamicIndex": 132,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        4.407833199666443e-16
+      ],
+      "nativeParentIndex": 93,
+      "nativeChildIndex": 169
     },
     {
       "bone": "RightBackSideDHair3_S_End",
@@ -13267,7 +14331,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13312,7 +14376,15 @@
         0.059250034391880035,
         -0.03316052630543709,
         -0.06631751358509064
-      ]
+      ],
+      "nativeDynamicIndex": 180,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        1.0722476586960327e-15
+      ],
+      "nativeParentIndex": 143,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterFrontLeftHair3_S",
@@ -13362,7 +14434,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13407,7 +14479,15 @@
         -0.030076995491981506,
         0.09751445055007935,
         0.10847979784011841
-      ]
+      ],
+      "nativeDynamicIndex": 163,
+      "nativeBoneAxis": [
+        -1.0,
+        5.661694933397259e-15,
+        -2.1231356000239723e-15
+      ],
+      "nativeParentIndex": 125,
+      "nativeChildIndex": 195
     },
     {
       "bone": "CenterLeftUHair1_S",
@@ -13457,7 +14537,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13502,7 +14582,15 @@
         -0.06086297333240509,
         0.1573868840932846,
         0.07063711434602737
-      ]
+      ],
+      "nativeDynamicIndex": 89,
+      "nativeBoneAxis": [
+        -0.3327062444606866,
+        0.8603518119597033,
+        0.38613639371926756
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 128
     },
     {
       "bone": "CenterLeftHair2_S",
@@ -13552,7 +14640,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13597,7 +14685,15 @@
         -0.05829533189535141,
         0.12318044155836105,
         0.08430054038763046
-      ]
+      ],
+      "nativeDynamicIndex": 127,
+      "nativeBoneAxis": [
+        -1.0,
+        -8.425407791245638e-15,
+        -1.404234631874273e-15
+      ],
+      "nativeParentIndex": 88,
+      "nativeChildIndex": 165
     },
     {
       "bone": "CenterFrontHairSub2_S",
@@ -13647,7 +14743,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13692,7 +14788,15 @@
         0.008501024916768074,
         0.12683463096618652,
         0.1158473938703537
-      ]
+      ],
+      "nativeDynamicIndex": 124,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        -1.3664283771566734e-15
+      ],
+      "nativeParentIndex": 85,
+      "nativeChildIndex": 162
     },
     {
       "bone": "CenterBackHair2_S",
@@ -13742,7 +14846,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13787,7 +14891,15 @@
         3.725290298461914e-09,
         0.06477943062782288,
         -0.1518213003873825
-      ]
+      ],
+      "nativeDynamicIndex": 122,
+      "nativeBoneAxis": [
+        -1.0,
+        5.001004607036654e-17,
+        0.0
+      ],
+      "nativeParentIndex": 83,
+      "nativeChildIndex": 160
     },
     {
       "bone": "RightBackDHair3_S_End",
@@ -13837,7 +14949,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13882,7 +14994,15 @@
         0.031539950519800186,
         -0.028348643332719803,
         -0.09610006958246231
-      ]
+      ],
+      "nativeDynamicIndex": 178,
+      "nativeBoneAxis": [
+        -1.0,
+        1.4441925676669747e-15,
+        2.166288851500462e-15
+      ],
+      "nativeParentIndex": 141,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterBackDHair2_S",
@@ -13932,7 +15052,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -13977,7 +15097,15 @@
         0.0,
         0.01797933131456375,
         -0.1285322606563568
-      ]
+      ],
+      "nativeDynamicIndex": 121,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 82,
+      "nativeChildIndex": 159
     },
     {
       "bone": "RightBackSideDHair1_S",
@@ -14027,7 +15155,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14072,7 +15200,15 @@
         0.08460000157356262,
         0.053516682237386703,
         -0.07835503667593002
-      ]
+      ],
+      "nativeDynamicIndex": 104,
+      "nativeBoneAxis": [
+        0.6654879385939667,
+        0.4209776108760307,
+        -0.6163632490074842
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 143
     },
     {
       "bone": "RightBackSideHair1_S",
@@ -14122,7 +15258,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14167,7 +15303,15 @@
         0.09859999269247055,
         0.10681667923927307,
         -0.08825504034757614
-      ]
+      ],
+      "nativeDynamicIndex": 105,
+      "nativeBoneAxis": [
+        0.5797922152651585,
+        0.6281083536848509,
+        -0.5189613503424185
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 144
     },
     {
       "bone": "LeftFrontHair1_S",
@@ -14217,7 +15361,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14262,7 +15406,15 @@
         -0.07159999758005142,
         0.1607166826725006,
         0.05544495955109596
-      ]
+      ],
+      "nativeDynamicIndex": 98,
+      "nativeBoneAxis": [
+        -0.38813116672201203,
+        0.8712171771238091,
+        0.3005575281097301
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 137
     },
     {
       "bone": "RightHair3_S",
@@ -14312,7 +15464,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14357,7 +15509,15 @@
         0.11257795989513397,
         0.011219978332519531,
         -0.00337046105414629
-      ]
+      ],
+      "nativeDynamicIndex": 186,
+      "nativeBoneAxis": [
+        -1.0,
+        -1.8542347045914087e-16,
+        2.595928655503599e-15
+      ],
+      "nativeParentIndex": 149,
+      "nativeChildIndex": 208
     },
     {
       "bone": "RightBackDHair2_S",
@@ -14407,7 +15567,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14452,7 +15612,15 @@
         0.04918467253446579,
         0.015157397836446762,
         -0.11081497371196747
-      ]
+      ],
+      "nativeDynamicIndex": 141,
+      "nativeBoneAxis": [
+        -1.0,
+        -8.815666399332886e-16,
+        -8.815666399332886e-16
+      ],
+      "nativeParentIndex": 102,
+      "nativeChildIndex": 178
     },
     {
       "bone": "RightSideHair3_S",
@@ -14502,7 +15670,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14547,7 +15715,15 @@
         0.13372260332107544,
         0.013694047927856445,
         -0.042758725583553314
-      ]
+      ],
+      "nativeDynamicIndex": 188,
+      "nativeBoneAxis": [
+        -1.0,
+        7.57508223312142e-16,
+        1.136262334968213e-15
+      ],
+      "nativeParentIndex": 151,
+      "nativeChildIndex": 209
     },
     {
       "bone": "LeftBackSideHair1_S",
@@ -14597,7 +15773,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14642,7 +15818,15 @@
         -0.09859999269247055,
         0.10681667923927307,
         -0.08825504034757614
-      ]
+      ],
+      "nativeDynamicIndex": 96,
+      "nativeBoneAxis": [
+        -0.5797922152651585,
+        0.6281083536848509,
+        -0.5189613503424185
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 135
     },
     {
       "bone": "RightFrontHairSub2_S",
@@ -14692,7 +15876,7 @@
           0.0
         ],
         "radiusA": 0.010000000707805157,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14737,7 +15921,15 @@
         0.09145185351371765,
         0.0904633104801178,
         0.06019030883908272
-      ]
+      ],
+      "nativeDynamicIndex": 148,
+      "nativeBoneAxis": [
+        -1.0,
+        2.0243383418996646e-15,
+        9.805389138156505e-16
+      ],
+      "nativeParentIndex": 109,
+      "nativeChildIndex": 185
     },
     {
       "bone": "CenterLeftHair4_S_End",
@@ -14787,7 +15979,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14832,7 +16024,15 @@
         -0.06923700124025345,
         0.06444211304187775,
         0.06820191442966461
-      ]
+      ],
+      "nativeDynamicIndex": 197,
+      "nativeBoneAxis": [
+        -1.0,
+        9.670710893413822e-15,
+        1.2215634692978549e-14
+      ],
+      "nativeParentIndex": 165,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterFrontHair4_S_End",
@@ -14882,7 +16082,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -14927,7 +16127,15 @@
         0.0013399373274296522,
         0.0691571980714798,
         0.10875748097896576
-      ]
+      ],
+      "nativeDynamicIndex": 194,
+      "nativeBoneAxis": [
+        -1.0,
+        8.78763151330575e-15,
+        -3.9230496783365007e-17
+      ],
+      "nativeParentIndex": 161,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightFrontHair3_S",
@@ -14977,7 +16185,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15022,7 +16230,15 @@
         0.10044382512569427,
         0.07981080561876297,
         0.03550249710679054
-      ]
+      ],
+      "nativeDynamicIndex": 184,
+      "nativeBoneAxis": [
+        -1.0,
+        -2.3613204148567582e-14,
+        -1.0733274431237246e-15
+      ],
+      "nativeParentIndex": 147,
+      "nativeChildIndex": 207
     },
     {
       "bone": "RightFrontHairSub3_S_End",
@@ -15072,7 +16288,7 @@
           0.0
         ],
         "radiusA": 0.010000000707805157,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15117,7 +16333,15 @@
         0.07928548753261566,
         0.02496589720249176,
         0.06632861495018005
-      ]
+      ],
+      "nativeDynamicIndex": 185,
+      "nativeBoneAxis": [
+        -1.0,
+        1.0620967416015786e-15,
+        -5.310483708007893e-16
+      ],
+      "nativeParentIndex": 148,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightFrontHair4_S_End",
@@ -15167,7 +16391,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15212,7 +16436,15 @@
         0.09118145704269409,
         0.04306575655937195,
         0.03615023195743561
-      ]
+      ],
+      "nativeDynamicIndex": 207,
+      "nativeBoneAxis": [
+        -1.0,
+        2.8121745693479588e-15,
+        -1.1717393602442876e-15
+      ],
+      "nativeParentIndex": 184,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterLeftUHair2_S",
@@ -15262,7 +16494,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15307,7 +16539,15 @@
         -0.08074146509170532,
         0.10078656673431396,
         0.07175494730472565
-      ]
+      ],
+      "nativeDynamicIndex": 128,
+      "nativeBoneAxis": [
+        -0.9999999999955397,
+        1.4280260290586788e-06,
+        2.623221727292573e-06
+      ],
+      "nativeParentIndex": 89,
+      "nativeChildIndex": 166
     },
     {
       "bone": "RightBackSideHair2_S",
@@ -15357,7 +16597,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15402,7 +16642,15 @@
         0.1075366735458374,
         0.06275999546051025,
         -0.09800923615694046
-      ]
+      ],
+      "nativeDynamicIndex": 144,
+      "nativeBoneAxis": [
+        -1.0,
+        -7.240585353670544e-17,
+        2.4135283613125716e-16
+      ],
+      "nativeParentIndex": 105,
+      "nativeChildIndex": 181
     },
     {
       "bone": "RightFrontHair1_S",
@@ -15452,7 +16700,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15497,7 +16745,15 @@
         0.07999999821186066,
         0.1550000011920929,
         0.0430000014603138
-      ]
+      ],
+      "nativeDynamicIndex": 108,
+      "nativeBoneAxis": [
+        0.4453111593522828,
+        0.8627903971655695,
+        0.23935476163052322
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 147
     },
     {
       "bone": "CenterFrontRightHair1_S",
@@ -15547,7 +16803,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15592,7 +16848,15 @@
         0.027300000190734863,
         0.14771668612957,
         0.1028449609875679
-      ]
+      ],
+      "nativeDynamicIndex": 87,
+      "nativeBoneAxis": [
+        0.149957914766644,
+        0.8114024202734957,
+        0.5649236551722306
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 126
     },
     {
       "bone": "CenterRightHairSub2_S",
@@ -15642,7 +16906,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15687,7 +16951,15 @@
         0.05969758331775665,
         0.1263364553451538,
         0.09527098387479782
-      ]
+      ],
+      "nativeDynamicIndex": 130,
+      "nativeBoneAxis": [
+        -1.0,
+        -2.4543791403547093e-15,
+        -9.20392177633016e-16
+      ],
+      "nativeParentIndex": 91,
+      "nativeChildIndex": 168
     },
     {
       "bone": "CenterRightHairSub3_S_End",
@@ -15737,7 +17009,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15782,7 +17054,15 @@
         0.059293679893016815,
         0.06749553978443146,
         0.09266432374715805
-      ]
+      ],
+      "nativeDynamicIndex": 168,
+      "nativeBoneAxis": [
+        -1.0,
+        -6.031771952332778e-16,
+        -1.2817515820021567e-15
+      ],
+      "nativeParentIndex": 130,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftSideHair1_S",
@@ -15832,7 +17112,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15877,7 +17157,15 @@
         -0.11869999766349792,
         0.1070166751742363,
         -0.03945503756403923
-      ]
+      ],
+      "nativeDynamicIndex": 101,
+      "nativeBoneAxis": [
+        -0.7210649952893073,
+        0.6500925012580497,
+        -0.23967689161970468
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 140
     },
     {
       "bone": "CenterFrontHair2_S",
@@ -15927,7 +17215,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -15972,7 +17260,15 @@
         0.0017612895462661982,
         0.12159073352813721,
         0.11522120237350464
-      ]
+      ],
+      "nativeDynamicIndex": 123,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        9.07596720448011e-16
+      ],
+      "nativeParentIndex": 84,
+      "nativeChildIndex": 161
     },
     {
       "bone": "LeftSideHair4_S_End",
@@ -16022,7 +17318,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16067,7 +17363,15 @@
         -0.12080566585063934,
         -0.035668037831783295,
         -0.03382895886898041
-      ]
+      ],
+      "nativeDynamicIndex": 203,
+      "nativeBoneAxis": [
+        -1.0,
+        -3.429260256425231e-15,
+        3.429260384175138e-16
+      ],
+      "nativeParentIndex": 177,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftSideHair3_S",
@@ -16117,7 +17421,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16162,7 +17466,15 @@
         -0.13372334837913513,
         0.013694174587726593,
         -0.04275890812277794
-      ]
+      ],
+      "nativeDynamicIndex": 177,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        -1.136262334968213e-15
+      ],
+      "nativeParentIndex": 140,
+      "nativeChildIndex": 203
     },
     {
       "bone": "CenterFrontHairSub3_S_End",
@@ -16212,7 +17524,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16257,7 +17569,15 @@
         0.0005597108975052834,
         0.07123540341854095,
         0.11382245272397995
-      ]
+      ],
+      "nativeDynamicIndex": 162,
+      "nativeBoneAxis": [
+        -1.0,
+        -1.5803886186590371e-15,
+        -1.2643109420264837e-15
+      ],
+      "nativeParentIndex": 124,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightBackSideDHair2_S",
@@ -16307,7 +17627,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16352,7 +17672,15 @@
         0.07892517745494843,
         0.010695204138755798,
         -0.07895293831825256
-      ]
+      ],
+      "nativeDynamicIndex": 143,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 104,
+      "nativeChildIndex": 180
     },
     {
       "bone": "LeftDHair2_S",
@@ -16402,7 +17730,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16447,7 +17775,15 @@
         -0.08118592947721481,
         0.01158461719751358,
         -0.0047342428006231785
-      ]
+      ],
+      "nativeDynamicIndex": 136,
+      "nativeBoneAxis": [
+        -1.0,
+        8.398849960545107e-16,
+        2.0997124901362769e-16
+      ],
+      "nativeParentIndex": 97,
+      "nativeChildIndex": 173
     },
     {
       "bone": "CenterRightHair4_S_End",
@@ -16497,7 +17833,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16542,7 +17878,15 @@
         0.06376546621322632,
         0.06145799905061722,
         0.07586260139942169
-      ]
+      ],
+      "nativeDynamicIndex": 198,
+      "nativeBoneAxis": [
+        -1.0,
+        1.8747830462319727e-15,
+        7.49913218492789e-15
+      ],
+      "nativeParentIndex": 167,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftSideDHair1_S",
@@ -16592,7 +17936,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16637,7 +17981,15 @@
         -0.09669999778270721,
         0.052716679871082306,
         -0.04455503821372986
-      ]
+      ],
+      "nativeDynamicIndex": 100,
+      "nativeBoneAxis": [
+        -0.8139254878373523,
+        0.4437171702697733,
+        -0.3750204968485232
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 139
     },
     {
       "bone": "RightHair2_S",
@@ -16687,7 +18039,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16732,7 +18084,15 @@
         0.11405511945486069,
         0.05903200805187225,
         -0.0008728774264454842
-      ]
+      ],
+      "nativeDynamicIndex": 149,
+      "nativeBoneAxis": [
+        -1.0,
+        1.4210855244597628e-15,
+        -1.4210855244597628e-15
+      ],
+      "nativeParentIndex": 110,
+      "nativeChildIndex": 186
     },
     {
       "bone": "RightBackDHair1_S",
@@ -16782,7 +18142,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16827,7 +18187,15 @@
         0.05260000005364418,
         0.0551166795194149,
         -0.10685503482818604
-      ]
+      ],
+      "nativeDynamicIndex": 102,
+      "nativeBoneAxis": [
+        0.40080792575368973,
+        0.41998482832847567,
+        -0.8142270878734786
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 141
     },
     {
       "bone": "CenterRightHair1_S",
@@ -16877,7 +18245,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -16922,7 +18290,15 @@
         0.04939999803900719,
         0.14831668138504028,
         0.08804495632648468
-      ]
+      ],
+      "nativeDynamicIndex": 90,
+      "nativeBoneAxis": [
+        0.2753377042797856,
+        0.8266634854258007,
+        0.4907307107422606
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 129
     },
     {
       "bone": "LeftBackSideDHair3_S_End",
@@ -16972,7 +18348,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17017,7 +18393,15 @@
         -0.05925052613019943,
         -0.03316040709614754,
         -0.0663156658411026
-      ]
+      ],
+      "nativeDynamicIndex": 171,
+      "nativeBoneAxis": [
+        -1.0,
+        2.8593270898560873e-15,
+        2.5019112701979747e-15
+      ],
+      "nativeParentIndex": 134,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftSideHair2_S",
@@ -17067,7 +18451,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17112,7 +18496,15 @@
         -0.12843388319015503,
         0.060240551829338074,
         -0.045009810477495193
-      ]
+      ],
+      "nativeDynamicIndex": 140,
+      "nativeBoneAxis": [
+        -1.0,
+        2.5966754488155778e-17,
+        8.655585201989152e-16
+      ],
+      "nativeParentIndex": 101,
+      "nativeChildIndex": 177
     },
     {
       "bone": "RightBackHair1_S",
@@ -17162,7 +18554,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17207,7 +18599,15 @@
         0.05420000106096268,
         0.10671667754650116,
         -0.12465503066778183
-      ]
+      ],
+      "nativeDynamicIndex": 103,
+      "nativeBoneAxis": [
+        0.3136304941574831,
+        0.6175203627045734,
+        -0.7213213672003242
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 142
     },
     {
       "bone": "LeftBackSideDHair2_S",
@@ -17257,7 +18657,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17302,7 +18702,15 @@
         -0.0789249986410141,
         0.010695219039916992,
         -0.07895246893167496
-      ]
+      ],
+      "nativeDynamicIndex": 134,
+      "nativeBoneAxis": [
+        -1.0,
+        1.0279842324181478e-16,
+        -8.223873859345183e-16
+      ],
+      "nativeParentIndex": 95,
+      "nativeChildIndex": 171
     },
     {
       "bone": "LeftBackSideHair4_S_End",
@@ -17352,7 +18760,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17397,7 +18805,15 @@
         -0.1155291423201561,
         -0.027191191911697388,
         -0.09541459381580353
-      ]
+      ],
+      "nativeDynamicIndex": 200,
+      "nativeBoneAxis": [
+        -1.0,
+        2.327511488954707e-16,
+        -1.8620092605290178e-16
+      ],
+      "nativeParentIndex": 172,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightBackHair2_S",
@@ -17447,7 +18863,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17492,7 +18908,15 @@
         0.059917815029621124,
         0.06446361541748047,
         -0.13630087673664093
-      ]
+      ],
+      "nativeDynamicIndex": 142,
+      "nativeBoneAxis": [
+        -1.0,
+        2.5118166809347373e-16,
+        -2.5118167745072058e-17
+      ],
+      "nativeParentIndex": 103,
+      "nativeChildIndex": 179
     },
     {
       "bone": "CenterFrontRightHair3_S",
@@ -17542,7 +18966,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17587,7 +19011,15 @@
         0.03212660551071167,
         0.0964139923453331,
         0.10877446830272675
-      ]
+      ],
+      "nativeDynamicIndex": 164,
+      "nativeBoneAxis": [
+        -1.0,
+        3.416070815633121e-15,
+        1.3664283771566734e-15
+      ],
+      "nativeParentIndex": 126,
+      "nativeChildIndex": 196
     },
     {
       "bone": "RightBackHair4_S_End",
@@ -17637,7 +19069,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17682,7 +19114,15 @@
         0.06237024441361427,
         -0.016144581139087677,
         -0.14548826217651367
-      ]
+      ],
+      "nativeDynamicIndex": 204,
+      "nativeBoneAxis": [
+        -1.0,
+        1.5275796064028175e-15,
+        3.205189330944646e-16
+      ],
+      "nativeParentIndex": 179,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightCenterHair4_S_End",
@@ -17732,7 +19172,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17777,7 +19217,15 @@
         0.0760103389620781,
         0.03535148501396179,
         0.06700167059898376
-      ]
+      ],
+      "nativeDynamicIndex": 206,
+      "nativeBoneAxis": [
+        -1.0,
+        2.8121745693479588e-15,
+        -1.1717393602442876e-15
+      ],
+      "nativeParentIndex": 182,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftBackHair4_S_End",
@@ -17827,7 +19275,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17872,7 +19320,15 @@
         -0.06237119808793068,
         -0.01614426076412201,
         -0.14548994600772858
-      ]
+      ],
+      "nativeDynamicIndex": 199,
+      "nativeBoneAxis": [
+        -1.0,
+        8.729026090029264e-16,
+        5.455641103029809e-16
+      ],
+      "nativeParentIndex": 170,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterRightHair3_S",
@@ -17922,7 +19378,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -17967,7 +19423,15 @@
         0.06127338111400604,
         0.0980588048696518,
         0.08537996560335159
-      ]
+      ],
+      "nativeDynamicIndex": 167,
+      "nativeBoneAxis": [
+        -1.0,
+        1.3717041536700553e-15,
+        -1.3717041536700553e-15
+      ],
+      "nativeParentIndex": 129,
+      "nativeChildIndex": 198
     },
     {
       "bone": "RightFrontHair2_S",
@@ -18017,7 +19481,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18062,7 +19526,15 @@
         0.09697767347097397,
         0.11258098483085632,
         0.03861866146326065
-      ]
+      ],
+      "nativeDynamicIndex": 147,
+      "nativeBoneAxis": [
+        -1.0,
+        7.740116128110626e-15,
+        3.8700582082262195e-16
+      ],
+      "nativeParentIndex": 108,
+      "nativeChildIndex": 184
     },
     {
       "bone": "CenterFrontLeftHair1_S",
@@ -18112,7 +19584,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18157,7 +19629,15 @@
         -0.023800000548362732,
         0.146816685795784,
         0.1012449637055397
-      ]
+      ],
+      "nativeDynamicIndex": 86,
+      "nativeBoneAxis": [
+        -0.13227914627034223,
+        0.8159993868841906,
+        0.562714161956685
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 125
     },
     {
       "bone": "RightCenterHair3_S",
@@ -18207,7 +19687,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18252,7 +19732,15 @@
         0.07598768919706345,
         0.07321354746818542,
         0.06869697570800781
-      ]
+      ],
+      "nativeDynamicIndex": 182,
+      "nativeBoneAxis": [
+        -1.0,
+        -1.9539925564275006e-14,
+        -8.881784197001252e-16
+      ],
+      "nativeParentIndex": 145,
+      "nativeChildIndex": 206
     },
     {
       "bone": "RightSideDHair1_S",
@@ -18302,7 +19790,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18347,7 +19835,15 @@
         0.09669999778270721,
         0.052716679871082306,
         -0.04455503821372986
-      ]
+      ],
+      "nativeDynamicIndex": 111,
+      "nativeBoneAxis": [
+        0.8139254878373523,
+        0.4437171702697733,
+        -0.3750204968485232
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 150
     },
     {
       "bone": "LeftBackHair3_S",
@@ -18397,7 +19893,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18442,7 +19938,15 @@
         -0.06460189074277878,
         0.02441377192735672,
         -0.1480511724948883
-      ]
+      ],
+      "nativeDynamicIndex": 170,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        2.1477530156958934e-16
+      ],
+      "nativeParentIndex": 133,
+      "nativeChildIndex": 199
     },
     {
       "bone": "CenterBackDHair1_S",
@@ -18492,7 +19996,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18537,7 +20041,15 @@
         0.0,
         0.056516680866479874,
         -0.12135503441095352
-      ]
+      ],
+      "nativeDynamicIndex": 82,
+      "nativeBoneAxis": [
+        -0.0,
+        0.42217581698699547,
+        -0.9065139709631412
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 121
     },
     {
       "bone": "LeftSideDHair3_S_End",
@@ -18587,7 +20099,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18632,7 +20144,15 @@
         -0.0763138085603714,
         -0.03587305545806885,
         -0.028892116621136665
-      ]
+      ],
+      "nativeDynamicIndex": 176,
+      "nativeBoneAxis": [
+        -1.0,
+        1.459020037610851e-15,
+        8.206987541708746e-16
+      ],
+      "nativeParentIndex": 139,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightHair4_S_End",
@@ -18682,7 +20202,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18727,7 +20247,15 @@
         0.09056037664413452,
         -0.041254542768001556,
         0.01532870251685381
-      ]
+      ],
+      "nativeDynamicIndex": 208,
+      "nativeBoneAxis": [
+        -1.0,
+        -2.3724299027263043e-15,
+        -1.1862149513631521e-15
+      ],
+      "nativeParentIndex": 186,
+      "nativeChildIndex": -1
     },
     {
       "bone": "HairLeftEarrings2_S_End",
@@ -18777,7 +20305,7 @@
           0.0
         ],
         "radiusA": 0.010000000707805157,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18822,7 +20350,15 @@
         -0.0713999941945076,
         -0.04050000011920929,
         0.016499999910593033
-      ]
+      ],
+      "nativeDynamicIndex": 131,
+      "nativeBoneAxis": [
+        -1.0,
+        -1.9202702677478284e-16,
+        -2.7931203421550946e-16
+      ],
+      "nativeParentIndex": 92,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterLeftHair3_S",
@@ -18872,7 +20408,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -18917,7 +20453,15 @@
         -0.06356547027826309,
         0.09585502743721008,
         0.08231121301651001
-      ]
+      ],
+      "nativeDynamicIndex": 165,
+      "nativeBoneAxis": [
+        -1.0,
+        -2.5467481755489507e-15,
+        2.5467481755489507e-15
+      ],
+      "nativeParentIndex": 127,
+      "nativeChildIndex": 197
     },
     {
       "bone": "RightFrontHairSub1_S",
@@ -18967,7 +20511,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19012,7 +20556,15 @@
         0.0731000006198883,
         0.1582166850566864,
         0.06104495748877525
-      ]
+      ],
+      "nativeDynamicIndex": 109,
+      "nativeBoneAxis": [
+        0.3958435118533913,
+        0.8567585186805217,
+        0.3305642975155244
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 148
     },
     {
       "bone": "CenterRightHair2_S",
@@ -19062,7 +20614,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19107,7 +20659,15 @@
         0.05584532022476196,
         0.1232316866517067,
         0.08814980089664459
-      ]
+      ],
+      "nativeDynamicIndex": 129,
+      "nativeBoneAxis": [
+        -1.0,
+        -8.230224922020332e-15,
+        -2.057556230505083e-15
+      ],
+      "nativeParentIndex": 90,
+      "nativeChildIndex": 167
     },
     {
       "bone": "LeftHair2_S",
@@ -19157,7 +20717,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19202,7 +20762,15 @@
         -0.11405418813228607,
         0.059031371027231216,
         -0.0008713239803910255
-      ]
+      ],
+      "nativeDynamicIndex": 138,
+      "nativeBoneAxis": [
+        -1.0,
+        1.4210855244597628e-15,
+        -1.4210855244597628e-15
+      ],
+      "nativeParentIndex": 99,
+      "nativeChildIndex": 175
     },
     {
       "bone": "CenterFrontLeftHair4_S_End",
@@ -19252,7 +20820,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19297,7 +20865,15 @@
         -0.03367217257618904,
         0.07012082636356354,
         0.10335396975278854
-      ]
+      ],
+      "nativeDynamicIndex": 195,
+      "nativeBoneAxis": [
+        -1.0,
+        -3.4768551494468976e-15,
+        2.5286218840529675e-15
+      ],
+      "nativeParentIndex": 163,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightSideHair4_S_End",
@@ -19347,7 +20923,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19392,7 +20968,15 @@
         0.12080468982458115,
         -0.035668037831783295,
         -0.033828381448984146
-      ]
+      ],
+      "nativeDynamicIndex": 209,
+      "nativeBoneAxis": [
+        -1.0,
+        -6.858520768350276e-16,
+        -6.858520768350276e-16
+      ],
+      "nativeParentIndex": 188,
+      "nativeChildIndex": -1
     },
     {
       "bone": "CenterFrontHairSub1_S",
@@ -19442,7 +21026,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19487,7 +21071,15 @@
         0.008700000122189522,
         0.1736166775226593,
         0.0931449607014656
-      ]
+      ],
+      "nativeDynamicIndex": 85,
+      "nativeBoneAxis": [
+        0.04411391319168342,
+        0.8803345900339568,
+        0.4722975463123455
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 124
     },
     {
       "bone": "HairLeftEarrings1_S",
@@ -19537,7 +21129,7 @@
           0.0
         ],
         "radiusA": 0.05000000074505806,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19582,7 +21174,15 @@
         -0.0713999941945076,
         0.023097574710845947,
         0.016499999910593033
-      ]
+      ],
+      "nativeDynamicIndex": 92,
+      "nativeBoneAxis": [
+        -0.9292568563747821,
+        0.3006103839057937,
+        0.21474424781229645
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 131
     },
     {
       "bone": "LeftBackHair2_S",
@@ -19632,7 +21232,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19677,7 +21277,15 @@
         -0.059917669743299484,
         0.0644637942314148,
         -0.13630157709121704
-      ]
+      ],
+      "nativeDynamicIndex": 133,
+      "nativeBoneAxis": [
+        -1.0,
+        2.5118167745072058e-17,
+        2.5118166809347373e-16
+      ],
+      "nativeParentIndex": 94,
+      "nativeChildIndex": 170
     },
     {
       "bone": "LeftFrontHair2_S",
@@ -19727,7 +21335,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19772,7 +21380,15 @@
         -0.08522246778011322,
         0.11602700501680374,
         0.051337506622076035
-      ]
+      ],
+      "nativeDynamicIndex": 137,
+      "nativeBoneAxis": [
+        -1.0,
+        -4.545049339872852e-15,
+        -1.515016446624284e-15
+      ],
+      "nativeParentIndex": 98,
+      "nativeChildIndex": 174
     },
     {
       "bone": "LeftBackSideDHair1_S",
@@ -19822,7 +21438,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19867,7 +21483,15 @@
         -0.08460000157356262,
         0.053516682237386703,
         -0.07835503667593002
-      ]
+      ],
+      "nativeDynamicIndex": 95,
+      "nativeBoneAxis": [
+        -0.6654879385939667,
+        0.4209776108760307,
+        -0.6163632490074842
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 134
     },
     {
       "bone": "RightDHair3_S_End",
@@ -19917,7 +21541,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -19962,7 +21586,15 @@
         0.05770863965153694,
         -0.039875276386737823,
         0.014673775061964989
-      ]
+      ],
+      "nativeDynamicIndex": 183,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "nativeParentIndex": 146,
+      "nativeChildIndex": -1
     },
     {
       "bone": "RightCenterHair1_S",
@@ -20012,7 +21644,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20057,7 +21689,15 @@
         0.06699999421834946,
         0.15199999511241913,
         0.06699999421834946
-      ]
+      ],
+      "nativeDynamicIndex": 106,
+      "nativeBoneAxis": [
+        0.3740624108027777,
+        0.8486192465698784,
+        0.3740624108027777
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 145
     },
     {
       "bone": "LeftBackDHair3_S_End",
@@ -20107,7 +21747,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20152,7 +21792,15 @@
         -0.0315404087305069,
         -0.028348948806524277,
         -0.09610152244567871
-      ]
+      ],
+      "nativeDynamicIndex": 169,
+      "nativeBoneAxis": [
+        -1.0,
+        1.4441925676669747e-15,
+        2.8883851353339493e-15
+      ],
+      "nativeParentIndex": 132,
+      "nativeChildIndex": -1
     },
     {
       "bone": "LeftBackHair1_S",
@@ -20202,7 +21850,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20247,7 +21895,15 @@
         -0.05420000106096268,
         0.10671667754650116,
         -0.12465503066778183
-      ]
+      ],
+      "nativeDynamicIndex": 94,
+      "nativeBoneAxis": [
+        -0.3136304941574831,
+        0.6175203627045734,
+        -0.7213213672003242
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 133
     },
     {
       "bone": "RightHair1_S",
@@ -20297,7 +21953,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20342,7 +21998,15 @@
         0.10359999537467957,
         0.1062166765332222,
         0.011944961734116077
-      ]
+      ],
+      "nativeDynamicIndex": 110,
+      "nativeBoneAxis": [
+        0.6959822223478218,
+        0.7135610220505801,
+        0.08024595931209531
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 149
     },
     {
       "bone": "RightDHair2_S",
@@ -20392,7 +22056,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20437,7 +22101,15 @@
         0.08118695020675659,
         0.01158437505364418,
         -0.004735316149890423
-      ]
+      ],
+      "nativeDynamicIndex": 146,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        2.939597564411175e-15
+      ],
+      "nativeParentIndex": 107,
+      "nativeChildIndex": 183
     },
     {
       "bone": "CenterFrontHair1_S",
@@ -20487,7 +22159,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20532,7 +22204,15 @@
         0.001299999887123704,
         0.1469166874885559,
         0.10814496129751205
-      ]
+      ],
+      "nativeDynamicIndex": 84,
+      "nativeBoneAxis": [
+        0.007125931375818871,
+        0.8053217876213975,
+        0.5927951075070574
+      ],
+      "nativeParentIndex": -1,
+      "nativeChildIndex": 123
     },
     {
       "bone": "RightBackHair3_S",
@@ -20582,7 +22262,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20627,7 +22307,15 @@
         0.06460171937942505,
         0.024413369596004486,
         -0.14804987609386444
-      ]
+      ],
+      "nativeDynamicIndex": 179,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        -8.491885091419663e-16
+      ],
+      "nativeParentIndex": 142,
+      "nativeChildIndex": 204
     },
     {
       "bone": "RightSideHair2_S",
@@ -20677,7 +22365,7 @@
           0.0
         ],
         "radiusA": 0.009999999776482582,
-        "radiusB": 0.05000000074505806
+        "radiusB": 0.0
       },
       "limitInfo": {
         "useLimit": 1,
@@ -20722,7 +22410,15 @@
         0.1284334659576416,
         0.060240451246500015,
         -0.04500975459814072
-      ]
+      ],
+      "nativeDynamicIndex": 151,
+      "nativeBoneAxis": [
+        -1.0,
+        0.0,
+        -8.770992894620883e-16
+      ],
+      "nativeParentIndex": 112,
+      "nativeChildIndex": 188
     }
   ],
   "colliders": [
@@ -20730,6 +22426,17 @@
       "bone": "LeftLeg",
       "type": 2,
       "collisionMask": 65,
+      "nativeIndex": 0,
+      "sourceOffsetA": [
+        0.0,
+        0.06000000238418579,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.06000000238418579,
@@ -20742,9 +22449,11 @@
       ],
       "radiusA": 0.06300000101327896,
       "radiusB": 0.06800000369548798,
+      "kind": "capsule",
       "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "aimBone": "LeftUpLeg",
       "space": "pmxLocal",
-      "kind": "sphere",
       "unityOffsetA": [
         -0.0,
         0.06000000238418579,
@@ -20756,7 +22465,7 @@
         0.0
       ],
       "unityLength": 0.06000000238418579,
-      "aimBone": "LeftUpLeg",
+      "nativeGeometry": true,
       "nativePair": [
         0.0,
         0.06000000238418579
@@ -20767,6 +22476,17 @@
       "bone": "Pelvis",
       "type": 1,
       "collisionMask": 128,
+      "nativeIndex": 1,
+      "sourceOffsetA": [
+        0.0,
+        -0.030000001192092896,
+        -0.055000003427267075
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.06000000238418579,
+        0.0
+      ],
       "offsetA": [
         -0.08000000566244125,
         -0.030000001192092896,
@@ -20779,9 +22499,10 @@
       ],
       "radiusA": 0.11000000685453415,
       "radiusB": 0.11000000685453415,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.08000000566244125,
         -0.030000001192092896,
@@ -20792,12 +22513,24 @@
         -0.030000001192092896,
         -0.055000003427267075
       ],
-      "unityLength": 0.1600000113248825
+      "unityLength": 0.1600000113248825,
+      "nativeGeometry": true
     },
     {
       "bone": "Pelvis",
       "type": 1,
       "collisionMask": 64,
+      "nativeIndex": 2,
+      "sourceOffsetA": [
+        0.0,
+        0.05000000074505806,
+        -0.020000001415610313
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0010000000474974513,
+        0.0
+      ],
       "offsetA": [
         -0.07950000563869253,
         0.05000000074505806,
@@ -20810,9 +22543,10 @@
       ],
       "radiusA": 0.08000000566244125,
       "radiusB": 0.08000000566244125,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.07950000563869253,
         0.05000000074505806,
@@ -20823,12 +22557,24 @@
         0.05000000074505806,
         -0.020000001415610313
       ],
-      "unityLength": 0.15900001127738506
+      "unityLength": 0.15900001127738506,
+      "nativeGeometry": true
     },
     {
       "bone": "RightForeArm",
       "type": 2,
       "collisionMask": 8,
+      "nativeIndex": 3,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.0,
@@ -20841,9 +22587,11 @@
       ],
       "radiusA": 0.03500000014901161,
       "radiusB": 0.04000000283122063,
+      "kind": "capsule",
       "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "aimBone": "RightArm",
       "space": "pmxLocal",
-      "kind": "sphere",
       "unityOffsetA": [
         -0.0,
         0.0,
@@ -20855,12 +22603,23 @@
         0.0
       ],
       "unityLength": 0.0,
-      "aimBone": "RightArm"
+      "nativeGeometry": true
     },
     {
       "bone": "Hips",
       "type": 1,
       "collisionMask": 65,
+      "nativeIndex": 4,
+      "sourceOffsetA": [
+        0.0,
+        -0.015000000596046448,
+        -0.010000000707805157
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.017000000923871994,
+        0.0
+      ],
       "offsetA": [
         -0.051500001922249794,
         -0.015000000596046448,
@@ -20873,9 +22632,10 @@
       ],
       "radiusA": 0.06000000238418579,
       "radiusB": 0.06000000238418579,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.051500001922249794,
         -0.015000000596046448,
@@ -20886,12 +22646,24 @@
         -0.015000000596046448,
         -0.010000000707805157
       ],
-      "unityLength": 0.10300000384449959
+      "unityLength": 0.10300000384449959,
+      "nativeGeometry": true
     },
     {
       "bone": "Neck",
       "type": 1,
       "collisionMask": 8,
+      "nativeIndex": 5,
+      "sourceOffsetA": [
+        0.0,
+        0.020000001415610313,
+        0.010000000707805157
+      ],
+      "sourceOffsetB": [
+        1.0,
+        0.0010000000474974513,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.0545000015408732,
@@ -20904,9 +22676,10 @@
       ],
       "radiusA": 0.03500000014901161,
       "radiusB": 0.03500000014901161,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.0,
         0.0545000015408732,
@@ -20917,12 +22690,24 @@
         -0.014499998709652573,
         0.010000000707805157
       ],
-      "unityLength": 0.06900000025052577
+      "unityLength": 0.06900000025052577,
+      "nativeGeometry": true
     },
     {
       "bone": "LeftForeArm",
       "type": 2,
       "collisionMask": 8,
+      "nativeIndex": 6,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.0,
@@ -20935,9 +22720,11 @@
       ],
       "radiusA": 0.03500000014901161,
       "radiusB": 0.04000000283122063,
+      "kind": "capsule",
       "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "aimBone": "LeftArm",
       "space": "pmxLocal",
-      "kind": "sphere",
       "unityOffsetA": [
         -0.0,
         0.0,
@@ -20949,12 +22736,23 @@
         0.0
       ],
       "unityLength": 0.0,
-      "aimBone": "LeftArm"
+      "nativeGeometry": true
     },
     {
       "bone": "LeftFoot",
       "type": 2,
       "collisionMask": 65,
+      "nativeIndex": 7,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.0,
@@ -20967,171 +22765,10 @@
       ],
       "radiusA": 0.05000000074505806,
       "radiusB": 0.06000000238418579,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
-      "kind": "sphere",
-      "unityOffsetA": [
-        -0.0,
-        0.0,
-        0.0
-      ],
-      "unityOffsetB": [
-        -0.0,
-        0.0,
-        0.0
-      ],
-      "unityLength": 0.0
-    },
-    {
-      "bone": "LeftArm",
-      "type": 2,
-      "collisionMask": 8,
-      "offsetA": [
-        -0.0,
-        0.0,
-        0.005000000353902578
-      ],
-      "offsetB": [
-        -0.0,
-        0.0010000000474974513,
-        0.0
-      ],
-      "radiusA": 0.04000000283122063,
-      "radiusB": 0.05000000074505806,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
-      "kind": "sphere",
-      "unityOffsetA": [
-        -0.0,
-        0.0,
-        0.005000000353902578
-      ],
-      "unityOffsetB": [
-        -0.0,
-        0.0010000000474974513,
-        0.0
-      ],
-      "unityLength": 0.005000000353902578,
-      "aimBone": "LeftShoulder"
-    },
-    {
-      "bone": "RightHand",
-      "type": 2,
-      "collisionMask": 8,
-      "offsetA": [
-        -0.06000000238418579,
-        0.0,
-        0.0
-      ],
-      "offsetB": [
-        -0.0,
-        0.0,
-        0.0
-      ],
-      "radiusA": 0.04000000283122063,
-      "radiusB": 0.02500000037252903,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
-      "kind": "sphere",
-      "unityOffsetA": [
-        -0.06000000238418579,
-        0.0,
-        0.0
-      ],
-      "unityOffsetB": [
-        -0.0,
-        0.0,
-        0.0
-      ],
-      "unityLength": 0.06000000238418579,
-      "aimBone": "RightForeArm",
-      "nativePair": [
-        0.06000000238418579,
-        0.0
-      ],
-      "nativeScale": 1
-    },
-    {
-      "bone": "Hips",
-      "type": 1,
-      "collisionMask": 65,
-      "offsetA": [
-        -0.050000001676380634,
-        -0.07500000298023224,
-        -0.03100000135600567
-      ],
-      "offsetB": [
-        0.050000001676380634,
-        -0.07500000298023224,
-        -0.03100000135600567
-      ],
-      "radiusA": 0.06000000238418579,
-      "radiusB": 0.06000000238418579,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
-      "unityOffsetA": [
-        -0.050000001676380634,
-        -0.07500000298023224,
-        -0.03100000135600567
-      ],
-      "unityOffsetB": [
-        0.050000001676380634,
-        -0.07500000298023224,
-        -0.03100000135600567
-      ],
-      "unityLength": 0.10000000335276127
-    },
-    {
-      "bone": "Spine2",
-      "type": 1,
-      "collisionMask": 64,
-      "offsetA": [
-        -0.059500002360437065,
-        0.05000000074505806,
-        -0.015000000596046448
-      ],
-      "offsetB": [
-        0.059500002360437065,
-        0.05000000074505806,
-        -0.015000000596046448
-      ],
-      "radiusA": 0.06000000238418579,
-      "radiusB": 0.06000000238418579,
       "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
       "space": "pmxLocal",
-      "kind": "capsule",
-      "unityOffsetA": [
-        -0.059500002360437065,
-        0.05000000074505806,
-        -0.015000000596046448
-      ],
-      "unityOffsetB": [
-        0.059500002360437065,
-        0.05000000074505806,
-        -0.015000000596046448
-      ],
-      "unityLength": 0.11900000472087413
-    },
-    {
-      "bone": "RightArm",
-      "type": 2,
-      "collisionMask": 8,
-      "offsetA": [
-        -0.0,
-        0.0,
-        0.0
-      ],
-      "offsetB": [
-        -0.0,
-        0.0,
-        0.0
-      ],
-      "radiusA": 0.04000000283122063,
-      "radiusB": 0.05000000074505806,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
-      "kind": "sphere",
       "unityOffsetA": [
         -0.0,
         0.0,
@@ -21143,12 +22780,68 @@
         0.0
       ],
       "unityLength": 0.0,
-      "aimBone": "RightShoulder"
+      "nativeGeometry": true
     },
     {
-      "bone": "LeftHand",
+      "bone": "LeftArm",
       "type": 2,
       "collisionMask": 8,
+      "nativeIndex": 8,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.005000000353902578
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0010000000474974513,
+        0.0
+      ],
+      "offsetA": [
+        -0.0,
+        0.0,
+        0.005000000353902578
+      ],
+      "offsetB": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "radiusA": 0.04000000283122063,
+      "radiusB": 0.05000000074505806,
+      "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "aimBone": "LeftShoulder",
+      "space": "pmxLocal",
+      "unityOffsetA": [
+        -0.0,
+        0.0,
+        0.005000000353902578
+      ],
+      "unityOffsetB": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "unityLength": 0.005000000353902578,
+      "nativeGeometry": true
+    },
+    {
+      "bone": "RightHand",
+      "type": 2,
+      "collisionMask": 8,
+      "nativeIndex": 9,
+      "sourceOffsetA": [
+        0.06000000238418579,
+        0.0,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "offsetA": [
         -0.06000000238418579,
         0.0,
@@ -21161,9 +22854,11 @@
       ],
       "radiusA": 0.04000000283122063,
       "radiusB": 0.02500000037252903,
+      "kind": "capsule",
       "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "aimBone": "RightForeArm",
       "space": "pmxLocal",
-      "kind": "sphere",
       "unityOffsetA": [
         -0.06000000238418579,
         0.0,
@@ -21175,7 +22870,190 @@
         0.0
       ],
       "unityLength": 0.06000000238418579,
+      "nativeGeometry": true,
+      "nativePair": [
+        0.06000000238418579,
+        0.0
+      ],
+      "nativeScale": 1
+    },
+    {
+      "bone": "Hips",
+      "type": 1,
+      "collisionMask": 65,
+      "nativeIndex": 10,
+      "sourceOffsetA": [
+        0.0,
+        -0.07500000298023224,
+        -0.03100000135600567
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.020000001415610313,
+        0.0
+      ],
+      "offsetA": [
+        -0.050000001676380634,
+        -0.07500000298023224,
+        -0.03100000135600567
+      ],
+      "offsetB": [
+        0.050000001676380634,
+        -0.07500000298023224,
+        -0.03100000135600567
+      ],
+      "radiusA": 0.06000000238418579,
+      "radiusB": 0.06000000238418579,
+      "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
+      "unityOffsetA": [
+        -0.050000001676380634,
+        -0.07500000298023224,
+        -0.03100000135600567
+      ],
+      "unityOffsetB": [
+        0.050000001676380634,
+        -0.07500000298023224,
+        -0.03100000135600567
+      ],
+      "unityLength": 0.10000000335276127,
+      "nativeGeometry": true
+    },
+    {
+      "bone": "Spine2",
+      "type": 1,
+      "collisionMask": 64,
+      "nativeIndex": 11,
+      "sourceOffsetA": [
+        0.0,
+        0.05000000074505806,
+        -0.015000000596046448
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0010000000474974513,
+        0.0
+      ],
+      "offsetA": [
+        -0.059500002360437065,
+        0.05000000074505806,
+        -0.015000000596046448
+      ],
+      "offsetB": [
+        0.059500002360437065,
+        0.05000000074505806,
+        -0.015000000596046448
+      ],
+      "radiusA": 0.06000000238418579,
+      "radiusB": 0.06000000238418579,
+      "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
+      "unityOffsetA": [
+        -0.059500002360437065,
+        0.05000000074505806,
+        -0.015000000596046448
+      ],
+      "unityOffsetB": [
+        0.059500002360437065,
+        0.05000000074505806,
+        -0.015000000596046448
+      ],
+      "unityLength": 0.11900000472087413,
+      "nativeGeometry": true
+    },
+    {
+      "bone": "RightArm",
+      "type": 2,
+      "collisionMask": 8,
+      "nativeIndex": 12,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "offsetA": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "offsetB": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "radiusA": 0.04000000283122063,
+      "radiusB": 0.05000000074505806,
+      "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "aimBone": "RightShoulder",
+      "space": "pmxLocal",
+      "unityOffsetA": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "unityOffsetB": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "unityLength": 0.0,
+      "nativeGeometry": true
+    },
+    {
+      "bone": "LeftHand",
+      "type": 2,
+      "collisionMask": 8,
+      "nativeIndex": 13,
+      "sourceOffsetA": [
+        0.06000000238418579,
+        0.0,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "offsetA": [
+        -0.06000000238418579,
+        0.0,
+        0.0
+      ],
+      "offsetB": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "radiusA": 0.04000000283122063,
+      "radiusB": 0.02500000037252903,
+      "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
       "aimBone": "LeftForeArm",
+      "space": "pmxLocal",
+      "unityOffsetA": [
+        -0.06000000238418579,
+        0.0,
+        0.0
+      ],
+      "unityOffsetB": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "unityLength": 0.06000000238418579,
+      "nativeGeometry": true,
       "nativePair": [
         0.06000000238418579,
         0.0
@@ -21186,6 +23064,17 @@
       "bone": "Spine",
       "type": 1,
       "collisionMask": 128,
+      "nativeIndex": 14,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.015000000596046448
+      ],
+      "sourceOffsetB": [
+        1.0,
+        0.0010000000474974513,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.06450000504264608,
@@ -21198,9 +23087,10 @@
       ],
       "radiusA": 0.0650000050663948,
       "radiusB": 0.07000000029802322,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.0,
         0.06450000504264608,
@@ -21211,12 +23101,24 @@
         -0.06450000504264608,
         0.015000000596046448
       ],
-      "unityLength": 0.12900001008529216
+      "unityLength": 0.12900001008529216,
+      "nativeGeometry": true
     },
     {
       "bone": "Hips",
       "type": 1,
       "collisionMask": 65,
+      "nativeIndex": 15,
+      "sourceOffsetA": [
+        0.0,
+        -0.04000000283122063,
+        -0.0020000000949949026
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.010000000707805157,
+        0.0
+      ],
       "offsetA": [
         -0.056000004056841135,
         -0.04000000283122063,
@@ -21229,9 +23131,10 @@
       ],
       "radiusA": 0.06100000441074371,
       "radiusB": 0.06100000441074371,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.056000004056841135,
         -0.04000000283122063,
@@ -21242,12 +23145,24 @@
         -0.04000000283122063,
         -0.0020000000949949026
       ],
-      "unityLength": 0.11200000811368227
+      "unityLength": 0.11200000811368227,
+      "nativeGeometry": true
     },
     {
       "bone": "RightLeg",
       "type": 2,
       "collisionMask": 65,
+      "nativeIndex": 16,
+      "sourceOffsetA": [
+        0.0,
+        0.06000000238418579,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.06000000238418579,
@@ -21260,9 +23175,11 @@
       ],
       "radiusA": 0.06300000101327896,
       "radiusB": 0.07000000029802322,
+      "kind": "capsule",
       "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "aimBone": "RightUpLeg",
       "space": "pmxLocal",
-      "kind": "sphere",
       "unityOffsetA": [
         -0.0,
         0.06000000238418579,
@@ -21274,7 +23191,7 @@
         0.0
       ],
       "unityLength": 0.06000000238418579,
-      "aimBone": "RightUpLeg",
+      "nativeGeometry": true,
       "nativePair": [
         0.0,
         0.06000000238418579
@@ -21285,6 +23202,17 @@
       "bone": "Spine1",
       "type": 1,
       "collisionMask": 64,
+      "nativeIndex": 17,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.015000000596046448
+      ],
+      "sourceOffsetB": [
+        1.0,
+        0.0010000000474974513,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.06450000504264608,
@@ -21297,9 +23225,10 @@
       ],
       "radiusA": 0.0650000050663948,
       "radiusB": 0.07000000029802322,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.0,
         0.06450000504264608,
@@ -21310,12 +23239,24 @@
         -0.06450000504264608,
         0.015000000596046448
       ],
-      "unityLength": 0.12900001008529216
+      "unityLength": 0.12900001008529216,
+      "nativeGeometry": true
     },
     {
       "bone": "RightFoot",
       "type": 2,
       "collisionMask": 65,
+      "nativeIndex": 18,
+      "sourceOffsetA": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "offsetA": [
         -0.0,
         0.0,
@@ -21328,9 +23269,10 @@
       ],
       "radiusA": 0.05000000074505806,
       "radiusB": 0.06000000238418579,
+      "kind": "capsule",
       "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
       "space": "pmxLocal",
-      "kind": "sphere",
       "unityOffsetA": [
         -0.0,
         0.0,
@@ -21341,12 +23283,24 @@
         0.0,
         0.0
       ],
-      "unityLength": 0.0
+      "unityLength": 0.0,
+      "nativeGeometry": true
     },
     {
       "bone": "Hips",
       "type": 1,
       "collisionMask": 65,
+      "nativeIndex": 19,
+      "sourceOffsetA": [
+        0.0,
+        -0.04000000283122063,
+        -0.020000001415610313
+      ],
+      "sourceOffsetB": [
+        0.0,
+        0.020000001415610313,
+        0.0
+      ],
       "offsetA": [
         -0.050000001676380634,
         -0.04000000283122063,
@@ -21359,9 +23313,10 @@
       ],
       "radiusA": 0.06000000238418579,
       "radiusB": 0.06000000238418579,
-      "seatDynamicCorrectionDisableCollisionMask": 0,
-      "space": "pmxLocal",
       "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "body",
+      "space": "pmxLocal",
       "unityOffsetA": [
         -0.050000001676380634,
         -0.04000000283122063,
@@ -21372,7 +23327,55 @@
         -0.04000000283122063,
         -0.020000001415610313
       ],
-      "unityLength": 0.10000000335276127
+      "unityLength": 0.10000000335276127,
+      "nativeGeometry": true
+    },
+    {
+      "bone": "Head_Face",
+      "type": 1,
+      "collisionMask": 65336,
+      "nativeIndex": 20,
+      "sourceOffsetA": [
+        0.0,
+        0.05000000074505806,
+        0.03500000014901161
+      ],
+      "sourceOffsetB": [
+        1.0,
+        0.08000000566244125,
+        0.0
+      ],
+      "offsetA": [
+        -0.0,
+        0.07999999821186066,
+        0.03500000014901161
+      ],
+      "offsetB": [
+        -0.0,
+        0.020000003278255463,
+        0.03500000014901161
+      ],
+      "radiusA": 0.07000000029802322,
+      "radiusB": 0.05000000074505806,
+      "kind": "capsule",
+      "seatDynamicCorrectionDisableCollisionMask": 0,
+      "derivedFrom": "face",
+      "stageOnly": true,
+      "restBone": "Head",
+      "space": "pmxLocal",
+      "unityOffsetA": [
+        -0.0,
+        0.07999999821186066,
+        0.03500000014901161
+      ],
+      "unityOffsetB": [
+        -0.0,
+        0.020000003278255463,
+        0.03500000014901161
+      ],
+      "unityLength": 0.059999994933605194,
+      "nativeGeometry": true,
+      "carrierBone": "Head_Face"
     }
   ],
   "chains": [
@@ -21815,7 +23818,7 @@
       ]
     }
   ],
-  "nativeDynamicCollision": false,
+  "nativeDynamicCollision": true,
   "counts": {
     "ActorAnimationQuartzDriverRotationBone": 6,
     "ActorAnimationQuartzDriverSkirtBone": 8,
@@ -21826,42 +23829,775 @@
     "ActorSwingStaticBone": 20,
     "ActorSwingChain": 5
   },
-  "scope": "Own body/hair serialized Quartz, springs, static colliders and authored chains, converted for UnityGLTF. No native capture is claimed.",
-  "nativeDynamicGeometryApplied": 0,
+  "scope": "Own body/hair/face serialized components; NativeList geometry derived from the bundles by derive_native_geometry.py (validated against 13 captures). No capture of this outfit.",
+  "nativeDynamicGeometryApplied": 212,
+  "nativeChainGeometry": {
+    "source": "E:\\gakumas-pmx-workflow\\derived-native-20261118\\hmsz-cstm-0011\\hmsz-native-chain-geometry.json",
+    "schemaVersion": 2,
+    "records": [
+      {
+        "dynamicBoneIndex": 31,
+        "chainOffsetIndex": -1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.5655255477264135,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSkirt2_S",
+        "targetBone": "LeftBackSideSkirt2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 30,
+        "chainOffsetIndex": 2,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.5655255477264135,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSideSkirt2_S",
+        "targetBone": "LeftFrontSideSkirt2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 32,
+        "chainOffsetIndex": 1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.5655255477264135,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontSideSkirt2_S",
+        "targetBone": "LeftFrontSkirt2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 33,
+        "chainOffsetIndex": 4,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.5655255477264135,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontSkirt2_S",
+        "targetBone": "RightFrontSkirt2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 37,
+        "chainOffsetIndex": -1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.5655255477264135,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightFrontSkirt2_S",
+        "targetBone": "RightFrontSideSkirt2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 36,
+        "chainOffsetIndex": -2,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.5655255477264135,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightFrontSideSkirt2_S",
+        "targetBone": "RightBackSideSkirt2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 34,
+        "chainOffsetIndex": 1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.5655255477264135,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackSideSkirt2_S",
+        "targetBone": "RightBackSkirt2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 54,
+        "chainOffsetIndex": -1,
+        "depth": 9,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.6526030205767199,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.004000000189989805,
+        "radiusB": 0.004000000189989805,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSkirt3_S",
+        "targetBone": "LeftBackSideSkirt3_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 53,
+        "chainOffsetIndex": 2,
+        "depth": 9,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.6526030205767199,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.004000000189989805,
+        "radiusB": 0.004000000189989805,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSideSkirt3_S",
+        "targetBone": "LeftFrontSideSkirt3_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 55,
+        "chainOffsetIndex": 1,
+        "depth": 9,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.6526030205767199,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.004000000189989805,
+        "radiusB": 0.004000000189989805,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontSideSkirt3_S",
+        "targetBone": "LeftFrontSkirt3_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 56,
+        "chainOffsetIndex": 4,
+        "depth": 9,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.6526030205767199,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.004000000189989805,
+        "radiusB": 0.004000000189989805,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontSkirt3_S",
+        "targetBone": "RightFrontSkirt3_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 60,
+        "chainOffsetIndex": -1,
+        "depth": 9,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.6526030205767199,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.004000000189989805,
+        "radiusB": 0.004000000189989805,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightFrontSkirt3_S",
+        "targetBone": "RightFrontSideSkirt3_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 59,
+        "chainOffsetIndex": -2,
+        "depth": 9,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.6526030205767199,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.004000000189989805,
+        "radiusB": 0.004000000189989805,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightFrontSideSkirt3_S",
+        "targetBone": "RightBackSideSkirt3_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 57,
+        "chainOffsetIndex": 1,
+        "depth": 9,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.6526030205767199,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.004000000189989805,
+        "radiusB": 0.004000000189989805,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackSideSkirt3_S",
+        "targetBone": "RightBackSkirt3_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 67,
+        "chainOffsetIndex": -1,
+        "depth": 10,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.7622157984509751,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSkirt4_S_End",
+        "targetBone": "LeftBackSideSkirt4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 66,
+        "chainOffsetIndex": 2,
+        "depth": 10,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.7622157984509751,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSideSkirt4_S_End",
+        "targetBone": "LeftFrontSideSkirt4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 68,
+        "chainOffsetIndex": 1,
+        "depth": 10,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.7622157984509751,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontSideSkirt4_S_End",
+        "targetBone": "LeftFrontSkirt4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 69,
+        "chainOffsetIndex": 4,
+        "depth": 10,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.7622157984509751,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontSkirt4_S_End",
+        "targetBone": "RightFrontSkirt4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 73,
+        "chainOffsetIndex": -1,
+        "depth": 10,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.7622157984509751,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightFrontSkirt4_S_End",
+        "targetBone": "RightFrontSideSkirt4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 72,
+        "chainOffsetIndex": -2,
+        "depth": 10,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.7622157984509751,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightFrontSideSkirt4_S_End",
+        "targetBone": "RightBackSideSkirt4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 70,
+        "chainOffsetIndex": 1,
+        "depth": 10,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.7622157984509751,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 1,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackSideSkirt4_S_End",
+        "targetBone": "RightBackSkirt4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 41,
+        "chainOffsetIndex": 5,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.2008218049754837,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.030000001192092896,
+        "radiusB": 0.030000001192092896,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftCollar2_S",
+        "targetBone": "RightCollar2_S",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 42,
+        "chainOffsetIndex": 1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.49488666726317265,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontJacket2_S",
+        "targetBone": "LeftFrontSideJacket2_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 43,
+        "chainOffsetIndex": -3,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.49488666726317265,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftFrontSideJacket2_S_End",
+        "targetBone": "LeftBackSideJacket2_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 40,
+        "chainOffsetIndex": -1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.49488666726317265,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSideJacket2_S_End",
+        "targetBone": "LeftBackJacket2_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 39,
+        "chainOffsetIndex": 5,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.49488666726317265,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackJacket2_S_End",
+        "targetBone": "RightBackJacket2_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 44,
+        "chainOffsetIndex": 1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.49488666726317265,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackJacket2_S_End",
+        "targetBone": "RightBackSideJacket2_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 45,
+        "chainOffsetIndex": 3,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.49488666726317265,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackSideJacket2_S_End",
+        "targetBone": "RightFrontSideJacket2_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 48,
+        "chainOffsetIndex": -1,
+        "depth": 8,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.49488666726317265,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 64,
+        "radiusA": 0.010000000707805157,
+        "radiusB": 0.010000000707805157,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightFrontSideJacket2_S_End",
+        "targetBone": "RightFrontJacket2_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 173,
+        "chainOffsetIndex": 3,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftDHair3_S_End",
+        "targetBone": "LeftSideDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 176,
+        "chainOffsetIndex": -5,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftSideDHair3_S_End",
+        "targetBone": "LeftBackSideDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 171,
+        "chainOffsetIndex": -2,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSideDHair3_S_End",
+        "targetBone": "LeftBackDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 169,
+        "chainOffsetIndex": -10,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackDHair3_S_End",
+        "targetBone": "CenterBackDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 159,
+        "chainOffsetIndex": 19,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "CenterBackDHair3_S_End",
+        "targetBone": "RightBackDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 178,
+        "chainOffsetIndex": 2,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackDHair3_S_End",
+        "targetBone": "RightBackSideDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 180,
+        "chainOffsetIndex": 7,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackSideDHair3_S_End",
+        "targetBone": "RightSideDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 187,
+        "chainOffsetIndex": -4,
+        "depth": 12,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.329611163677251,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightSideDHair3_S_End",
+        "targetBone": "RightDHair3_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 203,
+        "chainOffsetIndex": -3,
+        "depth": 13,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.4324402155141815,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftSideHair4_S_End",
+        "targetBone": "LeftBackSideHair4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 200,
+        "chainOffsetIndex": -1,
+        "depth": 13,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.4324402155141815,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackSideHair4_S_End",
+        "targetBone": "LeftBackHair4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 199,
+        "chainOffsetIndex": -6,
+        "depth": 13,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.4324402155141815,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "LeftBackHair4_S_End",
+        "targetBone": "CenterBackHair4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 193,
+        "chainOffsetIndex": 11,
+        "depth": 13,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.4324402155141815,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "CenterBackHair4_S_End",
+        "targetBone": "RightBackHair4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 204,
+        "chainOffsetIndex": 1,
+        "depth": 13,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.4324402155141815,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackHair4_S_End",
+        "targetBone": "RightBackSideHair4_S_End",
+        "particleBinding": "child"
+      },
+      {
+        "dynamicBoneIndex": 205,
+        "chainOffsetIndex": 4,
+        "depth": 13,
+        "smoothing": 0.0,
+        "around": false,
+        "initialLoopLength": 0.4324402155141815,
+        "active": 1,
+        "type": 2,
+        "collisionMask": 8,
+        "radiusA": 0.005000000353902578,
+        "radiusB": 0.005000000353902578,
+        "fastHitRadius": 0.0,
+        "sourceBone": "RightBackSideHair4_S_End",
+        "targetBone": "RightSideHair4_S_End",
+        "particleBinding": "child"
+      }
+    ],
+    "status": "captured-indexes-with-named-child-bindings"
+  },
   "profileId": "hmsz-cstm-0011",
   "physicsAlgorithm": "gakumas-runtime-recovered-v1",
   "useModelingRestPose": true,
-  "adaptationStatus": "partial-variant-authored-no-runtime-capture",
+  "adaptationStatus": "partial-variant-bundle-derived-native",
   "adaptationScope": {
-    "nativeDynamic": "none",
-    "nativeStatic": "none",
-    "nativeChain": "none",
+    "nativeDynamic": "bundle-derived-all",
+    "nativeStatic": "bundle-derived",
+    "nativeChain": "bundle-derived-named-child",
     "clothing": "variant-authored",
-    "hair": "variant-authored",
-    "colliders": "variant-authored",
-    "chains": "variant-authored-only"
+    "hair": "variant-authored"
   },
   "source": {
     "body": "E:\\gakumas-unpack-2026-09-06\\asset_bundle\\mdl_chr_hmsz-cstm-0011_body",
     "hair": "E:\\gakumas-unpack-2026-09-06\\asset_bundle\\mdl_chr_hmsz-cstm-0011_hair",
     "capture": null,
-    "report": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\authored.json",
-    "nativeDynamic": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\native-dynamic.json",
-    "nativeStatic": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\native-static.json",
-    "nativeChain": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\native-chain.json",
-    "rest": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\glb-rest.json",
-    "pmx": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\skeleton.json",
+    "report": "tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\authored.json",
+    "nativeDynamic": "E:\\gakumas-pmx-workflow\\derived-native-20261118\\hmsz-cstm-0011\\hmsz-native-dynamic-geometry.json",
+    "nativeStatic": "E:\\gakumas-pmx-workflow\\derived-native-20261118\\hmsz-cstm-0011\\hmsz-native-static-geometry.json",
+    "nativeChain": "E:\\gakumas-pmx-workflow\\derived-native-20261118\\hmsz-cstm-0011\\hmsz-native-chain-geometry.json",
+    "rest": "tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\glb-rest.json",
+    "pmx": "tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\skeleton.json",
     "glb": "E:\\gakumas-pmx-workflow\\output\\solo1-20261013\\hmsz-cstm-0011\\hmsz-cstm-0011.glb",
     "face": "E:\\gakumas-unpack-2026-09-06\\asset_bundle\\mdl_chr_hmsz-cstm-0011_face",
-    "shader": "E:\\gakumas-unpack-2026-09-06\\asset_bundle\\actor-shader",
-    "dependencies": [
-      "E:\\gakumas-unpack-2026-09-06\\asset_bundle\\mdl_chr_hmsz-base-0000_face"
-    ]
+    "derivedNative": "E:\\gakumas-pmx-workflow\\derived-native-20261118\\hmsz-cstm-0011"
   },
-  "nativeDynamicGeometrySource": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\native-dynamic.json",
-  "nativeStaticGeometrySource": "G:\\SillyTavern\\SillyTavern\\tools\\gakumas-vmd-prototype\\variant-candidates\\solo1-20261013\\hmsz-cstm-0011\\native-static.json",
-  "nativeStaticGeometryApplied": 0,
-  "nativeChainGeometryApplied": 0,
+  "nativeDynamicGeometrySource": "E:\\gakumas-pmx-workflow\\derived-native-20261118\\hmsz-cstm-0011\\hmsz-native-dynamic-geometry.json",
+  "nativeStaticGeometrySource": "E:\\gakumas-pmx-workflow\\derived-native-20261118\\hmsz-cstm-0011\\hmsz-native-static-geometry.json",
+  "nativeStaticGeometryApplied": 21,
+  "nativeChainGeometryApplied": 43,
   "nativeReferenceLimits": true,
   "nativeReferenceLimitSpace": "gltf-unity",
   "nativeReferenceLimitCoverage": {
@@ -21874,14 +24610,14 @@
     "unresolvedReferenceBones": []
   },
   "nativeCaptureCoverage": {
-    "capturedDynamicRecords": 0,
-    "joinedDynamicRecords": 0,
+    "capturedDynamicRecords": 212,
+    "joinedDynamicRecords": 212,
     "nativeUnresolvedDynamicBones": [],
     "variantHairSpringBones": 109,
-    "stageOnlyStaticRecords": 0,
-    "joinedStaticRecords": 0,
-    "capturedChainRecords": 0,
-    "joinedChainRecords": 0,
+    "stageOnlyStaticRecords": 1,
+    "joinedStaticRecords": 21,
+    "capturedChainRecords": 43,
+    "joinedChainRecords": 43,
     "rejectedNativeChainRecords": [],
     "rejectedNativeDynamicBones": [],
     "unknownSwingClasses": [],
@@ -21901,10 +24637,35 @@
     }
   ],
   "stageAdaptationNotes": [
-    "Uses this model variant only; no other idol/outfit profile tuning or inferred skirt/jacket rings.",
+    "Collider, particle and chain NativeList geometry derived from this variant's own bundles.",
     "GLB bind transforms provide local rest; Unity local vectors are mirrored on X exactly once.",
     "Unsupported driver components retain their animation/bind transforms; no guessed formula.",
-    "Authored chain child names bind to their actual GLB parent spring tails; original names are retained per layer.",
-    "Runtime-initialized collider and chain differences require a matching outfit capture for native parity."
+    "Hair contact adaptation (2026-11-19): stableHairContacts keeps hair angle limits during contact; hairStaticCollisionMargin adds 1.5 cm against Head_Face (cheek skin sits up to 2 cm outside the capsule); hairContactHistoryColliders resolves body contacts on the particle's previous side instead of the rest side (stops strands being kicked through shoulders/neck). Checked by replaying the idol's story VMDs.",
+    "Head_Face hair margin tuned to 0.5 cm (2026-11-19): 1.5 cm and 0.8 cm still held the bangs visibly off the face."
+  ],
+  "stableHairContacts": true,
+  "hairStaticCollisionMargin": {
+    "colliders": [
+      "Head_Face"
+    ],
+    "meters": 0.005
+  },
+  "hairContactHistoryColliders": [
+    "Hips",
+    "LeftArm",
+    "LeftFoot",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftLeg",
+    "Neck",
+    "Pelvis",
+    "RightArm",
+    "RightFoot",
+    "RightForeArm",
+    "RightHand",
+    "RightLeg",
+    "Spine",
+    "Spine1",
+    "Spine2"
   ]
 }

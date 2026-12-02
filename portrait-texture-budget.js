@@ -44,6 +44,35 @@ function imageDimensions(image) {
     };
 }
 
+/**
+ * Some exported GLBs embed the same image twice (identical name, size and
+ * bytes, e.g. "..._hir_col_alp_GLBExport"), and GLTFLoader decodes and
+ * uploads each copy. Point duplicates at the first texture's Source: three
+ * keeps one GPU texture per Source, so materials stay untouched. Only named
+ * images with equal dimensions count as duplicates. Returns how many were shared.
+ */
+export function shareDuplicateTextureSources(textures) {
+    const byKey = new Map();
+    let shared = 0;
+    for (const texture of new Set([...textures || []].filter(item => item?.isTexture))) {
+        if (texture.isDataTexture || texture.isCompressedTexture || texture.isRenderTargetTexture || !texture.source) continue;
+        const image = texture.source.data ?? texture.image;
+        const { width, height } = imageDimensions(image);
+        const name = String(texture.name || image?.name || '');
+        if (!name || !width || !height) continue;
+        const key = `${name}|${width}x${height}`;
+        const first = byKey.get(key);
+        if (!first) {
+            byKey.set(key, texture);
+        } else if (first.source !== texture.source) {
+            texture.source = first.source;
+            texture.needsUpdate = true;
+            shared += 1;
+        }
+    }
+    return shared;
+}
+
 function estimateRgbaMipBytes(width, height) {
     return Math.ceil(width * height * 4 * (4 / 3));
 }
@@ -52,7 +81,8 @@ export async function downscaleTextureSources(textures, {
     maxDimension = PORTRAIT_TEXTURE_MAX_DIMENSION,
     createBitmap = globalThis.createImageBitmap,
 } = {}) {
-    const uniqueTextures = new Set([...textures || []].filter(texture => texture?.isTexture));
+    // Render-target textures (the shared shadow map) belong to the stage.
+    const uniqueTextures = new Set([...textures || []].filter(texture => texture?.isTexture && !texture.isRenderTargetTexture));
     const groups = new Map();
     for (const texture of uniqueTextures) {
         if (texture.isCompressedTexture || texture.isDataTexture || texture.isDataArrayTexture || texture.isData3DTexture) continue;
@@ -69,10 +99,17 @@ export async function downscaleTextureSources(textures, {
         if (texture.source) group.sources.add(texture.source);
     }
 
-    const estimateBytes = () => [...uniqueTextures].reduce((total, texture) => {
-        const { width, height } = imageDimensions(texture.source?.data ?? texture.image);
-        return total + (width && height ? estimateRgbaMipBytes(width, height) : 0);
-    }, 0);
+    // One upload per image source (textures can share a Source).
+    const estimateBytes = () => {
+        const counted = new Set();
+        return [...uniqueTextures].reduce((total, texture) => {
+            const image = texture.source?.data ?? texture.image;
+            if (!image || counted.has(texture.source || image)) return total;
+            counted.add(texture.source || image);
+            const { width, height } = imageDimensions(image);
+            return total + (width && height ? estimateRgbaMipBytes(width, height) : 0);
+        }, 0);
+    };
     const estimatedBytesBefore = estimateBytes();
     const candidates = [...groups.values()].filter(group => Math.max(group.width, group.height) > maxDimension);
     let resizedSources = 0;

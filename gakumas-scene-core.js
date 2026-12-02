@@ -249,6 +249,16 @@ function flare(entry = {}) {
     };
 }
 
+// Bloom tint in linear space. URP's Bloom (SCSP Lives) divides it by its
+// luminance so the tint changes hue, not strength: (0.72, 0.53, 1) becomes
+// x(1.38, 0.69, 2.90), the factor read from the game's composite constants.
+function bloomTint(bloom) {
+    const color = linearColor(colorArray(bloom.color));
+    if (!bloom.normalizeTint) return color;
+    const luma = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2];
+    return luma > 1e-4 ? color.map(value => value / luma) : [1, 1, 1];
+}
+
 // Each 3D scene keeps its own resolved volume grade in the final HDR composite.
 // Fog and lightmap tint stay in scene shading, including the direct/LDR path.
 export function scenePost(stack = {}, active = {}, sceneId = null) {
@@ -267,7 +277,15 @@ export function scenePost(stack = {}, active = {}, sceneId = null) {
             intensity: Number(bloom.intensity) || 0,
             threshold: Number.isFinite(bloom.threshold) ? bloom.threshold : 1,
             diffusion: Number(bloom.diffusion) || 0,
-            color: linearColor(colorArray(bloom.color)),
+            color: bloomTint(bloom),
+            knee: Number(bloom.knee) || 0,
+            // URP Bloom's scatter (SCSP); undefined keeps VLBloom's level sum.
+            urpScatter: Number.isFinite(bloom.urpScatter) ? bloom.urpScatter : undefined,
+            // SCSP: threshold the gamma-encoded scene, as its prefilter does.
+            gammaSource: Boolean(bloom.gammaSource),
+            // Layered passes (SCSP's stage parts in front of the idols): the glow
+            // around a bright effect also covers what is behind it.
+            coverAlpha: Boolean(bloom.coverAlpha),
         },
         starStreak: { enabled: on('VLStarStreak') },
         diffusion: {
@@ -368,7 +386,11 @@ export function sceneActorLight(stack = {}) {
         mainLightSpace: Number(actor.mainLightSpace ?? campus.mainLightSpace) || 0,
         azimuth: Number(angle?.x) || 0,
         elevation: Number(angle?.y) || 0,
-        color: linearColor(colorArray(colorSource)),
+        // Campus/Actor/Default multiplies the albedo by this colour directly.
+        // Four captured live frames upload the volume value as-is (0.20, 0.35,
+        // 0.52), so a linearised 0.2 (about 0.033) leaves a front-lit idol dark
+        // while a 0.01 silhouette stays dark either way.
+        color: colorArray(colorSource).map(value => Math.max(0, Number(value) || 0)),
         additiveScale: Number(actor.additiveLightScale) || 0,
         additiveSpecularScale: Number.isFinite(Number(actor.additiveLightSpecularScale)) ? Number(actor.additiveLightSpecularScale) : 1,
         shadeApply: Number.isFinite(Number(shadeApply)) ? Number(shadeApply) : 1,

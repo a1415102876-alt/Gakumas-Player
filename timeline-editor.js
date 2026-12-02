@@ -1,9 +1,9 @@
-import { BeatPlayerApp } from './beat-player.js?v=20261115-lamp-taa-v3';
-import { loadResourceLibrary } from './asset-runtime.js?v=20261114-manifest-fix-v1';
-import { resourceCatalog } from './dialogue-asset-plan.js?v=20261112-custom-background-v2';
+import { BeatPlayerApp } from './beat-player.js?v=20261120-kllj-agitato-specular';
+import { loadResourceLibrary } from './asset-runtime.js?v=20261202-secondary-profiles';
+import { resourceCatalog } from './dialogue-asset-plan.js?v=20261119-agitato';
 import { motionAvailability } from './library-client.js?v=20261017-browser-cache-v1';
 import { indexMotionFiles } from './core.js?v=20261011-stage-cue-rules-v4';
-import { BEAT_COSTUME_IDS, resolveBeatCostume } from './beat-costumes.js?v=20261113-hkne-onsen-v1';
+import { BEAT_COSTUME_IDS, resolveBeatCostume } from './beat-costumes.js?v=20261123-outfits';
 import { BEAT_SCENE_ASSETS } from './beat-scene-assets.js?v=20261007-beat-scenes-v1';
 import { BEAT_BACKGROUND_NAMES } from './beat-backgrounds.js?v=20261017-browser-cache-v1';
 import {
@@ -12,7 +12,7 @@ import {
     normalizeTimeline, parseTimeline, quantizeTime, removeCastMember, serializeTimeline, setDuration, setKey,
     snapCandidates, snapTime, splitClip, trackFor, trimClip, updateCastMember, updateItem,
 } from './timeline-model.js?v=20261114-timeline-v3';
-import { STAGE_UNITS_PER_METRE, TIMELINE_CAST_OPTIONS, TimelineRuntime, timelineActorName } from './timeline-runtime.js?v=20261114-timeline-v3';
+import { STAGE_UNITS_PER_METRE, TIMELINE_CAST_OPTIONS, TimelineRuntime, timelineActorName } from './timeline-runtime.js?v=20261119-agitato';
 
 const qs = id => document.getElementById(id);
 const DEFAULT_SCENE = 'env_3d_adv_vocalroom-00-00-noon';

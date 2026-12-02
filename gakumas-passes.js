@@ -150,5 +150,10 @@ export function actorStencilState(materialName, actorPass) {
     if (name.includes('fcp')) return { write: true, func: 'AlwaysStencilFunc', ref: 72, readMask: 108, writeMask: 108, fail: 'KeepStencilOp', zFail: 'KeepStencilOp', zPass: 'ReplaceStencilOp' };
     if (actorPass === 'face' || actorPass === 'faceDetail') return { write: true, func: 'AlwaysStencilFunc', ref: 64, readMask: 108, writeMask: 108, fail: 'KeepStencilOp', zFail: 'KeepStencilOp', zPass: 'ReplaceStencilOp' };
     if (actorPass === 'hair') return { write: true, func: 'GreaterEqualStencilFunc', ref: 64, readMask: 108, writeMask: 96, fail: 'KeepStencilOp', zFail: 'KeepStencilOp', zPass: 'ReplaceStencilOp' };
+    // Eyes draw without a depth test wherever the face left 68. A hand, sleeve
+    // or prop in front of the face clears those bits where it passes the depth
+    // test, so the eyes no longer show through a hand covering them (drawn
+    // after the face, the hand would otherwise leave the face's 68 behind).
+    if (actorPass === 'body' || actorPass === 'clothing' || actorPass === 'bodyAccessory') return { write: true, func: 'AlwaysStencilFunc', ref: 0, readMask: 108, writeMask: 108, fail: 'KeepStencilOp', zFail: 'KeepStencilOp', zPass: 'ReplaceStencilOp' };
     return { write: false, func: 'AlwaysStencilFunc', ref: 0, readMask: 0xff, writeMask: 0, fail: 'KeepStencilOp', zFail: 'KeepStencilOp', zPass: 'KeepStencilOp' };
 }

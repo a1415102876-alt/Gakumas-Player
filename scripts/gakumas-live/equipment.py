@@ -170,11 +170,49 @@ def flags4(value) -> list[bool]:
 
 
 # ---- fixtures ----------------------------------------------------------------------------
+def _joints(assets: AssetSet, h: Hierarchy, obj, t: dict) -> dict:
+    """Pan (`horizontal`) / tilt (`vertical`) joints of a moving head or laser."""
+    joints = {}
+    for name in ("horizontal", "vertical"):
+        joint = assets.resolve(t.get(name), obj)
+        if joint is None:
+            continue
+        p, r, s = h.local(joint)
+        joints[name] = {"path": assets.path(joint), "parentWorld": to_gltf(h.world(h.parent(joint))),
+                        "position": gltf_vec(p), "rotation": gltf_quat(r), "scale": [round(v, 6) for v in s],
+                        "world": to_gltf(h.world(joint))}
+    return joints
+
+
+LASER_MATERIALS: dict = {}
+
+
 def export_fixture(assets: AssetSet, h: Hierarchy, obj, kind: str) -> dict:
     t = assets.tree(obj)
     transform = h.transform_of(obj)
     out = {"id": int(t.get("id", -1)), "type": kind, "master": bool(t.get("master", 1)),
            "path": assets.path(obj), "world": to_gltf(h.world(transform))}
+    if kind == "laser":
+        # LiveLaser: the Beam renderer below the tilt joint draws `count` camera-facing strips
+        # fanned over `angle` degrees about its local Y, along +Z (UpdatePlane / UpdateLaserVertex).
+        out["joints"] = _joints(assets, h, obj, t)
+        renderer = assets.resolve(t.get("_renderer"), obj)
+        laser = {"color": color_list(t.get("color") or {"r": 1, "g": 1, "b": 1, "a": 1}),
+                 "laserType": int(t.get("laserType", 0)), "lightType": int(t.get("lightType", 0)),
+                 "count": int(t.get("laserCount", 0)), "angle": float(t.get("laserAngle", 0.0)),
+                 "radius": float(t.get("radius", 0.01)), "length": float(t.get("length", 10.0)),
+                 "randomSpeed": float(t.get("randomSpeed", 0.0)), "animationTime": float(t.get("animationTime", 0.0))}
+        if renderer is not None:
+            rt = h.transform_of(renderer)
+            p, r, sc = h.local(rt)
+            laser["renderer"] = {"path": assets.path(rt), "world": to_gltf(h.world(rt)), "parentWorld": to_gltf(h.world(h.parent(rt))),
+                                 "position": gltf_vec(p), "rotation": gltf_quat(r), "scale": [round(v, 6) for v in sc]}
+            for pointer in assets.tree(renderer).get("m_Materials") or []:
+                material = assets.resolve(pointer, renderer)
+                if material is not None:
+                    LASER_MATERIALS.setdefault(assets.name(material), material)
+        out["laser"] = laser
+        return out
     if kind == "light":
         horizontal = assets.resolve(t.get("horizontal"), obj)
         vertical = assets.resolve(t.get("vertical"), obj)
@@ -283,6 +321,12 @@ def clip_params(assets: AssetSet, asset, track_obj, refs) -> dict:
     name = target.get("exposedName")
     resolved = refs.get(int(name)) if name not in (None, "", "0") and str(name).lstrip("-").isdigit() else None
     out["lookAt"] = assets.path(resolved) if resolved is not None else None
+    if "laserCount" in a:  # LiveEquipmentLaserClip (LiveEquipmentLaserAssetBehaviour)
+        out["laser"] = {"laserType": int(a.get("laserType", 0)), "lightType": int(a.get("lightType", 0)),
+                        "count": int(a.get("laserCount", 0)), "length": float(a.get("laserLength", 0)),
+                        "radius": float(a.get("laserRadius", 0)), "angle": float_curve(a.get("laserAngle")),
+                        "randomSpeed": float(a.get("randomSpeed", 0.0)), "lightOnTime": a.get("lightOnTime", 0.0),
+                        "lightOffTime": a.get("lightOffTime", 0.0), "lightDelay": a.get("lightDelay", 0.0)}
     if "spotAngle" in a:  # LiveEquipmentLightClip
         out["light"] = {"spotAngle": int(a.get("spotAngle", 0)), "sideThickness": a.get("sideThickness", 0.0),
                         "rangeLimit": a.get("rangeLimit", 0.0), "noiseIntensity": a.get("noiseIntensity", 0.0),
@@ -404,6 +448,31 @@ def export_flare_atlas(assets: AssetSet, out_dir: Path | None, report: dict) -> 
     return data
 
 
+def export_laser_material(assets: AssetSet, out_dir: Path | None, report: dict) -> dict | None:
+    """Campus/LaserShader material of the laser beams (additive): _BaseMap (strip atlas, the
+    beam picks a column by u) and _NoiseMap as PNG."""
+    if not LASER_MATERIALS:
+        return None
+    material = next(iter(LASER_MATERIALS.values()))
+    props = assets.tree(material)["m_SavedProperties"]
+    colors = dict(props.get("m_Colors", []))
+    data = {"name": assets.name(material), "baseColor": color_list(colors.get("_BaseColor") or {"r": 1, "g": 1, "b": 1, "a": 1})}
+    for key, slot in (("map", "_BaseMap"), ("noise", "_NoiseMap")):
+        entry = next((v for k, v in props.get("m_TexEnvs", []) if k == slot), None)
+        texture = assets.resolve(entry["m_Texture"], material) if entry else None
+        data[key] = None
+        if texture is None or out_dir is None:
+            continue
+        try:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            name = f"laser-{key}.png"
+            texture.read().image.save(out_dir / name)
+            data[key] = name
+        except Exception as error:  # noqa: BLE001
+            report["issues"].append(f"laser texture {slot}: {error}")
+    return data
+
+
 def build_equipment(assets: AssetSet, bundle: str, out_dir: Path | None = None) -> tuple[dict | None, dict]:
     report = {"issues": [], "fixtures": {}, "tracks": 0, "clips": 0}
     director = next((d for d in find_directors(assets, bundle) if director_name(assets, d) == "EquipmentController"), None)
@@ -412,6 +481,7 @@ def build_equipment(assets: AssetSet, bundle: str, out_dir: Path | None = None) 
         return None, report
     h = Hierarchy(assets)
     FLARE_ATLASES.clear()
+    LASER_MATERIALS.clear()
     fixtures = []
     for obj in assets.objects(bundle):
         if obj.type.name != "MonoBehaviour":
@@ -433,5 +503,6 @@ def build_equipment(assets: AssetSet, bundle: str, out_dir: Path | None = None) 
     report["unknownIds"] = sorted({i for v in values for i in v["ids"]} - known)
     data = {"format": "gakumas-equipment/1", "space": "gltf", "bpm": bpm_segments(assets, bundle),
             "fixtures": fixtures, "values": values, "tracks": tracks,
-            "flareAtlas": export_flare_atlas(assets, out_dir, report)}
+            "flareAtlas": export_flare_atlas(assets, out_dir, report),
+            "laserMaterial": export_laser_material(assets, out_dir, report)}
     return data, report

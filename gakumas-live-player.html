@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学马仕 Live 播放（实验）</title>
+  <link rel="icon" href="./assets/star.png">
+  <link rel="stylesheet" href="./beat-player.css?v=20261106-hide-2d-floor-v1">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #eee; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+    .gl-stage { position: fixed !important; inset: 0 0 56px 0 !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: auto !important; border-radius: 0 !important; margin: 0 !important; background: #000; }
+    .gl-stage .beat-background { background: #000; }
+    .gl-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #111; box-sizing: border-box; }
+    .gl-bar button { min-width: 64px; height: 34px; border: 0; border-radius: 17px; background: #f39800; color: #111; font-weight: 700; cursor: pointer; }
+    .gl-bar button:disabled { opacity: .4; cursor: default; }
+    .gl-bar input[type=range] { flex: 1; min-width: 0; }
+    .gl-time { font-variant-numeric: tabular-nums; min-width: 160px; text-align: right; }
+    .gl-status { position: fixed; z-index: 30; left: 16px; top: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,.72); pointer-events: none; }
+    .gl-bar .gl-finish-btn { background: linear-gradient(135deg, #ff7096, #f39800); color: #fff; padding: 0 14px; white-space: nowrap; }
+    .gl-autoplay-gate { position: fixed; inset: 0 0 56px 0; z-index: 35; display: grid; place-items: center; background: rgba(0,0,0,.45); }
+    .gl-autoplay-gate[hidden] { display: none; }
+    .gl-autoplay-gate button { padding: 14px 28px; border: 2px solid #fff; border-radius: 999px; background: linear-gradient(135deg, #ff7096, #f39800); color: #fff; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    .gl-hidden { display: none !important; }
+    @media (max-width: 520px) { .gl-bar { gap: 8px; padding: 0 10px; } .gl-time { min-width: 120px; font-size: 12px; } }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="glStage" class="beat-stage gl-stage" data-shot="keep" aria-label="Live 舞台">
+    <div id="glBackground" class="beat-background" aria-hidden="true"></div>
+  </div>
+  <div id="glStatus" class="gl-status">正在加载…</div>
+  <div id="glAutoplayGate" class="gl-autoplay-gate" hidden>
+    <button id="glAutoplayBtn" type="button">▶ 点击开始 3D Live 演出</button>
+  </div>
+  <div class="gl-bar">
+    <button id="glPlay" type="button" disabled>播放</button>
+    <input id="glSeek" type="range" min="0" max="147.5" step="0.01" value="0" aria-label="进度">
+    <span id="glTime" class="gl-time">0:00.0 / 0:00.0</span>
+    <button id="glFinish" class="gl-finish-btn" type="button" hidden>结束演出 · 宣布结果</button>
+  </div>
+  <!-- BeatPlayerApp expects these; this page drives the stage itself. -->
+  <div class="gl-hidden">
+    <textarea id="glScript"></textarea>
+    <div id="glDialogueCard"></div><div id="glPortrait"></div><div id="glChoices"></div><div id="glChoiceList"></div>
+    <div id="glProgress"></div><div id="glSpeaker"></div><div id="glText"></div><div id="glShot"></div><div id="glBeatStatus"></div><div id="glDiagnostics"></div>
+  </div>
+  <script type="module" src="./gakumas-live-player.js?v=20261202-sandbox-debut-v1"></script>
+</body>
+</html>

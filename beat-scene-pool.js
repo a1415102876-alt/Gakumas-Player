@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GakumasSceneStage } from './gakumas-scene.js?v=20261115-lamp-taa-v3';
-import { GakumasPostPass } from './gakumas-post.js?v=20261115-lamp-taa-v3';
+import { GakumasPostPass } from './gakumas-post.js?v=20261123-bloom-square';
 import { isBeatScene, resolveBeatBackgroundAsset, sceneAssetUrl } from './beat-background-assets.js?v=20261108-chat-clock-v1';
 import { applyCameraFocal, applyCameraPose, SceneFreeLook } from './scene-free-look.js?v=20261103-camera-lens-v1';
 import { createFreeLookControls } from './scene-free-look-controls.js?v=20261102-beat-camera-pose-v1';
@@ -140,7 +140,10 @@ export class BeatScenePool {
     showFallback(visible) {
         const changed = this.fallbackVisible !== Boolean(visible);
         this.fallbackVisible = Boolean(visible);
-        if (this.sharedStage) this.sharedStage.backgroundVisible = this.fallbackVisible;
+        if (this.sharedStage) {
+            this.sharedStage.backgroundVisible = this.fallbackVisible;
+            if (!this.fallbackVisible) this.sharedStage.backgroundSceneId = null;
+        }
         if (this.fallbackCanvas) this.fallbackCanvas.style.visibility = visible ? 'visible' : 'hidden';
         else if (changed) this.sharedStage?.invalidate();
     }
@@ -154,7 +157,8 @@ export class BeatScenePool {
             this.fallbackPost = stage.createPostPass();
             stage.backgroundPost = this.fallbackPost;
             stage.backgroundLayer = () => {
-                if (this.fallbackStage && this.fallbackVisible && !this.disposed) this.drawBackgroundLayer();
+                if (this.fallbackStage && this.fallbackVisible && !this.disposed) return this.drawBackgroundLayer();
+                return null;
             };
             this.fallbackResize = new ResizeObserver(() => {
                 if (this.fallbackStage && this.fallbackVisible) this.drawBackground(this.fallbackStage, this.fallbackShot, this.fallbackPosition, true, this.fallbackCameraOptions);

@@ -7,7 +7,7 @@
 // 12.5 units-per-metre scale come from the root.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EquipmentTimeline, S, STREAM_STRIDE } from './gakumas-live-equipment-core.js?v=20261130-equipment-v2';
+import { EquipmentTimeline, S, STREAM_STRIDE } from './gakumas-live-equipment-core.js?v=20261202-lasers';
 
 const BEAM_VERTEX = /* glsl */`
 uniform float uLength;
@@ -113,10 +113,13 @@ function radialTexture() {
 
 // ProFlare: every flare is a set of screen-space elements cut from one atlas (equipment.json
 // flareAtlas: sprite name -> Unity UV rect), drawn additively. Element height as a share of the
-// screen height = FLARE_SIZE x GlobalScale x (transform scale) x element Scale x the clip's
-// flareScale. ProFlare's own canvas units are not recovered (the game renders flares in a
-// compute pass); FLARE_SIZE is matched to the reference video (fktn-001 38.3 s, back PAR stars).
-const FLARE_SIZE = 0.0016;
+// screen height = FLARE_SIZE x GlobalScale x flare transform scale x element Scale.
+// LiveLightBasic.OnApply sets the selected flare's transform localScale to the clip's flareScale
+// (it replaces the prefab scale, e.g. lightpar-O0 SimpleFlare 3, fktn lightpar-M 0.5 -> 0.8) and
+// its GlobalTintColor to colour x intensity. ProFlare's own canvas units are not recovered (the
+// game renders flares in a compute pass); FLARE_SIZE is matched to the reference video (fktn-001
+// 38.3 s back PAR stars; halved from 0.0016 when the prefab scale stopped multiplying in).
+const FLARE_SIZE = 0.0008;
 // Overall flare brightness on top of ProFlare's own. Below the old 0.8 star match so HDR bloom
 // expands cores less; atlas element shapes are unchanged.
 const FLARE_GAIN = 0.5;
@@ -131,6 +134,36 @@ const MAX_FLARE_ELEMENTS = 8;
 // Unity converts gamma colours set on materials/lights to linear; HDR values keep the curve.
 const toLinear = c => (c <= 0 ? 0 : c <= 0.04045 ? c / 12.92 : c <= 1 ? Math.pow((c + 0.055) / 1.055, 2.4) : Math.pow(c, 2.2));
 const matrix = array => new THREE.Matrix4().fromArray(array);
+// Lasers (Campus/LaserShader, additive): strip atlas x vertex colour (colour x intensity).
+const MAX_LASER_BEAMS = 16;
+const LASER_GAIN = 1;
+const LASER_VERTEX = `
+varying vec2 vUv;
+varying vec3 vColor;
+void main() {
+    vUv = uv;
+    vColor = color;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+const LASER_FRAGMENT = `
+uniform sampler2D uMap;
+uniform float uHasMap;
+uniform float uGain;
+varying vec2 vUv;
+varying vec3 vColor;
+void main() {
+    vec3 strip = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : vec3(1.0 - abs(fract(vUv.x * 4.0) * 2.0 - 1.0));
+    gl_FragColor = vec4(vColor * strip * uGain, 0.0);
+}
+`;
+const _laserOrigin = new THREE.Vector3();
+const _laserEnd = new THREE.Vector3();
+const _laserDir = new THREE.Vector3();
+const _laserSide = new THREE.Vector3();
+const _laserCamera = new THREE.Vector3();
+const _laserInverse = new THREE.Matrix4();
+const _laserRoll = new THREE.Matrix4();
 // Add colour only: the stage composites with alpha, so additive parts must leave it untouched.
 const ADD_COLOR = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
@@ -211,6 +244,13 @@ export class LiveEquipmentRig {
         }
         this.lights = [];
         this.decoBeams = [];
+        this.lasers = null;
+        const laserMaterial = data.laserMaterial;
+        if (laserMaterial?.map) {
+            this.laserMap = new THREE.TextureLoader().load(baseUrl + laserMaterial.map);
+            this.laserMap.colorSpace = THREE.SRGBColorSpace;
+            this.laserMap.wrapS = THREE.RepeatWrapping;
+        }
         this.scratch = { h: new THREE.Matrix4(), v: new THREE.Matrix4(), d: new THREE.Matrix4(), q: new THREE.Quaternion(),
             lens: new THREE.Vector3(), axis: new THREE.Vector3(), toCamera: new THREE.Vector3() };
         this.enabled = { beams: true, flares: true, prefab: true };
@@ -241,6 +281,8 @@ export class LiveEquipmentRig {
             });
             object.matrixAutoUpdate = false;
             object.updateMatrix();
+            // Skinned bounds come from the bind pose; the joints move them.
+            if (object.isSkinnedMesh) object.frustumCulled = false;
         });
         this.group.add(this.prefab);
         return this.prefab;
@@ -280,7 +322,7 @@ export class LiveEquipmentRig {
         cylinder.translate(0, 0, 0.5);
         const disc = new THREE.CircleGeometry(1, 24);
         this.data.fixtures.forEach((fixture, index) => {
-            if (fixture.type !== 'light' || !fixture.joints?.horizontal) return;
+            if ((fixture.type !== 'light' && fixture.type !== 'laser') || !fixture.joints?.horizontal) return;
             const entry = { index, fixture, parts: [], spot: fixture.beam?.spotAngle ?? 30, range: fixture.beam?.fallOffEnd ?? 8, fresnel: fixture.beam?.fresnelPow ?? 8 };
             for (const name of ['horizontal', 'vertical']) {
                 const joint = fixture.joints[name];
@@ -354,8 +396,13 @@ export class LiveEquipmentRig {
                     this.group.add(sprite);
                 }
             }
+            if (fixture.type === 'laser' && fixture.laser?.renderer) {
+                entry.laser = fixture.laser;
+                entry.laserRest = matrix(fixture.laser.renderer.world);
+            }
             this.lights.push(entry);
         });
+        this.buildLasers();
         // The idol's OutlineEffect draws every mesh in the scene again as an inflated black
         // shell with its own shader; the rig has no outlines in the game, and the beams'
         // raw cylinders would show up as black crescents.
@@ -428,7 +475,9 @@ export class LiveEquipmentRig {
         // material meshes (their primitives are unpathed children with identity transforms).
         this.prefab.traverse(object => {
             const path = object.userData?.unity?.path || '';
-            if (!path || !(object.isMesh || object.children.some(child => child.isMesh && !child.userData?.unity?.path))) return;
+            // Joint nodes of skinned props (kllj-001 scissor-lift arms) move like meshes; the
+            // SkinnedMesh follows them.
+            if (!path || !(object.isMesh || object.isBone || object.children.some(child => child.isMesh && !child.userData?.unity?.path))) return;
             if (!object.isMesh) {
                 object.updateMatrix();
                 object.matrixAutoUpdate = false;
@@ -540,7 +589,7 @@ export class LiveEquipmentRig {
             toCamera.normalize();
             const angle = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(axis.dot(toCamera), -1, 1)));
             let brightness = (flare.globalBrightness ?? 1) * this.flareGain;
-            let scale = this.flareSize * (flare.globalScale ?? 100) * (flare.multiplyScale === false ? 1 : (flare.scale || 0)) * flareScale;
+            let scale = this.flareSize * (flare.globalScale ?? 100) * (flare.multiplyScale === false ? 1 : flareScale);
             const near = THREE.MathUtils.clamp(1 - distance / (flare.maxDistance || 150), 0, 1);
             if (flare.useDistanceScale) scale *= near;
             if (flare.useDistanceFade) brightness *= near;
@@ -571,6 +620,10 @@ export class LiveEquipmentRig {
                 const point = this.scratch.flarePoint || (this.scratch.flarePoint = new THREE.Vector3());
                 for (const element of flare.elements || []) {
                     if (shown >= sprites.length) break;
+                    // Data converted before the atlas export (no equipment.json flareAtlas): the
+                    // fallback is a filled radial glow, so stacking every element at its full size
+                    // becomes a screen-wide white disc. Draw one small glow instead.
+                    if (!this.flareAtlas && shown > 0) break;
                     if (element.visible === false) continue;
                     const map = this.flareSprite(element.sprite);
                     if (!map) continue;
@@ -585,7 +638,7 @@ export class LiveEquipmentRig {
                     const position = element.position ?? -1;
                     point.set(ndc.x * -position, ndc.y * -position, ndc.z).unproject(camera).applyMatrix4(inverse);
                     sprite.position.copy(point);
-                    const size = scale * (element.scale ?? 1) * toNdc;
+                    const size = scale * (element.scale ?? 1) * toNdc * (this.flareAtlas ? 1 : 0.25);
                     const [ax, ay] = element.anamorphic || [0, 0];
                     sprite.scale.set(size * (1 + ax), size * (map.userData.aspect ?? 1) * (1 + ay), 1);
                     sprite.material.rotation = THREE.MathUtils.degToRad(element.angle || 0);
@@ -597,9 +650,96 @@ export class LiveEquipmentRig {
         for (let i = shown; i < sprites.length; i += 1) sprites[i].visible = false;
     }
 
+    /** One dynamic mesh for every laser beam (camera-facing strips, rebuilt per frame). */
+    buildLasers() {
+        const entries = this.lights.filter(entry => entry.laser);
+        if (!entries.length) return;
+        const maxBeams = entries.length * MAX_LASER_BEAMS;
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(maxBeams * 4 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+        geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(maxBeams * 4 * 2), 2).setUsage(THREE.DynamicDrawUsage));
+        geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(maxBeams * 4 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+        const index = new Uint32Array(maxBeams * 6);
+        for (let i = 0; i < maxBeams; i += 1) index.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
+        geometry.setIndex(new THREE.BufferAttribute(index, 1));
+        geometry.setDrawRange(0, 0);
+        const material = new THREE.ShaderMaterial({
+            vertexShader: LASER_VERTEX, fragmentShader: LASER_FRAGMENT,
+            uniforms: { uMap: { value: this.laserMap || null }, uHasMap: { value: this.laserMap ? 1 : 0 }, uGain: { value: LASER_GAIN } },
+            ...ADD_COLOR, side: THREE.DoubleSide, toneMapped: false, vertexColors: true,
+        });
+        material.userData.outlineParameters = { visible: false, keepAlive: true };
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.name = 'gakumas-live-lasers';
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 10;
+        mesh.userData.gkNoVelocity = true;
+        this.group.add(mesh);
+        this.lasers = { mesh, geometry, beams: 0 };
+    }
+
+    /**
+     * LiveLaser.OnApply + LaserVertexJob.UpdatePlane for one fixture: `count` beams fanned over
+     * `angle` degrees about the renderer's Y (roll v2 x 360 deg about its Z), each a strip along
+     * +Z `length` long and radius x 20 half-wide turned to the camera, coloured colour x
+     * intensity; u picks the strip atlas column, jittered by frac(randomSpeed x t) + i / 16.
+     */
+    writeLaser(entry, stream, o, vDelta, time, camera) {
+        const lasers = this.lasers;
+        if (!lasers || !this.enabled.beams) return;
+        const count = Math.min(MAX_LASER_BEAMS, Math.round(stream[o + S.laserCount]));
+        const intensity = stream[o + S.intensity];
+        const cut = value => (value <= 0.004 ? 0 : value);
+        const r = cut(stream[o + S.r] * intensity), g = cut(stream[o + S.g] * intensity), b = cut(stream[o + S.b] * intensity);
+        const length = stream[o + S.laserLength];
+        if (count < 1 || length <= 0 || r + g + b <= 0) return;
+        const halfWidth = Math.max(stream[o + S.laserRadius], 0.0005) * 20;
+        const angle = stream[o + S.laserAngle];
+        const roll = stream[o + S.v2] * Math.PI * 2;
+        const world = this.scratch.d.multiplyMatrices(vDelta, entry.laserRest);
+        if (roll) world.multiply(_laserRoll.makeRotationZ(-roll));
+        _laserOrigin.setFromMatrixPosition(world);
+        _laserCamera.set(0, 0, 0);
+        if (camera) {
+            camera.updateMatrixWorld();
+            this.group.updateWorldMatrix(true, false);
+            _laserCamera.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(_laserInverse.copy(this.group.matrixWorld).invert());
+        }
+        const position = lasers.geometry.attributes.position.array;
+        const uv = lasers.geometry.attributes.uv.array;
+        const color = lasers.geometry.attributes.color.array;
+        const jitter = (stream[o + S.laserSpeed] * time) % 1;
+        // Written straight into the mesh's vertex colours (no gamma conversion, unlike material colours).
+        const linear = [r, g, b];
+        for (let i = 0; i < count; i += 1) {
+            const beam = lasers.beams;
+            if (beam >= position.length / 12) return;
+            const theta = THREE.MathUtils.degToRad(count > 1 ? -angle / 2 + (angle / (count - 1)) * i : 0);
+            _laserDir.set(-Math.sin(theta), 0, Math.cos(theta)).transformDirection(world);
+            _laserSide.subVectors(_laserCamera, _laserOrigin).cross(_laserDir);
+            if (_laserSide.lengthSq() < 1e-10) _laserSide.set(1, 0, 0);
+            _laserSide.normalize().multiplyScalar(halfWidth);
+            _laserEnd.copy(_laserDir).multiplyScalar(length).add(_laserOrigin);
+            const u0 = 0.001 + jitter + i * 0.0625;
+            const corners = [[_laserOrigin, -1, 0], [_laserOrigin, 1, 0], [_laserEnd, -1, 1], [_laserEnd, 1, 1]];
+            corners.forEach(([point, side, v], k) => {
+                const p = (beam * 4 + k) * 3;
+                position[p] = point.x + _laserSide.x * side;
+                position[p + 1] = point.y + _laserSide.y * side;
+                position[p + 2] = point.z + _laserSide.z * side;
+                color[p] = linear[0]; color[p + 1] = linear[1]; color[p + 2] = linear[2];
+                const t = (beam * 4 + k) * 2;
+                uv[t] = u0 + (side > 0 ? 0.248 : 0);
+                uv[t + 1] = v;
+            });
+            lasers.beams += 1;
+        }
+    }
+
     // Moves joints, beams and flares to `time` (seconds on the live timeline).
     update(time, camera = null) {
         this.updateProps(time);
+        if (this.lasers) this.lasers.beams = 0;
         const stream = this.timeline.evaluate(time);
         for (const noise of this.noiseUniforms) noise.value.z = time;
         const { h, v, d, q } = this.scratch;
@@ -629,6 +769,10 @@ export class LiveEquipmentRig {
                 part.object.matrix.multiplyMatrices(part.joint === 'vertical' ? vDelta : hDelta, part.rest);
                 part.object.matrixWorldNeedsUpdate = true;
             }
+            if (entry.laser) {
+                this.writeLaser(entry, stream, o, vDelta, time, camera);
+                continue;
+            }
             if (!entry.beam) continue;
             if (stream[o + S.spotAngle] > 0) entry.spot = stream[o + S.spotAngle];
             if (stream[o + S.rangeLimit] > 0.01) entry.range = stream[o + S.rangeLimit];
@@ -657,6 +801,12 @@ export class LiveEquipmentRig {
             const flareScale = stream[o + S.flareScale];
             const flare = entry.fixture.flares?.[flareIndex];
             this.updateFlare(entry, flare, lit && this.enabled.flares && flareScale > 0 ? flareScale : 0, beamWorld, camera, [r, g, b]);
+        }
+        if (this.lasers) {
+            const { geometry, beams } = this.lasers;
+            geometry.setDrawRange(0, beams * 6);
+            for (const name of ['position', 'uv', 'color']) geometry.attributes[name].needsUpdate = true;
+            this.lasers.mesh.visible = beams > 0;
         }
         return stream;
     }

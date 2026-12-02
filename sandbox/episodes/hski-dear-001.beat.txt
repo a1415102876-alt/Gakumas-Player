@@ -1,0 +1,63 @@
+<beat id="dear-hski-001-001" speaker="producer" cue="talk" background="env_3d_adv_schoolgarden-00-00-noon" shot="medium" wait="text"><display lang="zh">事前信息就是这些了……好，去招募吧。</display></beat>
+<beat id="dear-hski-001-002" speaker="hski" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哎呀，制作人科的人，找我有什么事吗？</display><tts lang="ja">あらっ、プロデューサー科の人が、わたしに御用？</tts></beat>
+<beat id="dear-hski-001-003" speaker="hski" cue="talk" face="ikari1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哎呀，这句话我听腻了。</display><tts lang="ja">もー、その台詞は聞き飽きたわ。</tts></beat>
+<beat id="dear-hski-001-004" speaker="hski" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">不过，没办法！因为我太有魅力了！</display><tts lang="ja">ま、仕方ないけどね！ わたしが 魅力的すぎるのが悪いんだから！</tts></beat>
+<beat id="dear-hski-001-005" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我已经调查过你了。</display></beat>
+<beat id="dear-hski-001-006" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我一定能派上用场。比其他制作人更有用。</display></beat>
+<beat id="dear-hski-001-007" speaker="hski" cue="talk" face="jito1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">真的吗？那，问题来了！为什么你想培育我？</display><tts lang="ja">ほんとにー？ じゃあ、質問ッ！なんでわたしをプロデュースしたいの？</tts></beat>
+<beat id="dear-hski-001-008" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哇，你还挺懂的嘛！</display><tts lang="ja">わ、わかってるじゃない！</tts></beat>
+<beat id="dear-hski-001-009" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嘿嘿……嗯，还不错～～～～♪</display><tts lang="ja">えへへ……ま、まぁね～～～～♪</tts></beat>
+<beat id="dear-hski-001-010" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嘿嘿嘿……♡</display><tts lang="ja">ふへっへへへ……♡</tts></beat>
+<beat id="dear-hski-001-011" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">………我决定选你了。</display><tts lang="ja">………あなたに決めちゃおっかな。</tts></beat>
+<beat id="dear-hski-001-012" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那么，请在这份文件上盖章。</display></beat>
+<beat id="dear-hski-001-013" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">好！按手印可以吗？</display><tts lang="ja">うん！ 拇印でいい？</tts></beat>
+<beat id="dear-hski-001-014" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">——嗯？等，等一下，稍等一下！</display><tts lang="ja">——ん？ って、ちょ、ちょちょちょ、ちょぉ～っと待ったぁ！</tts></beat>
+<beat id="dear-hski-001-015" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">有什么事吗？</display></beat>
+<beat id="dear-hski-001-016" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">虽然不太明白，但总觉得被你骗了！</display><tts lang="ja">なんかよくわからないけど ダマされている気がするわ！</tts></beat>
+<beat id="dear-hski-001-017" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">没有那回事。</display></beat>
+<beat id="dear-hski-001-018" speaker="hski" cue="talk" face="yowaki2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">就算没有！再让我试试！</display><tts lang="ja">なくても！もう少しだけ試させなさい！</tts></beat>
+<beat id="dear-hski-001-019" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">请便。</display></beat>
+<beat id="dear-hski-001-020" speaker="hski" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">运动神经超群，容貌出众，学习优秀！</display><tts lang="ja">運動神経抜群、容姿端麗、学業優秀！</tts></beat>
+<beat id="dear-hski-001-021" speaker="hski" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">入学考试中拿了第一，所向披靡的我！</display><tts lang="ja">入学試験で首席を取って 向かうところ敵なしのこのわたし！</tts></beat>
+<beat id="dear-hski-001-022" speaker="hski" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">花海咲季有烦恼！那是什么！？</display><tts lang="ja">花海咲季には悩みがあるわ！それはなに！？</tts></beat>
+<beat id="dear-hski-001-023" speaker="hski" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">如果你真的了解我就回答看看！</display><tts lang="ja">本当にわたしのことを わかってるなら、答えてみなさい！</tts></beat>
+<beat id="dear-hski-001-024" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……你是个好胜心很强的人。</display></beat>
+<beat id="dear-hski-001-025" speaker="hski" cue="talk" face="ikari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">没错。</display><tts lang="ja">そのとおりよ。</tts></beat>
+<beat id="dear-hski-001-026" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">非常非常非常非常，好胜心强——</display></beat>
+<beat id="dear-hski-001-027" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">如果不是第一你就会不安。</display></beat>
+<beat id="dear-hski-001-028" speaker="hski" cue="talk" face="ikari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嗯嗯，没错没错。</display><tts lang="ja">うんうん、合ってる合ってる。</tts></beat>
+<beat id="dear-hski-001-029" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不惜努力，为了胜利。结果，在许多比赛中取得了成果的人。</display></beat>
+<beat id="dear-hski-001-030" speaker="hski" cue="talk" face="ikari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是啊。——然后呢？</display><tts lang="ja">そうね。——で？</tts></beat>
+<beat id="dear-hski-001-031" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">这样的你现在……觉得‘这样下去会输’吧。</display></beat>
+<beat id="dear-hski-001-032" speaker="hski" cue="talk" face="ikari2-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……什么？</display><tts lang="ja">……は？</tts></beat>
+<beat id="dear-hski-001-033" speaker="hski" cue="talk" face="ikari2-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……………………你说什么？</display><tts lang="ja">……………………なんですって？</tts></beat>
+<beat id="dear-hski-001-034" speaker="hski" cue="talk" face="ikari2-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你说什么～～～～～～～～！！</display><tts lang="ja">なぁんですってぇ～～～～～～～～！！</tts></beat>
+<beat id="dear-hski-001-035" speaker="hski" cue="talk" face="ikari2-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我！！花海咲季！！</display><tts lang="ja">このわたしが！！この花海咲季が！！</tts></beat>
+<beat id="dear-hski-001-036" speaker="hski" cue="talk" face="ikari2-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你说我在想这种消极的事情！？</display><tts lang="ja">そんな弱気なことを 考えてるっていうの！？</tts></beat>
+<beat id="dear-hski-001-037" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">是的。</display></beat>
+<beat id="dear-hski-001-038" speaker="hski" cue="talk" face="komari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">………………！</display><tts lang="ja">………………！</tts></beat>
+<beat id="dear-hski-001-039" speaker="hski" cue="talk" face="komari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哼，正中红心！</display><tts lang="ja">ふんっ、大当たりよ！</tts></beat>
+<beat id="dear-hski-001-040" speaker="hski" cue="talk" face="komari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">真的……你把我调查得，很清楚呢。</display><tts lang="ja">本当に……わたしのことを、よく調べてきたのね。</tts></beat>
+<beat id="dear-hski-001-041" speaker="hski" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我喜欢胜利！讨厌失败！</display><tts lang="ja">わたしは勝つのが好き！負けるのが大ッ嫌い！</tts></beat>
+<beat id="dear-hski-001-042" speaker="hski" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">但是这样下去，我绝对不想输的人——</display><tts lang="ja">だけどこのままじゃ、絶対に負けたくない相手に——</tts></beat>
+<beat id="dear-hski-001-043" speaker="hski" cue="talk" face="ikari2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">在绝对不想输的事情上，会输掉！</display><tts lang="ja">絶対に負けたくないことで、負けちゃうの！</tts></beat>
+<beat id="dear-hski-001-044" speaker="hski" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你——不，应该说是，制作人。我该怎么办呢？</display><tts lang="ja">あなた——いいえ、プロデューサー。わたしは、どうすればいいのかしら？</tts></beat>
+<beat id="dear-hski-001-045" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">这个嘛……</display></beat>
+<beat id="dear-hski-001-046" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你是个多才多艺的人。比如说，除了偶像，还有其他的路——</display></beat>
+<beat id="dear-hski-001-047" speaker="hski" cue="talk" face="ikari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哼哼！ 不要！我已经有梦想了。</display><tts lang="ja">べーっ！ イヤよ！夢ができたんだもの。</tts></beat>
+<beat id="dear-hski-001-048" speaker="hski" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我决定要成为世界第一的偶像。</display><tts lang="ja">世界一のアイドルになる って決めたんだもの。</tts></beat>
+<beat id="dear-hski-001-049" speaker="hski" cue="talk" face="ikari1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">所以，不再逃避。</display><tts lang="ja">だから、もう逃げない。</tts></beat>
+<beat id="dear-hski-001-050" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">即使明知道会输？</display></beat>
+<beat id="dear-hski-001-051" speaker="hski" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嗯！ 有意见吗？</display><tts lang="ja">うんっ！ 文句ある？</tts></beat>
+<beat id="dear-hski-001-052" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">————完全没有。</display></beat>
+<beat id="dear-hski-001-053" speaker="hski" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你可是说过能帮上我的忙对吧？</display><tts lang="ja">あなた、わたしの 役に立てるって言ったわよね？</tts></beat>
+<beat id="dear-hski-001-054" speaker="hski" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那就，陪我一起挣扎吧？</display><tts lang="ja">ならさ、悪あがきに付き合ってくれない？</tts></beat>
+<beat id="dear-hski-001-055" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我拒绝。</display></beat>
+<beat id="dear-hski-001-056" speaker="hski" cue="talk" face="ikari1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">什么！？</display><tts lang="ja">ふぇっ！？</tts></beat>
+<beat id="dear-hski-001-057" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">消极不适合你。</display></beat>
+<beat id="dear-hski-001-058" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">要是帮你赢，我乐意至极。</display></beat>
+<beat id="dear-hski-001-059" speaker="hski" cue="talk" face="kyoto1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哼……！敢对我说这种话……</display><tts lang="ja">ぐぬぬ……！ このわたしに対して……言ってくれるじゃない！</tts></beat>
+<beat id="dear-hski-001-060" speaker="hski" cue="talk" face="ikari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">好吧！ 从今天起你就是，我的制作人！！</display><tts lang="ja">いいわ！ 今日からあなたは、わたしのプロデューサーよ！！</tts></beat>
+<beat id="dear-hski-001-061" speaker="hski" cue="talk" face="ikari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">看着吧！我一定会赢的！</display><tts lang="ja">見てなさい！ぜ～ったいに勝ってやる！</tts></beat>
+<beat id="dear-hski-001-062" speaker="hski" cue="talk" face="ikari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">因为我是那孩子的姐姐！</display><tts lang="ja">わたしはあの子の、お姉ちゃんなんだから！</tts></beat>
+<beat id="dear-hski-001-063" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">为了不辜负你的热情，我会全力支持你！</display></beat>
