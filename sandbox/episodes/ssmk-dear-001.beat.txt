@@ -1,0 +1,57 @@
+<beat id="dear-ssmk-001-001" speaker="producer" cue="talk" background="env_2d_adv_school-ground-00-noon.png" shot="medium" wait="text"><display lang="zh">事前的情报准备就到这里吧……好，去找人吧。</display></beat>
+<beat id="dear-ssmk-001-002" speaker="舞蹈训练员" cue="talk" shot="medium" wait="text"><display lang="zh">——太慢了，那边！要更把自己逼到极限！</display></beat>
+<beat id="dear-ssmk-001-003" speaker="舞蹈训练员" cue="talk" shot="medium" wait="text"><display lang="zh">跑步训练是重要的基础课程！</display></beat>
+<beat id="dear-ssmk-001-004" speaker="舞蹈训练员" cue="talk" shot="medium" wait="text"><display lang="zh">偶像最需要的是，能坚持到最后跳完舞的体力！</display></beat>
+<beat id="dear-ssmk-001-005" speaker="ssmk" cue="talk" face="ikari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">呃……好热好难受。真是受不了。</display><tts lang="ja">うへぇ……あっつくるしー。やってらんないってまったくもー。</tts></beat>
+<beat id="dear-ssmk-001-006" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你不参加吗？</display></beat>
+<beat id="dear-ssmk-001-007" speaker="ssmk" cue="talk" face="ikari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嗯？ 懒得动，偷懒中。你呢？</display><tts lang="ja">んー？ ダルいしサボりー。あんたは？</tts></beat>
+<beat id="dear-ssmk-001-008" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我叫制作人。是制作人科的学生。</display></beat>
+<beat id="dear-ssmk-001-009" speaker="ssmk" cue="talk" face="ikari1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">真的吗？ 太厉害了！第一次亲眼见到！</display><tts lang="ja">マ？ すっげーー！初めて見た！</tts></beat>
+<beat id="dear-ssmk-001-010" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那你来这里，是因为有中意的人吗？</display><tts lang="ja">じゃあさ、Pっちがここにいるのは、誰か目当ての子がいるってこと？</tts></beat>
+<beat id="dear-ssmk-001-011" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">差不多吧。不过……P亲？</display></beat>
+<beat id="dear-ssmk-001-012" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">对啊。因为你是制作人，所以叫你P亲♪……不行吗？</display><tts lang="ja">うん。プロデューサーだからPっち♪……駄目？</tts></beat>
+<beat id="dear-ssmk-001-013" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不，没关系。</display></beat>
+<beat id="dear-ssmk-001-014" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">太好了♪ ——嘿嘿，P亲，你还挺温柔的嘛！</display><tts lang="ja">やった♪ ——へへっ、Pっち、けっこー優しーじゃん！</tts></beat>
+<beat id="dear-ssmk-001-015" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">对了！ 让我给这么温柔的P亲推荐一个学生吧！</display><tts lang="ja">そーだ！ そんなPっちにお薦めの 生徒を教えてあげよーっ！</tts></beat>
+<beat id="dear-ssmk-001-016" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">在那边努力奔跑的女孩子，能看见吧？</display><tts lang="ja">あそこで頑張って走ってる女の子、見えるよね？</tts></beat>
+<beat id="dear-ssmk-001-017" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那个女孩？</display></beat>
+<beat id="dear-ssmk-001-018" speaker="ssmk" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">她是我的女朋友哦～。可爱吧？ ——开玩笑的。</display><tts lang="ja">あたしのカノジョ～。可愛いっしょ？ ——なーんて。</tts></beat>
+<beat id="dear-ssmk-001-019" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">她是我的朋友啦。我们一起入学的。</display><tts lang="ja">友達なんだ。一緒に入学したの。</tts></beat>
+<beat id="dear-ssmk-001-020" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……看起来快倒下了。放着不管没问题吗？</display></beat>
+<beat id="dear-ssmk-001-021" speaker="ssmk" cue="talk" face="yowaki1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哈哈……莉莉娅有的时候就是太拼命了。</display><tts lang="ja">あはは……ちょっと頑張りすぎちゃう ところがあるから、リーリヤは。</tts></beat>
+<beat id="dear-ssmk-001-022" speaker="舞蹈训练员" cue="talk" shot="medium" wait="text"><display lang="zh">喂，葛城！你差不多该休息了！</display></beat>
+<beat id="dear-ssmk-001-023" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……啊，被叫停了。</display></beat>
+<beat id="dear-ssmk-001-024" speaker="ssmk" cue="talk" face="yowaki1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">被那个魔鬼教练叫停，真不愧是莉莉娅啊～。</display><tts lang="ja">あの鬼トレーナーに止められるって、流石リーリヤだね～。</tts></beat>
+<beat id="dear-ssmk-001-025" speaker="ssmk" cue="talk" face="yowaki1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……虽然她体力不太好，也挺胆小的，</display><tts lang="ja">……ちょっぴり体力はないし、かなり気弱なやつなんだけどさ、</tts></beat>
+<beat id="dear-ssmk-001-026" speaker="ssmk" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">但她真的很厉害。</display><tts lang="ja">すごいやつなんだ。</tts></beat>
+<beat id="dear-ssmk-001-027" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我觉得她非常适合当偶像。</display><tts lang="ja">ぜったい、アイドル向いてると思う。</tts></beat>
+<beat id="dear-ssmk-001-028" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……你自己呢？</display></beat>
+<beat id="dear-ssmk-001-029" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你不是为了成为偶像，才入学这所学校的吗？</display></beat>
+<beat id="dear-ssmk-001-030" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">诶，我？不不，我就算了啦。</display><tts lang="ja">へ、あたし？いやいや、あたしはいいんだって。</tts></beat>
+<beat id="dear-ssmk-001-031" speaker="ssmk" cue="talk" face="jito1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">如你所见，我完全没有干劲嘛。</display><tts lang="ja">見ての通りやる気とか、ないしー。</tts></beat>
+<beat id="dear-ssmk-001-032" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">没有干劲的人，可没法通过这所学校的入学考试。</display></beat>
+<beat id="dear-ssmk-001-033" speaker="ssmk" cue="talk" face="komari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那是因为我和她有约定。说好要一起入学的。</display><tts lang="ja">そこはほら、約束したんだよね。あの子と一緒に、ここに入学するって。</tts></beat>
+<beat id="dear-ssmk-001-034" speaker="ssmk" cue="talk" face="komari1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">所以，就稍微努力了一下。可以说是运气好吧？</display><tts lang="ja">だから、ちょっとだけ頑張ったの。てゆーかまぁ、マグレ的な？</tts></beat>
+<beat id="dear-ssmk-001-035" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……是这样啊。</display></beat>
+<beat id="dear-ssmk-001-036" speaker="ssmk" cue="talk" face="jito2-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">不过，别管我了。你不是有中意的人了吗？</display><tts lang="ja">てか、いいじゃん別にあたしのことは。目当ての子がいるんでしょ？</tts></beat>
+<beat id="dear-ssmk-001-037" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">就是你。——紫云清夏同学。</display></beat>
+<beat id="dear-ssmk-001-038" speaker="ssmk" cue="talk" face="jito2-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">………………哈？</display><tts lang="ja">………………へ？</tts></beat>
+<beat id="dear-ssmk-001-039" speaker="ssmk" cue="talk" face="kyoto1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我、我吗！？为什么！？</display><tts lang="ja">あ、あたしを！？なんで！？</tts></beat>
+<beat id="dear-ssmk-001-040" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">因为紫云同学你有天赋。我想帮你让这份天赋绽放光芒。</display></beat>
+<beat id="dear-ssmk-001-041" speaker="ssmk" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">明明我是这么吊儿郎当，一点干劲都没有的人？</display><tts lang="ja">こ、こーんなおちゃらけてて、ぜんぜんやる気ないやつなのに？</tts></beat>
+<beat id="dear-ssmk-001-042" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">是吗？我可不这么觉得。</display></beat>
+<beat id="dear-ssmk-001-043" speaker="ssmk" cue="talk" face="yowaki1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你眼神不太好啊，P亲。</display><tts lang="ja">節穴だね、Pっち。</tts></beat>
+<beat id="dear-ssmk-001-044" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">眼神好不好，试试不就知道了。</display></beat>
+<beat id="dear-ssmk-001-045" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">紫云同学，刚开始只是试试也没关系。请您考虑一下。</display></beat>
+<beat id="dear-ssmk-001-046" speaker="ssmk" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嗯，陪你玩玩也不是不行。不过我觉得你很快就会失望的哦～？</display><tts lang="ja">ま、別にやったげてもいーよ。すぐに失望すると思うけどね～？</tts></beat>
+<beat id="dear-ssmk-001-047" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">真的可以吗？</display></beat>
+<beat id="dear-ssmk-001-048" speaker="ssmk" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">总之先试试吧。毕竟和P亲聊天还挺有趣的。</display><tts lang="ja">とりあえず、お試しね。Pっち、話しててけっこー面白いから。</tts></beat>
+<beat id="dear-ssmk-001-049" speaker="ssmk" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">啊对了，我提一个条件吧！</display><tts lang="ja">あ、じゃあ1個条件つけよっかな！</tts></beat>
+<beat id="dear-ssmk-001-050" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">什么条件？</display></beat>
+<beat id="dear-ssmk-001-051" speaker="ssmk" cue="talk" face="yowaki1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">别叫我紫云同学了好吗？感觉距离好远哦～。</display><tts lang="ja">その紫雲さんって呼び方やめない？なんか距離遠いな～。</tts></beat>
+<beat id="dear-ssmk-001-052" speaker="ssmk" cue="talk" face="yowaki1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我都叫你P亲了，你也叫得亲切点嘛！</display><tts lang="ja">あたしはPっちって呼んでるし、もっと気安く呼んでよ！</tts></beat>
+<beat id="dear-ssmk-001-053" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那我叫你清夏同学可以吗？</display></beat>
+<beat id="dear-ssmk-001-054" speaker="ssmk" cue="talk" face="jito2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哎～还要加同学啊～。叫清夏酱之类的也可以哦♪</display><tts lang="ja">えー、さん付けかぁ～。清夏っちとかでもいいんだよ♪</tts></beat>
+<beat id="dear-ssmk-001-055" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……以后请多关照。——清夏同学。</display></beat>
+<beat id="dear-ssmk-001-056" speaker="ssmk" cue="talk" face="jito2-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">好啊。如果想退出的话随时都可以哦～♪</display><tts lang="ja">はーい。やめたくなったら いつでもやめていいからね～♪</tts></beat>
+<beat id="dear-ssmk-001-057" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">首先得让她明白我是认真的才行。</display></beat>

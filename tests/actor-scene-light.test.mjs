@@ -7,6 +7,7 @@ import { GAKUMAS_LOOK, applyGakumasLookUniforms, applySceneActorUniforms, create
 test('resolved character volume supplies main light, shade and rim parameters', () => {
     const component = {
         active: 1,
+        lightColor: { override: true, value: { r: 0.2, g: 0.2, b: 0.2, a: 1 } },
         mainLightAngle: { override: true, value: { x: 35, y: 15 } },
         matCapOffset: { override: true, value: 0 },
         shadeColorMultiply: { override: true, value: { r: 0.57, g: 0.46, b: 0.70 } },
@@ -18,6 +19,7 @@ test('resolved character volume supplies main light, shade and rim parameters', 
     };
     const { stack } = resolveVolumeStack([{ enabled: true, priority: 0, isGlobal: true, profile: { components: { VLActorParameter: component } } }]);
     const actor = sceneActorLight(stack);
+    assert.deepEqual(actor.color, [0.2, 0.2, 0.2]);
     assert.equal(actor.matCapOffset, 0);
     assert.equal(actor.rimBaseColorRatio, 0);
     assert.deepEqual(actor.shadeMultiply, linearColor([0.57, 0.46, 0.70]));

@@ -8,6 +8,8 @@ import { AUDIO_FILE_TYPES } from './audio-file-types.js';
 import { createBeatOutputHandler } from './beat-output-server.mjs';
 import { BEAT_AUDIO_CATALOG_PATH, BEAT_AUDIO_FOLDER, BEAT_AUDIO_GROUPS, BEAT_AUDIO_TYPES, normalizeBeatAudioName } from './beat-audio.js';
 import { readGradioGenerationParameters, synthesizeGradio } from './irodori-gradio.mjs';
+import { loadLocalLibrary } from './local-library.mjs';
+import { handleLiveExport } from './live-export-server.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const defaultAssetRoot = path.join(root, 'assets');
@@ -26,6 +28,8 @@ const types = {
   '.svg': 'image/svg+xml',
   ...BEAT_AUDIO_TYPES,
   ...AUDIO_FILE_TYPES,
+  '.webm': 'video/webm',
+  '.mp4': 'video/mp4',
   '.glb': 'model/gltf-binary',
   '.gltf': 'model/gltf+json',
   '.obj': 'text/plain; charset=utf-8',
@@ -72,6 +76,10 @@ async function serveBeatAudioCatalog(request, response, assetRoot) {
     response.end(JSON.stringify({ error: 'Could not read the audio folders.' }));
   }
 }
+
+// Optional local mirror of the R2 library (GAKUMAS_LOCAL_LIBRARY=dir;dir).
+const localLibrary = loadLocalLibrary(root);
+if (localLibrary) console.log(`local library: ${localLibrary.roots.join('; ')}`);
 
 function jsonError(response, status, message) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -254,6 +262,16 @@ export function createPlayerServer({ fetchImpl = globalThis.fetch, irodori = {},
       if (request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) {
         return jsonError(response, 403, 'Only same-origin local pages are allowed.');
       }
+      if (await handleLiveExport(request, response, { root, port: actualPort, ffmpegPath: process.env.FFMPEG_PATH || 'ffmpeg' })) return;
+      if (localLibrary) {
+        try {
+          if (await localLibrary.handle(request, response, types)) return;
+        } catch (error) {
+          if (!response.headersSent) response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+          response.end(String(error?.message || error));
+          return;
+        }
+      }
       if (request.url === '/api/fish-tts') return await proxySpeech(request, response, fetchImpl);
       if (request.url === '/api/irodori-tts' && request.method === 'GET') {
         response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -274,7 +292,38 @@ export function createPlayerServer({ fetchImpl = globalThis.fetch, irodori = {},
           return;
         }
         const type = types[path.extname(target).toLowerCase()] || 'application/octet-stream';
-        response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
+        // Byte ranges let media elements seek (audio/video report nothing
+        // seekable without them unless the whole file is already buffered).
+        const range = /^bytes=(\d*)-(\d*)$/.exec(String(request.headers.range || '').trim());
+        if (range && (range[1] || range[2])) {
+          let start = range[1] ? Number(range[1]) : Math.max(0, stat.size - Number(range[2]));
+          let end = range[1] && range[2] ? Number(range[2]) : stat.size - 1;
+          end = Math.min(end, stat.size - 1);
+          if (!(start <= end) || start >= stat.size) {
+            response.writeHead(416, { 'Content-Range': `bytes */${stat.size}` }).end();
+            return;
+          }
+          response.writeHead(206, {
+            'Content-Type': type,
+            'Cache-Control': 'no-cache',
+            'Accept-Ranges': 'bytes',
+            'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+            'Content-Length': end - start + 1,
+          });
+          if (request.method === 'HEAD') response.end();
+          else {
+            const stream = fs.createReadStream(target, { start, end });
+            stream.on('error', () => response.destroy());
+            stream.pipe(response);
+          }
+          return;
+        }
+        response.writeHead(200, {
+          'Content-Type': type,
+          'Cache-Control': 'no-cache',
+          'Accept-Ranges': 'bytes',
+          'Content-Length': stat.size,
+        });
         if (request.method === 'HEAD') return response.end();
         const stream = fs.createReadStream(target);
         stream.on('error', () => response.destroy());
@@ -285,7 +334,9 @@ export function createPlayerServer({ fetchImpl = globalThis.fetch, irodori = {},
       else response.destroy();
     }
   });
-  server.requestTimeout = 30000;
+  // A full-song live export can take longer than the proxy timeouts.
+  // Fish and Irodori still abort themselves.
+  server.requestTimeout = 0;
   return server;
 }
 

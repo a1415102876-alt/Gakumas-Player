@@ -55,11 +55,19 @@ export function buildSandboxChatSettings(stored = {}, { idolName = '藤田琴音
     idolName: idol,
     idolCore: SANDBOX_IDOL_CORES[idol] || '',
     userName: stored.userName || '制作人',
+    transport: stored.transport || 'openai',
+    tavernSource: stored.tavernSource || '',
+    tavernProxy: stored.tavernProxy || '',
+    tavernPassword: stored.tavernPassword || '',
+    // 沙盒请求不带 max_tokens，交给接口默认值
+    noTokenLimit: true,
   };
 }
 
 export function sandboxChatAvailability(settings = {}) {
-  if (!String(settings.baseUrl || '').trim() || !String(settings.model || '').trim()) {
+  if (settings.transport === 'tavern') {
+    if (!String(settings.model || '').trim()) return '还没有闲聊 API。请先在设置里填写模型名。';
+  } else if (!String(settings.baseUrl || '').trim() || !String(settings.model || '').trim()) {
     return '还没有闲聊 API。请先在闲聊页填写地址和模型。';
   }
   const count = Array.isArray(settings.worldbookEntries) ? settings.worldbookEntries.length : 0;

@@ -1,0 +1,66 @@
+<beat id="dear-kllj-001-001" speaker="producer" cue="talk" background="env_2d_adv_school-entrance-00-noon.png" shot="medium" wait="text"><display lang="zh">在意的那位女生……要不要去聊聊看？</display></beat>
+<beat id="dear-kllj-001-002" speaker="kllj" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……呜……怎、怎么办……</display><tts lang="ja">……うぅ……ど、どうしよう……</tts></beat>
+<beat id="dear-kllj-001-003" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你遇到麻烦了吗？</display></beat>
+<beat id="dear-kllj-001-004" speaker="kllj" cue="talk" face="kyoto1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">诶？啊！那个……那个……嗯……</display><tts lang="ja">えっ？ あっ！あの……その……ええと……</tts></beat>
+<beat id="dear-kllj-001-005" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">抱歉。我是制作人。培育科的学生。</display></beat>
+<beat id="dear-kllj-001-006" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我、葛城莉莉娅。吓了一跳……对不起。</display><tts lang="ja">か、葛城リーリヤ、です。驚いてしまって……ごめんなさい。</tts></beat>
+<beat id="dear-kllj-001-007" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不，是我突然搭话不好。只是看到你似乎遇到困难，忍不住……</display></beat>
+<beat id="dear-kllj-001-008" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那个……我不知道礼拜室在哪里……</display><tts lang="ja">えっと……礼拝室の場所が……わからなくて。</tts></beat>
+<beat id="dear-kllj-001-009" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那，途中一起去怎么样？我也正好要去那里。</display></beat>
+<beat id="dear-kllj-001-010" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">诶……？</display><tts lang="ja">え……？</tts></beat>
+<beat id="dear-kllj-001-011" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那个……非常感谢。可以拜托你吗？</display><tts lang="ja">えっと……とても、助かります。お願いしても、いいですか？</tts></beat>
+<beat id="dear-kllj-001-012" speaker="producer" cue="talk" background="env_3d_adv_corridor-00-00-noon" shot="medium" wait="text"><display lang="zh">——哦，葛城同学，你刚来日本不久吧。</display></beat>
+<beat id="dear-kllj-001-013" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是的。为了入学，才刚到这边……</display><tts lang="ja">はい。入学に合わせて、こっちに渡航してきたので……。</tts></beat>
+<beat id="dear-kllj-001-014" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">真让人惊讶。不过你的日语很自然啊。</display></beat>
+<beat id="dear-kllj-001-015" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我父亲是日本人。</display><tts lang="ja">父が日本人なんです。</tts></beat>
+<beat id="dear-kllj-001-016" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">还有日本朋友，一直在教我……</display><tts lang="ja">それと日本人の友達にも、ずっと教えてもらっているので……</tts></beat>
+<beat id="dear-kllj-001-017" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">虽然很担心在日本的学校能不能好好沟通……</display><tts lang="ja">日本の学校で、ちゃんと通じるのか、すごく不安だったんですけど……</tts></beat>
+<beat id="dear-kllj-001-018" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">但听你这么说，我稍微安心了一些。</display><tts lang="ja">センパイにそう言っていただけて、ちょっと安心しました。</tts></beat>
+<beat id="dear-kllj-001-019" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">前辈？</display></beat>
+<beat id="dear-kllj-001-020" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">在同一个学园里，年长的人叫前辈，对吧？</display><tts lang="ja">同じ学園に通う年上の方を、センパイとお呼びするんですよね？</tts></beat>
+<beat id="dear-kllj-001-021" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……那个，难道我日语说错了吗？</display><tts lang="ja">……えっと、もしかして、日本語、間違ってしまいましたか？</tts></beat>
+<beat id="dear-kllj-001-022" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不，没有问题。</display></beat>
+<beat id="dear-kllj-001-023" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">——我可以问一个问题吗？葛城同学为什么选择这所学园？</display></beat>
+<beat id="dear-kllj-001-024" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是朋友推荐的。</display><tts lang="ja">友達に、誘われたんです。</tts></beat>
+<beat id="dear-kllj-001-025" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我们两个一起，想成为偶像。</display><tts lang="ja">ふたりで一緒に、アイドルをやろうって。</tts></beat>
+<beat id="dear-kllj-001-026" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">为了成为偶像，就来偶像学校。</display><tts lang="ja">アイドルになるために、アイドルの学校に通おうよ、って。</tts></beat>
+<beat id="dear-kllj-001-027" speaker="kllj" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我……没有信心，一开始是想拒绝的……</display><tts lang="ja">わたし……自信がなくて、最初は断ろうと思ったんですけど……</tts></beat>
+<beat id="dear-kllj-001-028" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">有什么改变了你的想法吗？</display></beat>
+<beat id="dear-kllj-001-029" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">看了演唱会。在这个学园里。和朋友一起。</display><tts lang="ja">ライブを、観たんです。この学園で。友達と、一緒に。</tts></beat>
+<beat id="dear-kllj-001-030" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">——非常棒。</display><tts lang="ja">————素敵でした。</tts></beat>
+<beat id="dear-kllj-001-031" speaker="kllj" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">真的……真的非常棒。然后……那个……</display><tts lang="ja">すごく……本当に、すごく。それで……その……えっと……</tts></beat>
+<beat id="dear-kllj-001-032" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">——我也想变得那样。就这么想着。</display><tts lang="ja">——わたしも、あんな風になりたい。そう、思うようになりました。</tts></beat>
+<beat id="dear-kllj-001-033" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">当然，这样的想法很冒昧。我笨手笨脚，也不可爱。</display><tts lang="ja">もちろん、おこがましいことです。わたしは不器用だし、可愛くもない。</tts></beat>
+<beat id="dear-kllj-001-034" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">——但是，</display><tts lang="ja">——だけど、</tts></beat>
+<beat id="dear-kllj-001-035" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">即使这样，我还是……</display><tts lang="ja">それでも、どうしても、</tts></beat>
+<beat id="dear-kllj-001-036" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">想成为偶像。</display><tts lang="ja">アイドルに、なりたいんです。</tts></beat>
+<beat id="dear-kllj-001-037" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……你有很好的眼神。我相信你一定可以的。</display></beat>
+<beat id="dear-kllj-001-038" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">真的吗？</display><tts lang="ja">そう、でしょうか？</tts></beat>
+<beat id="dear-kllj-001-039" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">葛城同学，你觉得成为偶像最需要的才能是什么？</display></beat>
+<beat id="dear-kllj-001-040" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">啊？嗯……是可爱，或者是唱歌和跳舞好……之类的吗？</display><tts lang="ja">えっ？ ええと……可愛いとか、歌やダンスが上手……とか、ですか？</tts></beat>
+<beat id="dear-kllj-001-041" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">这些确实很重要。但并不是最重要的。</display></beat>
+<beat id="dear-kllj-001-042" speaker="kllj" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">好、好难啊……。是能够很好地与人交流……之类的吗？</display><tts lang="ja">む、難しいです……。上手にお話ができること……とか？</tts></beat>
+<beat id="dear-kllj-001-043" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">这也不是最重要的。成为偶像最需要的才能是——</display></beat>
+<beat id="dear-kllj-001-044" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">——拥有坚定的意志。</display></beat>
+<beat id="dear-kllj-001-045" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">拥有勇气，迈向梦想的才能。</display></beat>
+<beat id="dear-kllj-001-046" speaker="kllj" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">怎么会……我……我没有勇气。</display><tts lang="ja">そんな……わ、わたし……勇気なんて。</tts></beat>
+<beat id="dear-kllj-001-047" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你有的。</display></beat>
+<beat id="dear-kllj-001-048" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你已经决定了要成为偶像，并且说服了你的父母。是吧？</display></beat>
+<beat id="dear-kllj-001-049" speaker="kllj" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那是……是的。</display><tts lang="ja">それは……はい。</tts></beat>
+<beat id="dear-kllj-001-050" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">然后你努力学习，参加考试，合格了，离开了家人，来到了日本。</display></beat>
+<beat id="dear-kllj-001-051" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">这里是异国他乡，难免会感到不安。甚至不知道语言是否能通。</display></beat>
+<beat id="dear-kllj-001-052" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">但是，你现在就站在这里。</display></beat>
+<beat id="dear-kllj-001-053" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……我真的，想成为偶像。</display><tts lang="ja">……どうしても、なりたいんです。</tts></beat>
+<beat id="dear-kllj-001-054" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那一天，我憧憬的……偶像。</display><tts lang="ja">あの日、憧れた……アイドルに。</tts></beat>
+<beat id="dear-kllj-001-055" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">…………………………………</display></beat>
+<beat id="dear-kllj-001-056" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">本来只打算聊一聊，……但我改变主意了。</display></beat>
+<beat id="dear-kllj-001-057" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……前辈？</display><tts lang="ja">……センパイ？</tts></beat>
+<beat id="dear-kllj-001-058" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">葛城同学。</display></beat>
+<beat id="dear-kllj-001-059" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">啊？……哎！？是、是我要吗……！？</display><tts lang="ja">えっ？ ……えええっ！？わ、わたしを、ですか……！？</tts></beat>
+<beat id="dear-kllj-001-060" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">没错。而且，我们要追求的不仅是憧憬，还要成为顶级偶像。</display></beat>
+<beat id="dear-kllj-001-061" speaker="kllj" cue="talk" face="kyoto1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">…………………………………</display><tts lang="ja">…………………………………</tts></beat>
+<beat id="dear-kllj-001-062" speaker="kllj" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">真是受宠若惊。但是——</display><tts lang="ja">恐れ多い、です。けど————</tts></beat>
+<beat id="dear-kllj-001-063" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我愿意。</display><tts lang="ja">やります。</tts></beat>
+<beat id="dear-kllj-001-064" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我想试试。那个，请——</display><tts lang="ja">やってみたい、です。あのっ、どうか——</tts></beat>
+<beat id="dear-kllj-001-065" speaker="kllj" cue="talk" face="ikari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">请多多关照，前辈！</display><tts lang="ja">よろしくお願いします、センパイ！</tts></beat>
+<beat id="dear-kllj-001-066" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">虽然是即兴招募的……但她一定会成为出色的偶像。</display></beat>

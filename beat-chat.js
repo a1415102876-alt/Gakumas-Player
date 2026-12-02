@@ -1,6 +1,8 @@
 import { parseBeatScript } from './beat-protocol.js?v=producer-voice-v1';
 import { irodoriCaptionPrompt, normalizeIrodoriCaption } from './irodori-tts.js?v=producer-voice-v1';
 import { activateTavernWorldbook, importTavernWorldbook } from './worldbook-scan.js';
+import { TRUNCATED_REPLY_MESSAGE, chatTransport } from './chat-transport.js?v=20261121-st-port-v4';
+export { chatCompletionsUrl } from './chat-transport.js?v=20261121-st-port-v4';
 
 const DEFAULT_BACKGROUND = '家·教室（午）';
 const PLAYER_CHAT_NIGHT = '家·教室（夜）';
@@ -388,12 +390,6 @@ export function createChatBridge({ windowRef = globalThis.window, timeoutMs = DE
     };
 }
 
-export function chatCompletionsUrl(baseUrl) {
-    const trimmed = String(baseUrl || '').trim().replace(/\/+$/, '');
-    if (!trimmed) return '';
-    return /\/chat\/completions$/i.test(trimmed) ? trimmed : `${trimmed}/chat/completions`;
-}
-
 export function applyChatPreset(template, { idol = '', core = '' } = {}) {
     return String(template || '')
         .replace(/\{\{\s*idol\s*\}\}/g, idol)
@@ -526,6 +522,8 @@ function isTransientFetchError(error) {
 }
 
 function networkFetchDiagnostic(error) {
+    // SillyTavern 转发自己的提示已经说清楚了，不再套上 CORS 的排查建议。
+    if (error?.tavernRelay) return error;
     const detail = String(error?.message || error || '浏览器未收到 API 响应').trim();
     return new Error(`闲聊网络请求失败：${detail}。浏览器未收到 API 响应，请检查 API 网关、代理连接或 CORS 设置。`);
 }
@@ -624,9 +622,9 @@ export function createLocalChatBridge({ fetchImpl = globalThis.fetch, getSetting
             const text = String(prompt || '').trim();
             if (!text) throw new Error('闲聊提示词为空');
             const settings = readSettings();
-            const url = chatCompletionsUrl(settings.baseUrl);
-            const model = String(settings.model || '').trim();
-            if (!url || !model) throw new Error('请先填写 API 地址和模型');
+            const transport = chatTransport(settings, { fetchImpl });
+            const { url, model } = transport;
+            if (!transport.ready) throw new Error(transport.missing);
             const idol = characterName == null
                 ? (extractChatIdolName(text) || String(settings.idolName || '').trim())
                 : String(characterName).trim();
@@ -676,8 +674,10 @@ export function createLocalChatBridge({ fetchImpl = globalThis.fetch, getSetting
                     64,
                     allowedMaxTokens,
                 );
-                const tokenCandidates = [requestedMaxTokens];
-                if (longOutputLimit) {
+                // 沙盒设置 noTokenLimit：不带 max_tokens，交给接口默认值。其他页面保持原来的上限。
+                const noTokenLimit = Boolean(settings.noTokenLimit);
+                const tokenCandidates = [noTokenLimit ? null : requestedMaxTokens];
+                if (longOutputLimit && !noTokenLimit) {
                     for (const fallback of [32000, 16000]) {
                         const candidate = Math.min(fallback, requestedMaxTokens);
                         if (!tokenCandidates.includes(candidate)) tokenCandidates.push(candidate);
@@ -690,17 +690,14 @@ export function createLocalChatBridge({ fetchImpl = globalThis.fetch, getSetting
                         model,
                         messages,
                         temperature: clampNumber(settings.temperature, 0.8, 0, 2),
-                        max_tokens: tokenCandidates[index],
+                        ...(tokenCandidates[index] == null ? {} : { max_tokens: tokenCandidates[index] }),
                     };
                     const networkAttempts = longOutputLimit ? 2 : 1;
                     for (let networkAttempt = 0; networkAttempt < networkAttempts; networkAttempt += 1) {
                         try {
-                            response = await fetchImpl(url, {
+                            response = await transport.fetch(url, {
                                 method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    Authorization: `Bearer ${String(settings.apiKey || '').trim()}`,
-                                },
+                                headers: transport.headers,
                                 body: JSON.stringify(body),
                                 signal: controller.signal,
                             });
@@ -732,7 +729,7 @@ export function createLocalChatBridge({ fetchImpl = globalThis.fetch, getSetting
                 const finishReason = String(json?.choices?.[0]?.finish_reason || '');
                 const normalized = normalizeChatReply(reply, normalizeOptions);
                 if (finishReason === 'length' || !normalized.ok) {
-                    const error = new Error(normalized.error || '闲聊回复不是 Beat 格式。');
+                    const error = new Error(finishReason === 'length' ? TRUNCATED_REPLY_MESSAGE : (normalized.error || '闲聊回复不是 Beat 格式。'));
                     error.rawText = reply;
                     error.finishReason = finishReason;
                     error.closedBeatCount = (reply.match(/<beat\b[^>]*>[\s\S]*?<\/beat>/gi) || []).length;

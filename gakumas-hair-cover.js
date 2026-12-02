@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three/build/three.module.js';
-import { isHairCoverSourceMaterial } from './gakumas-passes.js?v=20261024-crowd-budget-v1';
-import { injectActorShader } from './gakumas-shader.js?v=20261109-actor-light-v3';
+import { isHairCoverSourceMaterial } from './gakumas-passes.js?v=20261123-hand-over-eyes';
+import { injectActorShader } from './gakumas-shader.js?v=20261202-def-smoothness';
 
 export const HAIR_FADE_PARAMETERS = Object.freeze([0.75, 2, 0.4, 4]);
 
@@ -17,6 +17,25 @@ function isVisible(mesh, camera) {
         if (!ancestor.visible) return false;
     }
     return true;
+}
+
+const frustum = new THREE.Frustum();
+const projectionScreen = new THREE.Matrix4();
+
+/** The camera's view frustum, as the main render culled with it. */
+function viewFrustum(camera) {
+    projectionScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    return frustum.setFromProjectionMatrix(projectionScreen);
+}
+
+/**
+ * Same culling as the main render. three only refreshes a skinned mesh's bone
+ * texture when the mesh passes the frustum test, so drawing a culled mesh here
+ * reused the pose from when it left the view: a character walking out of
+ * frame left a translucent copy of its hair (HairCover) behind.
+ */
+export function drawnByMainPass(mesh, view) {
+    return !mesh.frustumCulled || view.intersectsObject(mesh);
 }
 
 export class HairCoverStage {
@@ -101,8 +120,9 @@ export class HairCoverStage {
     }
 
     draw(renderer, scene, camera) {
+        const view = viewFrustum(camera);
         for (const { mesh, source, material, groups } of this.entries) {
-            if (!source.visible || !isVisible(mesh, camera)) continue;
+            if (!source.visible || !isVisible(mesh, camera) || !drawnByMainPass(mesh, view)) continue;
             mesh.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
             mesh.normalMatrix.getNormalMatrix(mesh.modelViewMatrix);
             material.opacity = source.opacity;
@@ -115,9 +135,10 @@ export class HairCoverStage {
     }
 
     drawHighlights(renderer, scene, camera, postOnlyOnly = false) {
+        const view = viewFrustum(camera);
         for (const { mesh, source, groups, postOnly } of this.highlightEntries) {
             if (postOnlyOnly && !postOnly) continue;
-            if ((!source.visible && !postOnly) || !isVisible(mesh, camera)) continue;
+            if ((!source.visible && !postOnly) || !isVisible(mesh, camera) || !drawnByMainPass(mesh, view)) continue;
             mesh.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
             mesh.normalMatrix.getNormalMatrix(mesh.modelViewMatrix);
             // This callback runs after the regular render list. Post-only GLB

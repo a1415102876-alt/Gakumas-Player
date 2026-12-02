@@ -1,0 +1,77 @@
+<beat id="dear-hrnm-001-001" speaker="producer" cue="talk" background="env_3d_adv_corridor-00-00-noon" shot="medium" wait="text"><display lang="zh">今天，要去挖掘的孩子是……她会有什么反应呢，真让人期待。</display></beat>
+<beat id="dear-hrnm-001-002" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">请问，可以打扰一下吗？</display></beat>
+<beat id="dear-hrnm-001-003" speaker="hrnm" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是找我吗？好的，没问题。</display><tts lang="ja">私ですか？はい、いいですよ。</tts></beat>
+<beat id="dear-hrnm-001-004" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我是制作人。制作科一年级的——</display></beat>
+<beat id="dear-hrnm-001-005" speaker="hrnm" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……！？</display><tts lang="ja">……っ！？</tts></beat>
+<beat id="dear-hrnm-001-006" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">怎么了吗？</display></beat>
+<beat id="dear-hrnm-001-007" speaker="hrnm" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">啊，那个……对不起。</display><tts lang="ja">え、えっと……ごめんなさい。</tts></beat>
+<beat id="dear-hrnm-001-008" speaker="hrnm" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">有点……不，是非常、吃惊了……</display><tts lang="ja">少し……いえ、すごく、びっくりしてしまって……</tts></beat>
+<beat id="dear-hrnm-001-009" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">啊，那个！</display><tts lang="ja">あ、あのっ！</tts></beat>
+<beat id="dear-hrnm-001-010" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">关于我……你还记得吗？</display><tts lang="ja">私のこと……覚えて、ますか？</tts></beat>
+<beat id="dear-hrnm-001-011" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">您是姬崎莉波同学，对吧。</display></beat>
+<beat id="dear-hrnm-001-012" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">当然记得。小时候，承蒙您照顾了。</display></beat>
+<beat id="dear-hrnm-001-013" speaker="hrnm" cue="talk" face="jiai1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">太好了……</display><tts lang="ja">よかった……</tts></beat>
+<beat id="dear-hrnm-001-014" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我还在担心如果被忘记了，该怎么办……</display><tts lang="ja">忘れられてたりしたら、どうしようって……</tts></beat>
+<beat id="dear-hrnm-001-015" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">好久不见了。你还好吗？</display><tts lang="ja">久し振りですね。お元気でしたか？</tts></beat>
+<beat id="dear-hrnm-001-016" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">是的。姬崎同学您也没什么变化。</display></beat>
+<beat id="dear-hrnm-001-017" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……好怀念啊。</display><tts lang="ja">……懐かしいです。</tts></beat>
+<beat id="dear-hrnm-001-018" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那个……我可以说点失礼的话吗？</display><tts lang="ja">あの……失礼なことを、言ってもいいですか？</tts></beat>
+<beat id="dear-hrnm-001-019" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">请说。</display></beat>
+<beat id="dear-hrnm-001-020" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我一直以为，我比你大。</display><tts lang="ja">ずっと、私が年上だと思っていました。</tts></beat>
+<beat id="dear-hrnm-001-021" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">其实，我也是这么想的。</display></beat>
+<beat id="dear-hrnm-001-022" speaker="hrnm" cue="talk" face="jiai1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">感觉很奇妙……曾经像弟弟一样的你。</display><tts lang="ja">なんだか不思議な感じ……弟みたいに思っていたきみが。</tts></beat>
+<beat id="dear-hrnm-001-023" speaker="hrnm" cue="talk" face="jiai1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">现在竟然成为了这么优秀的制作人。</display><tts lang="ja">こんな素敵なプロデューサーさんに なってるなんて。</tts></beat>
+<beat id="dear-hrnm-001-024" speaker="hrnm" cue="talk" face="jiai1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……啊，对不起！</display><tts lang="ja">……あ、ごめんね！</tts></beat>
+<beat id="dear-hrnm-001-025" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">因为太怀念了，不由自主地像以前那样说话了……</display><tts lang="ja">つい、懐かしくて、昔みたいに話しちゃって……</tts></beat>
+<beat id="dear-hrnm-001-026" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我会好好用敬语的。</display><tts lang="ja">ちゃんと敬語で話します。</tts></beat>
+<beat id="dear-hrnm-001-027" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不，您请像以前那样说话吧。</display></beat>
+<beat id="dear-hrnm-001-028" speaker="hrnm" cue="talk" face="kyoto1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">诶！？这、这样不行的！</display><tts lang="ja">ええっ！？だ、だめですよ！</tts></beat>
+<beat id="dear-hrnm-001-029" speaker="hrnm" cue="talk" face="yowaki1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">毕竟你是我的前辈，而且还是上司……</display><tts lang="ja">年上の先輩で、目上の人なんだし……</tts></beat>
+<beat id="dear-hrnm-001-030" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">没关系的。</display></beat>
+<beat id="dear-hrnm-001-031" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">据说很多人都会比较随意地交流。</display></beat>
+<beat id="dear-hrnm-001-032" speaker="hrnm" cue="talk" face="yowaki1-ikari2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嗯……真的可以吗？</display><tts lang="ja">ううん……いいのかなぁ？</tts></beat>
+<beat id="dear-hrnm-001-033" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那，就这一次……</display><tts lang="ja">じゃあ、いまだけ……</tts></beat>
+<beat id="dear-hrnm-001-034" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">就当是回到过去，可以拜托你吗？</display><tts lang="ja">昔に戻ったつもりで、きみにお願いしてもいいかな？</tts></beat>
+<beat id="dear-hrnm-001-035" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">没问题。</display></beat>
+<beat id="dear-hrnm-001-036" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">那，能像那时候一样叫我吗……叫“莉波姐姐”。</display><tts lang="ja">それじゃあ、あの頃みたいに、呼んでくれるかな……</tts></beat>
+<beat id="dear-hrnm-001-037" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">“莉波姐姐”。</display><tts lang="ja">「莉波お姉ちゃん」って。</tts></beat>
+<beat id="dear-hrnm-001-038" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……………………………………</display></beat>
+<beat id="dear-hrnm-001-039" speaker="hrnm" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">为什么，你那么讨厌呢？</display><tts lang="ja">どうして、そんなに嫌がるの？</tts></beat>
+<beat id="dear-hrnm-001-040" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">叫比自己小的偶像姐姐……那个，有些人看着也会觉得奇怪。</display></beat>
+<beat id="dear-hrnm-001-041" speaker="hrnm" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哎——，只有制作人君太狡猾了。</display><tts lang="ja">ええー、プロデューサーくんだけ ずるいよ。</tts></beat>
+<beat id="dear-hrnm-001-042" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">可是…………我明白了。</display></beat>
+<beat id="dear-hrnm-001-043" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">咳咳。……莉波姐姐。</display></beat>
+<beat id="dear-hrnm-001-044" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">呵呵，怎么了？制作人君？</display><tts lang="ja">ふふっ、なあに？プロデューサーくん？</tts></beat>
+<beat id="dear-hrnm-001-045" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">……这、这个……比想象中更加羞耻啊。</display></beat>
+<beat id="dear-hrnm-001-046" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">还是不要叫姐姐了吧。有些人看着也会觉得奇怪。</display></beat>
+<beat id="dear-hrnm-001-047" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">嘿嘿。</display><tts lang="ja">えへへ。</tts></beat>
+<beat id="dear-hrnm-001-048" speaker="hrnm" cue="talk" face="unique-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">用更大声的声音，叫叫看。</display><tts lang="ja">もっと大きな声で、呼んでみて。</tts></beat>
+<beat id="dear-hrnm-001-049" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">这样会在社会上死掉的。</display></beat>
+<beat id="dear-hrnm-001-050" speaker="hrnm" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是、是吗……</display><tts lang="ja">そ、そうかなぁ……</tts></beat>
+<beat id="dear-hrnm-001-051" speaker="hrnm" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……咳咳。玩笑先放一边，</display><tts lang="ja">……こほん。冗談はさておいて、</tts></beat>
+<beat id="dear-hrnm-001-052" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">你来这里，是为了招募吗？</display><tts lang="ja">ここに来たのは、スカウトのためですか？</tts></beat>
+<beat id="dear-hrnm-001-053" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">是的。</display></beat>
+<beat id="dear-hrnm-001-054" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">如果你愿意的话，我可以带你参观一下？</display><tts lang="ja">よかったら、案内しましょうか？</tts></beat>
+<beat id="dear-hrnm-001-055" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">关于宿舍的大家，我大概都知道——</display><tts lang="ja">寮のみんなのことなら、だいたいわかりますし——</tts></beat>
+<beat id="dear-hrnm-001-056" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不用了，不必那么麻烦。</display></beat>
+<beat id="dear-hrnm-001-057" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我找的人，就在眼前。</display></beat>
+<beat id="dear-hrnm-001-058" speaker="hrnm" cue="talk" face="normal1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">诶？那、那是……</display><tts lang="ja">えっ？そ、それって……</tts></beat>
+<beat id="dear-hrnm-001-059" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我是来招募你的——姬崎莉波同学。</display></beat>
+<beat id="dear-hrnm-001-060" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……——！？</display><tts lang="ja">……——！？</tts></beat>
+<beat id="dear-hrnm-001-061" speaker="hrnm" cue="talk" face="yowaki1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……吓、吓死我了。</display><tts lang="ja">……びっ……くり、したぁ。</tts></beat>
+<beat id="dear-hrnm-001-062" speaker="hrnm" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我可以吗？</display><tts lang="ja">私で、いいの？</tts></beat>
+<beat id="dear-hrnm-001-063" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我选的就是你。</display></beat>
+<beat id="dear-hrnm-001-064" speaker="hrnm" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">但、但是，我……已经是三年级生了，完全不行，</display><tts lang="ja">で、でも、私……もう3年生なのに、ぜんぜんダメで、</tts></beat>
+<beat id="dear-hrnm-001-065" speaker="hrnm" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">毕业之后，我本来打算不再做偶像了，</display><tts lang="ja">ここを卒業したら、アイドルはやめようって思ってて、</tts></beat>
+<beat id="dear-hrnm-001-066" speaker="hrnm" cue="talk" face="yowaki1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我可能无法成为你心目中的偶像……</display><tts lang="ja">きみの求めるようなアイドルには、たぶん、なれないと思う……</tts></beat>
+<beat id="dear-hrnm-001-067" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">不会的。</display></beat>
+<beat id="dear-hrnm-001-068" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">你的魅力，我比谁都清楚。</display></beat>
+<beat id="dear-hrnm-001-069" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我保证。我要把你——打造成最棒的偶像。</display></beat>
+<beat id="dear-hrnm-001-070" speaker="hrnm" cue="talk" face="kyoto1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……——。</display><tts lang="ja">……——。</tts></beat>
+<beat id="dear-hrnm-001-071" speaker="hrnm" cue="talk" face="kyoto1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……你变得很了不起，真的很厉害。</display><tts lang="ja">……立派になったね、すごく。</tts></beat>
+<beat id="dear-hrnm-001-072" speaker="hrnm" cue="talk" face="kyoto1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">已经不能像那时候一样，把你当弟弟看待了。</display><tts lang="ja">もう、あの頃みたいに、弟扱いなんてできないね。</tts></beat>
+<beat id="dear-hrnm-001-073" speaker="hrnm" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……嗯。我明白了。我接受你的招募。</display><tts lang="ja">……うん。わかりました。きみのスカウト、謹んでお受けします。</tts></beat>
+<beat id="dear-hrnm-001-074" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">重新认识一下吧。制作人君。</display><tts lang="ja">改めて、よろしくね。プロデューサーくん。</tts></beat>
+<beat id="dear-hrnm-001-075" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">不对——</display><tts lang="ja">じゃなくて——</tts></beat>
+<beat id="dear-hrnm-001-076" speaker="hrnm" cue="talk" face="normal1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">请多多关照。制作人。</display><tts lang="ja">よろしくお願いします。プロデューサーさん。</tts></beat>
+<beat id="dear-hrnm-001-077" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">她还记得真是太好了……我们一起努力吧。</display></beat>

@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three/build/three.module.js';
-import { bloomLevels, bloomStrength, haltonSequence, srgbToLinear } from './gakumas-scene-core.js?v=20261115-lamp-taa-v3';
+import { bloomLevels, bloomStrength, haltonSequence, srgbToLinear } from './gakumas-scene-core.js?v=20261123-scsp-bloom-cover';
 import { clampTaaMotion, mergeTaaMotion, decayTaaMotion } from './gakumas-taa-motion.js?v=20261027-motion-aware-taa-v1';
 import { createVelocityMaterial, rememberSceneMotion, renderSceneVelocity } from './gakumas-taa-velocity.js?v=20261115-lamp-taa-v3';
 import { GRADE_GLSL, applyGradeUniforms, gradeUniforms } from './gakumas-color-grade.js?v=20261115-glow-grade-v1';
@@ -25,11 +25,14 @@ void main() {
 `;
 
 // VLBloom prefilter, as captured: a 4-tap box at +-1 source texel, clamped to
-// half-float range, then a hard threshold on the brightest channel.
+// half-float range, then a hard threshold on the brightest channel. URP's
+// Bloom (SCSP) adds a quadratic soft knee below the threshold (gkKnee > 0).
 const EXTRACT_FRAGMENT = `
 uniform sampler2D gkSource;
 uniform vec2 gkTexel;
 uniform float gkThreshold;
+uniform float gkKnee;
+uniform float gkGammaSource;
 varying vec2 vUv;
 void main() {
     vec3 color = texture2D(gkSource, vUv - gkTexel).rgb;
@@ -37,8 +40,13 @@ void main() {
     color += texture2D(gkSource, vUv + vec2(gkTexel.x, -gkTexel.y)).rgb;
     color += texture2D(gkSource, vUv + gkTexel).rgb;
     color = min(max(color * 0.25, vec3(0.0)), vec3(65504.0));
+    // SCSP (gkGammaSource): its scene buffer holds gamma values; URP's
+    // prefilter thresholds those, and the excess is added to the linear image.
+    if (gkGammaSource > 0.5) color = mix(color * 12.92, 1.055 * pow(color, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, color));
     float brightness = max(max(color.r, color.g), color.b);
-    color *= max(brightness - gkThreshold, 0.0) / max(brightness, 1e-4);
+    float soft = clamp(brightness - gkThreshold + gkKnee, 0.0, 2.0 * gkKnee);
+    soft = gkKnee > 0.0 ? soft * soft / (4.0 * gkKnee + 1e-4) : 0.0;
+    color *= max(brightness - gkThreshold, soft) / max(brightness, 1e-4);
     gl_FragColor = vec4(color, 1.0);
 }
 `;
@@ -110,6 +118,7 @@ uniform sampler2D gkSource;
 uniform sampler2D gkLow;
 uniform vec2 gkTexel;
 uniform float gkScatter;
+uniform float gkUrpMix;
 varying vec2 vUv;
 void main() {
     vec2 d = gkTexel * (gkScatter * 0.5);
@@ -117,7 +126,10 @@ void main() {
     low += texture2D(gkLow, vUv + vec2(-d.x, d.y)).rgb;
     low += texture2D(gkLow, vUv + vec2(d.x, -d.y)).rgb;
     low += texture2D(gkLow, vUv + d).rgb;
-    gl_FragColor = vec4(low * 0.25 + texture2D(gkSource, vUv).rgb, 1.0);
+    vec3 high = texture2D(gkSource, vUv).rgb;
+    // URP Bloom (gkUrpMix >= 0) blends the levels by scatter instead of
+    // summing them, so the glow keeps the prefiltered energy.
+    gl_FragColor = vec4(gkUrpMix >= 0.0 ? mix(high, low * 0.25, gkUrpMix) : low * 0.25 + high, 1.0);
 }
 `;
 
@@ -454,6 +466,7 @@ const COMPOSITE_FRAGMENT = `
 ${GRADE_GLSL}
 uniform float gkApplyGrade;
 uniform float gkKeepAlpha;
+uniform float gkBloomCover;
 uniform sampler2D gkSource;
 uniform sampler2D gkBloomMap;
 uniform sampler2D gkSoftMap;
@@ -512,8 +525,11 @@ void main() {
         vec3 diffused = m + gkDiffusionPower * (curve - m);
         color = (color + diffused * gkDiffusionBlend) / (1.0 + gkDiffusionBlend);
     }
+    // (URP's Uber squares its bloom texture, but that only decodes the sqrt
+    // its prefilter and upsample store; ours holds plain values.)
     vec3 bloom = texture2D(gkBloomMap, vUv).rgb;
-    color += bloom * gkBloomIntensity * gkBloomColor;
+    vec3 bloomAdd = bloom * gkBloomIntensity * gkBloomColor;
+    color += bloomAdd;
     if (gkStarWeight > 0.0) {
         vec2 streak = vec2(0.02, 0.004);
         vec2 cross = vec2(-streak.y, streak.x);
@@ -538,6 +554,9 @@ void main() {
     // Preserve portrait/plate coverage when handing this texture to LookPass.
     // Grade straight colour, then return to premultiplied canvas coverage.
     float alpha = gkKeepAlpha > 0.5 ? source.a : 1.0;
+    // A layer's glow lands where the layer itself is clear: give it coverage
+    // so the premultiplied composite (and the grade's un-premultiply) keep it.
+    if (gkKeepAlpha > 0.5 && gkBloomCover > 0.5) alpha = max(alpha, clamp(max(max(bloomAdd.r, bloomAdd.g), bloomAdd.b), 0.0, 1.0));
     if (gkApplyGrade > 0.5) color = gkGradeColor(color / max(alpha, 1e-4)) * alpha;
     else color *= step(1e-4, alpha);
     gl_FragColor = linearToOutputTexel(vec4(max(color, vec3(0.0)), alpha));
@@ -670,6 +689,8 @@ export class GakumasPostPass {
         // but cap the target by a pixel budget so a full-size desktop view does
         // not unexpectedly multiply GPU cost.
         this.renderScale = Math.max(1, Math.min(Number(renderScale) || 1, 1.6));
+        // Upper bound set by the stage (a many-actor Live renders at 1x).
+        this.maxRenderScale = 1.6;
         this.renderPixelBudget = Math.max(1, Number(renderPixelBudget) || 2500000);
         this.activeRenderScale = 1;
         this.taaTouched = false;
@@ -757,6 +778,8 @@ export class GakumasPostPass {
             gkSource: { value: this.color.texture },
             gkTexel: { value: new THREE.Vector2() },
             gkThreshold: { value: 1 },
+            gkKnee: { value: 0 },
+            gkGammaSource: { value: 0 },
         });
         this.blurMaterial = shader(BLUR_FRAGMENT, {
             gkSource: { value: null },
@@ -779,6 +802,7 @@ export class GakumasPostPass {
             gkLow: { value: null },
             gkTexel: { value: new THREE.Vector2() },
             gkScatter: { value: 1 },
+            gkUrpMix: { value: -1 },
         });
         this.fxaaMaterial = shader(FXAA_FRAGMENT, {
             gkSource: { value: this.color.texture },
@@ -819,6 +843,7 @@ export class GakumasPostPass {
             gkApplyGrade: { value: 0 },
             gkDeferGrade: { value: 0 },
             gkKeepAlpha: { value: keepAlpha ? 1 : 0 },
+            gkBloomCover: { value: 0 },
             ...gradeUniforms(),
             gkSource: { value: this.color.texture },
             gkBloomMap: { value: this.bloomA.texture },
@@ -950,6 +975,10 @@ export class GakumasPostPass {
         // The game uploads the threshold converted to linear and the
         // intensity as 2^(intensity / 10) - 1, tinted by the bloom colour.
         extract.gkThreshold.value = srgbToLinear(Number.isFinite(bloom.threshold) ? bloom.threshold : 1);
+        // URP Bloom: knee = linear threshold * 0.5 (bloom.knee is that fraction).
+        extract.gkKnee.value = extract.gkThreshold.value * Math.max(0, Number(bloom.knee) || 0);
+        extract.gkGammaSource.value = bloom.gammaSource ? 1 : 0;
+        uniforms.gkBloomCover.value = bloom.coverAlpha ? 1 : 0;
         uniforms.gkBloomColor.value.setRGB(...(bloom.color || [1, 1, 1]));
         uniforms.gkBloomIntensity.value = this.modules.bloom ? bloomStrength(bloom.intensity) : 0;
         uniforms.gkStarWeight.value = this.modules.bloom && settings.starStreak?.enabled ? 0.09 : 0;
@@ -970,6 +999,8 @@ export class GakumasPostPass {
         uniforms.gkVignette.value.set(vignette.center?.[0] ?? 0.5, vignette.center?.[1] ?? 0.5, (vignette.intensity || 0) * 3, Math.max((vignette.smoothness ?? 0.2) * 5, 1e-3));
         uniforms.gkVignetteWeight.value = this.modules.vignette ? 1 : 0;
         this.bloomDiffusion = this.modules.bloom ? Number(bloom.diffusion) || 0 : 0;
+        // URP: scatter = lerp(0.05, 0.95, Bloom.scatter); -1 keeps VLBloom's summed levels.
+        this.upsampleMaterial.uniforms.gkUrpMix.value = Number.isFinite(bloom.urpScatter) ? 0.05 + 0.9 * Math.min(1, Math.max(0, bloom.urpScatter)) : -1;
         this.diffusionAmount = this.modules.diffusion ? Math.max(0, diffusion.diffusion || 0) : 0;
         uniforms.gkDiffusionEnabled.value = this.diffusionAmount > 0 && uniforms.gkDiffusionBlend.value > 0 ? 1 : 0;
     }
@@ -988,7 +1019,7 @@ export class GakumasPostPass {
         const pixelRatio = this.renderer.getPixelRatio();
         const basePixels = Math.max(1, width * height * pixelRatio * pixelRatio);
         const budgetScale = Math.sqrt(this.renderPixelBudget / basePixels);
-        const scale = this.modules.taa ? Math.min(this.renderScale, Math.max(1, budgetScale)) : 1;
+        const scale = this.modules.taa ? Math.min(this.renderScale, this.maxRenderScale, Math.max(1, budgetScale)) : 1;
         this.activeRenderScale = scale;
         const w = Math.max(1, Math.floor(width * pixelRatio * scale));
         const h = Math.max(1, Math.floor(height * pixelRatio * scale));
@@ -1271,6 +1302,8 @@ export class GakumasPostPass {
                 this.blit(this.fxaaMaterial, this.history[0]);
                 source = this.history[0].texture;
             }
+            // Live VLDOF (gakumas-bokeh-dof.js), set by the live player: before bloom, as in URP.
+            if (this.bokehDof?.settings && viewCamera) source = this.bokehDof.render(this, source, viewCamera, this.depth);
             if (this.depthOfField && viewCamera) {
                 const radius = Math.min(22, Math.max(2, 72 / this.depthOfField.aperture));
                 const uniforms = this.dofMaterial.uniforms;

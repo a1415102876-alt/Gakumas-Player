@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resetRendererCanvasViewport, shouldAccumulateStageLayers } from '../stage-renderer-core.js';
+import { rendererLogicalSize, resetRendererCanvasViewport, shouldAccumulateStageLayers } from '../stage-renderer-core.js';
 
 function makeRenderer(pixelRatio = 1) {
     const calls = [];
@@ -37,6 +37,26 @@ test('renderer viewport reset derives logical dimensions from the drawing buffer
         ['scissor', 0, 0, 960, 540],
         ['scissorTest', false],
     ]);
+});
+
+test('renderer viewport reset follows the active output buffer instead of the smaller CSS preview', () => {
+    const renderer = makeRenderer(1);
+    renderer.gkOutputSize = { width: 2400, height: 1171 };
+    const canvas = { clientWidth: 1920, clientHeight: 937, width: 2400, height: 1171 };
+
+    resetRendererCanvasViewport(renderer, canvas);
+
+    assert.deepEqual(renderer.calls, [
+        ['viewport', 0, 0, 2400, 1171],
+        ['scissor', 0, 0, 2400, 1171],
+        ['scissorTest', false],
+    ]);
+});
+
+test('shared renderer export size overrides its smaller CSS preview and falls back when inactive', () => {
+    const canvas = { clientWidth: 1280, clientHeight: 720, parentElement: { clientWidth: 1000, clientHeight: 700 } };
+    assert.deepEqual(rendererLogicalSize(canvas, { width: 1920, height: 1080 }), { width: 1920, height: 1080 });
+    assert.deepEqual(rendererLogicalSize(canvas), { width: 1280, height: 720 });
 });
 
 test('2D plate composition stays on the same direct path with or without actors', () => {

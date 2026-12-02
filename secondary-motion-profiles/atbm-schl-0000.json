@@ -19591,5 +19591,32 @@
       "_quartzDriverFrillJobBones": "capture-array-empty",
       "_quartzDriverWaistJobBones": "capture-array-empty"
     }
-  }
+  },
+  "stableHairContacts": true,
+  "hairStaticCollisionMargin": {
+    "colliders": [
+      "Head_Face"
+    ],
+    "meters": 0.015
+  },
+  "hairContactHistoryColliders": [
+    "Hips",
+    "LeftArm",
+    "LeftFoot",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftLeg",
+    "LeftToeBase",
+    "Neck",
+    "RightArm",
+    "RightFoot",
+    "RightForeArm",
+    "RightHand",
+    "RightLeg",
+    "RightToeBase",
+    "Spine2"
+  ],
+  "stageAdaptationNotes": [
+    "Hair contact adaptation (2026-11-19): stableHairContacts keeps hair angle limits during contact; hairStaticCollisionMargin adds 1.5 cm against Head_Face (cheek skin sits up to 2 cm outside the capsule); hairContactHistoryColliders resolves body contacts on the particle's previous side instead of the rest side (stops strands being kicked through shoulders/neck). Checked by replaying the idol's story VMDs."
+  ]
 }

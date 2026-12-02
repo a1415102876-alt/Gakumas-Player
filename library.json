@@ -129,6 +129,15 @@
           "model": "hski-cstm-0002.glb",
           "textureDir": "Texture2D",
           "secondaryMotionProfile": "hski-cstm-0002"
+        },
+        "Agitato": {
+          "outfit": "CSTM-0179",
+          "name": "Agitato",
+          "pack": "idols/hski-agitato",
+          "model": "hski-cstm-0179.glb",
+          "textureDir": "Texture2D",
+          "secondaryMotionProfile": "hski-cstm-0179",
+          "localOnly": true
         }
       }
     },
@@ -148,6 +157,15 @@
           "model": "hume-cstm-0010.glb",
           "textureDir": "Texture2D",
           "secondaryMotionProfile": "hume-cstm-0010"
+        },
+        "Agitato": {
+          "outfit": "CSTM-0181",
+          "name": "Agitato",
+          "pack": "idols/hume-agitato",
+          "model": "hume-cstm-0181.glb",
+          "textureDir": "Texture2D",
+          "secondaryMotionProfile": "hume-cstm-0181",
+          "localOnly": true
         }
       }
     },
@@ -205,6 +223,15 @@
           "model": "kllj-cstm-0007.glb",
           "textureDir": "Texture2D",
           "secondaryMotionProfile": "kllj-cstm-0007"
+        },
+        "Agitato": {
+          "outfit": "CSTM-0179",
+          "name": "Agitato",
+          "pack": "idols/kllj-agitato",
+          "model": "kllj-cstm-0179.glb",
+          "textureDir": "Texture2D",
+          "secondaryMotionProfile": "kllj-cstm-0179",
+          "localOnly": true
         }
       }
     },
@@ -510,6 +537,18 @@
     "idols/hkne-onsen": {
       "root": "E:/gakumas-pmx-workflow/hkne-hume-onsen-20261112/models/hkne-onsen",
       "r2Prefix": "idols/hkne-onsen"
+    },
+    "idols/hski-agitato": {
+      "root": "G:/SillyTavern/gakumas-player/library/file/idols/hski-agitato",
+      "r2Prefix": "idols/hski-agitato"
+    },
+    "idols/hume-agitato": {
+      "root": "G:/SillyTavern/gakumas-player/library/file/idols/hume-agitato",
+      "r2Prefix": "idols/hume-agitato"
+    },
+    "idols/kllj-agitato": {
+      "root": "G:/SillyTavern/gakumas-player/library/file/idols/kllj-agitato",
+      "r2Prefix": "idols/kllj-agitato"
     }
   },
   "scenes": [

@@ -1,7 +1,7 @@
 import { listBeatJobs, loadBeatJob } from '../beat-local-jobs.js';
-import { BeatPlayerApp } from '../beat-player.js?v=pr-merge-20261122';
+import { BeatPlayerApp } from '../beat-player.js?v=20261202-live-merge';
 import { writeBeatAudioVolumes } from '../beat-audio.js';
-import { setLivePictureOptions } from '../live-portrait.js?v=beat-action-keep-v1';
+import { setLivePictureOptions } from '../live-portrait.js?v=20261202-live-merge';
 import { createLocalChatBridge, normalizeChatReply, playerChatScene } from '../beat-chat.js?v=producer-voice-v1';
 import { createChatMemoryPanel } from './chat-memory-panel.js?v=20261107-chat-memory-v1';
 import { mountResourceMonitor } from '../resource-monitor.js?v=20261108-resource-monitor-v1';

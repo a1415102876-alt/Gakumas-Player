@@ -1,0 +1,4674 @@
+{
+  "stories": [
+    {
+      "id": "adv_csprt-1-0000",
+      "parts": [
+        "adv_csprt-1-0000_01.txt",
+        "adv_csprt-1-0000_02.txt"
+      ],
+      "lines": 36,
+      "speakers": [
+        "千奈",
+        "咲季",
+        "广"
+      ],
+      "idolIds": [
+        "hski",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0001",
+      "parts": [
+        "adv_csprt-1-0001_01.txt",
+        "adv_csprt-1-0001_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "歌唱训练员",
+        "手毬",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0002",
+      "parts": [
+        "adv_csprt-1-0002_01.txt",
+        "adv_csprt-1-0002_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "舞蹈训练员",
+        "琴音",
+        "咲季",
+        "广",
+        "星南"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "jsna",
+        "shro"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "十王星南",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0003",
+      "parts": [
+        "adv_csprt-1-0003_01.txt",
+        "adv_csprt-1-0003_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "视觉训练员",
+        "麻央",
+        "琴音"
+      ],
+      "idolIds": [
+        "amao",
+        "fktn"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "藤田琴音"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0004",
+      "parts": [
+        "adv_csprt-1-0004_01.txt",
+        "adv_csprt-1-0004_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "莉波",
+        "视觉训练员",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hrnm",
+        "hume"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0005",
+      "parts": [
+        "adv_csprt-1-0005_01.txt",
+        "adv_csprt-1-0005_02.txt"
+      ],
+      "lines": 35,
+      "speakers": [
+        "广",
+        "手毬",
+        "千奈"
+      ],
+      "idolIds": [
+        "kcna",
+        "shro",
+        "ttmr"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "筱泽广",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0006",
+      "parts": [
+        "adv_csprt-1-0006_01.txt",
+        "adv_csprt-1-0006_02.txt"
+      ],
+      "lines": 26,
+      "speakers": [
+        "琴音",
+        "莉莉娅",
+        "清夏"
+      ],
+      "idolIds": [
+        "fktn",
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0007",
+      "parts": [
+        "adv_csprt-1-0007_01.txt",
+        "adv_csprt-1-0007_02.txt"
+      ],
+      "lines": 33,
+      "speakers": [
+        "歌唱训练员",
+        "清夏",
+        "莉莉娅",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0008",
+      "parts": [
+        "adv_csprt-1-0008_01.txt",
+        "adv_csprt-1-0008_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "舞蹈训练员",
+        "千奈",
+        "佑芽",
+        "广"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0009",
+      "parts": [
+        "adv_csprt-1-0009_01.txt",
+        "adv_csprt-1-0009_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "佑芽",
+        "广",
+        "千奈"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0010",
+      "parts": [
+        "adv_csprt-1-0010_01.txt",
+        "adv_csprt-1-0010_02.txt"
+      ],
+      "lines": 34,
+      "speakers": [
+        "舞蹈训练员",
+        "手毬",
+        "美铃",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0011",
+      "parts": [
+        "adv_csprt-1-0011_01.txt",
+        "adv_csprt-1-0011_02.txt"
+      ],
+      "lines": 30,
+      "speakers": [
+        "星南",
+        "舞蹈训练员",
+        "莉波"
+      ],
+      "idolIds": [
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-1-0012",
+      "parts": [
+        "adv_csprt-1-0012_01.txt",
+        "adv_csprt-1-0012_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "燕",
+        "咲季",
+        "星南",
+        "莉波",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "hski",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "花海咲季",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0000",
+      "parts": [
+        "adv_csprt-2-0000_01.txt",
+        "adv_csprt-2-0000_02.txt"
+      ],
+      "lines": 29,
+      "speakers": [
+        "佑芽",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0001",
+      "parts": [
+        "adv_csprt-2-0001_01.txt",
+        "adv_csprt-2-0001_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "琴音",
+        "手毬",
+        "千奈",
+        "美铃"
+      ],
+      "idolIds": [
+        "fktn",
+        "hmsz",
+        "kcna",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "秦谷美铃",
+        "仓本千奈",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0002",
+      "parts": [
+        "adv_csprt-2-0002_01.txt",
+        "adv_csprt-2-0002_02.txt"
+      ],
+      "lines": 36,
+      "speakers": [
+        "琴音",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "fktn"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "藤田琴音"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0003",
+      "parts": [
+        "adv_csprt-2-0003_01.txt",
+        "adv_csprt-2-0003_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "麻央",
+        "莉波"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0004",
+      "parts": [
+        "adv_csprt-2-0004_01.txt",
+        "adv_csprt-2-0004_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "千奈",
+        "莉波",
+        "视觉训练员"
+      ],
+      "idolIds": [
+        "hrnm",
+        "kcna"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0005",
+      "parts": [
+        "adv_csprt-2-0005_01.txt",
+        "adv_csprt-2-0005_02.txt"
+      ],
+      "lines": 34,
+      "speakers": [
+        "莉莉娅",
+        "清夏"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0006",
+      "parts": [
+        "adv_csprt-2-0006_01.txt",
+        "adv_csprt-2-0006_02.txt"
+      ],
+      "lines": 34,
+      "speakers": [
+        "咲季",
+        "清夏"
+      ],
+      "idolIds": [
+        "hski",
+        "ssmk"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0007",
+      "parts": [
+        "adv_csprt-2-0007_01.txt",
+        "adv_csprt-2-0007_02.txt"
+      ],
+      "lines": 34,
+      "speakers": [
+        "千奈",
+        "广"
+      ],
+      "idolIds": [
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0008",
+      "parts": [
+        "adv_csprt-2-0008_01.txt",
+        "adv_csprt-2-0008_02.txt"
+      ],
+      "lines": 37,
+      "speakers": [
+        "千奈",
+        "星南",
+        "视觉训练员",
+        "佑芽",
+        "全员"
+      ],
+      "idolIds": [
+        "hume",
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0009",
+      "parts": [
+        "adv_csprt-2-0009_01.txt",
+        "adv_csprt-2-0009_02.txt"
+      ],
+      "lines": 38,
+      "speakers": [
+        "佑芽",
+        "手毬"
+      ],
+      "idolIds": [
+        "hume",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0010",
+      "parts": [
+        "adv_csprt-2-0010_01.txt",
+        "adv_csprt-2-0010_02.txt"
+      ],
+      "lines": 31,
+      "speakers": [
+        "美铃",
+        "广"
+      ],
+      "idolIds": [
+        "hmsz",
+        "shro"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0011",
+      "parts": [
+        "adv_csprt-2-0011_01.txt",
+        "adv_csprt-2-0011_02.txt"
+      ],
+      "lines": 31,
+      "speakers": [
+        "琴音",
+        "星南"
+      ],
+      "idolIds": [
+        "fktn",
+        "jsna"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0012",
+      "parts": [
+        "adv_csprt-2-0012_01.txt",
+        "adv_csprt-2-0012_02.txt"
+      ],
+      "lines": 34,
+      "speakers": [
+        "广",
+        "美铃",
+        "全员"
+      ],
+      "idolIds": [
+        "hmsz",
+        "shro"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0013",
+      "parts": [
+        "adv_csprt-2-0013_01.txt",
+        "adv_csprt-2-0013_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "莉波",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0014",
+      "parts": [
+        "adv_csprt-2-0014_01.txt",
+        "adv_csprt-2-0014_02.txt"
+      ],
+      "lines": 34,
+      "speakers": [
+        "亚纱里老师",
+        "制作人"
+      ],
+      "idolIds": [],
+      "idolNames": []
+    },
+    {
+      "id": "adv_csprt-2-0015",
+      "parts": [
+        "adv_csprt-2-0015_01.txt",
+        "adv_csprt-2-0015_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "手毬",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0016",
+      "parts": [
+        "adv_csprt-2-0016_01.txt",
+        "adv_csprt-2-0016_02.txt"
+      ],
+      "lines": 38,
+      "speakers": [
+        "咲季",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0017",
+      "parts": [
+        "adv_csprt-2-0017_01.txt",
+        "adv_csprt-2-0017_02.txt"
+      ],
+      "lines": 38,
+      "speakers": [
+        "佑芽",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0018",
+      "parts": [
+        "adv_csprt-2-0018_01.txt",
+        "adv_csprt-2-0018_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "咲季",
+        "手毬"
+      ],
+      "idolIds": [
+        "hski",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0019",
+      "parts": [
+        "adv_csprt-2-0019_01.txt",
+        "adv_csprt-2-0019_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "佑芽",
+        "千奈"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0020",
+      "parts": [
+        "adv_csprt-2-0020_01.txt",
+        "adv_csprt-2-0020_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉波",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0021",
+      "parts": [
+        "adv_csprt-2-0021_01.txt",
+        "adv_csprt-2-0021_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "广",
+        "手毬"
+      ],
+      "idolIds": [
+        "shro",
+        "ttmr"
+      ],
+      "idolNames": [
+        "筱泽广",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0022",
+      "parts": [
+        "adv_csprt-2-0022_01.txt",
+        "adv_csprt-2-0022_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "星南",
+        "美铃",
+        "佑芽",
+        "广"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "jsna",
+        "shro"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "十王星南",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0023",
+      "parts": [
+        "adv_csprt-2-0023_01.txt",
+        "adv_csprt-2-0023_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "清夏",
+        "莉莉娅",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0024",
+      "parts": [
+        "adv_csprt-2-0024_01.txt",
+        "adv_csprt-2-0024_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "千奈",
+        "清夏"
+      ],
+      "idolIds": [
+        "kcna",
+        "ssmk"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0025",
+      "parts": [
+        "adv_csprt-2-0025_01.txt",
+        "adv_csprt-2-0025_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "琴音",
+        "星南",
+        "店员",
+        "小孩子",
+        "店员A",
+        "店员B"
+      ],
+      "idolIds": [
+        "fktn",
+        "jsna"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0026",
+      "parts": [
+        "adv_csprt-2-0026_01.txt",
+        "adv_csprt-2-0026_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉波",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hrnm"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0027",
+      "parts": [
+        "adv_csprt-2-0027_01.txt",
+        "adv_csprt-2-0027_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "星南",
+        "麻央",
+        "莉波",
+        "琴音"
+      ],
+      "idolIds": [
+        "amao",
+        "fktn",
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "藤田琴音",
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0028",
+      "parts": [
+        "adv_csprt-2-0028_01.txt",
+        "adv_csprt-2-0028_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "琴音",
+        "佑芽"
+      ],
+      "idolIds": [
+        "fktn",
+        "hume"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0029",
+      "parts": [
+        "adv_csprt-2-0029_01.txt",
+        "adv_csprt-2-0029_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "千奈",
+        "手毬",
+        "广"
+      ],
+      "idolIds": [
+        "kcna",
+        "shro",
+        "ttmr"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "筱泽广",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0030",
+      "parts": [
+        "adv_csprt-2-0030_01.txt",
+        "adv_csprt-2-0030_02.txt"
+      ],
+      "lines": 38,
+      "speakers": [
+        "咲季",
+        "广"
+      ],
+      "idolIds": [
+        "hski",
+        "shro"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0031",
+      "parts": [
+        "adv_csprt-2-0031_01.txt",
+        "adv_csprt-2-0031_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "佑芽",
+        "莉波",
+        "咲季"
+      ],
+      "idolIds": [
+        "hrnm",
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0032",
+      "parts": [
+        "adv_csprt-2-0032_01.txt",
+        "adv_csprt-2-0032_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "千奈",
+        "星南"
+      ],
+      "idolIds": [
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0033",
+      "parts": [
+        "adv_csprt-2-0033_01.txt",
+        "adv_csprt-2-0033_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "清夏",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "ssmk"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0034",
+      "parts": [
+        "adv_csprt-2-0034_01.txt",
+        "adv_csprt-2-0034_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "佑芽",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0035",
+      "parts": [
+        "adv_csprt-2-0035_01.txt",
+        "adv_csprt-2-0035_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "佑芽",
+        "广"
+      ],
+      "idolIds": [
+        "hume",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0036",
+      "parts": [
+        "adv_csprt-2-0036_01.txt",
+        "adv_csprt-2-0036_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉莉娅",
+        "琴音",
+        "？？？",
+        "清夏"
+      ],
+      "idolIds": [
+        "fktn",
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0037",
+      "parts": [
+        "adv_csprt-2-0037_01.txt",
+        "adv_csprt-2-0037_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "手毬",
+        "清夏",
+        "美铃",
+        "广",
+        "千奈"
+      ],
+      "idolIds": [
+        "hmsz",
+        "kcna",
+        "shro",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "仓本千奈",
+        "筱泽广",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0038",
+      "parts": [
+        "adv_csprt-2-0038_01.txt",
+        "adv_csprt-2-0038_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "舞蹈训练员",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn"
+      ],
+      "idolNames": [
+        "藤田琴音"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0039",
+      "parts": [
+        "adv_csprt-2-0039_01.txt",
+        "adv_csprt-2-0039_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "视觉训练员",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski"
+      ],
+      "idolNames": [
+        "花海咲季"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0040",
+      "parts": [
+        "adv_csprt-2-0040_01.txt",
+        "adv_csprt-2-0040_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "歌唱训练员",
+        "手毬"
+      ],
+      "idolIds": [
+        "ttmr"
+      ],
+      "idolNames": [
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0041",
+      "parts": [
+        "adv_csprt-2-0041_01.txt",
+        "adv_csprt-2-0041_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "咲季",
+        "莉波"
+      ],
+      "idolIds": [
+        "hrnm",
+        "hski"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "花海咲季"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0042",
+      "parts": [
+        "adv_csprt-2-0042_01.txt",
+        "adv_csprt-2-0042_02.txt"
+      ],
+      "lines": 38,
+      "speakers": [
+        "星南",
+        "美铃",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "hmsz",
+        "jsna"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "秦谷美铃",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0043",
+      "parts": [
+        "adv_csprt-2-0043_01.txt",
+        "adv_csprt-2-0043_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉莉娅",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hume",
+        "kllj"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "葛城莉莉娅"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0044",
+      "parts": [
+        "adv_csprt-2-0044_01.txt",
+        "adv_csprt-2-0044_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "千奈",
+        "手毬",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "kcna",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "仓本千奈",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0045",
+      "parts": [
+        "adv_csprt-2-0045_01.txt",
+        "adv_csprt-2-0045_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "手毬",
+        "麻央",
+        "全员"
+      ],
+      "idolIds": [
+        "amao",
+        "ttmr"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0046",
+      "parts": [
+        "adv_csprt-2-0046_01.txt",
+        "adv_csprt-2-0046_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "佑芽",
+        "广",
+        "全员",
+        "千奈"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0047",
+      "parts": [
+        "adv_csprt-2-0047_01.txt",
+        "adv_csprt-2-0047_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "咲季",
+        "莉莉娅",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hski",
+        "hume",
+        "kllj"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽",
+        "葛城莉莉娅"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0048",
+      "parts": [
+        "adv_csprt-2-0048_01.txt",
+        "adv_csprt-2-0048_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "琴音",
+        "清夏",
+        "店员"
+      ],
+      "idolIds": [
+        "fktn",
+        "ssmk"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0049",
+      "parts": [
+        "adv_csprt-2-0049_01.txt",
+        "adv_csprt-2-0049_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "舞蹈训练员",
+        "燕",
+        "星南",
+        "莉波",
+        "麻央",
+        "佑芽",
+        "千奈"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "hume",
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "花海佑芽",
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0050",
+      "parts": [
+        "adv_csprt-2-0050_01.txt",
+        "adv_csprt-2-0050_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "琴音",
+        "手毬",
+        "全员"
+      ],
+      "idolIds": [
+        "fktn",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0051",
+      "parts": [
+        "adv_csprt-2-0051_01.txt",
+        "adv_csprt-2-0051_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "千奈",
+        "美铃",
+        "燕"
+      ],
+      "idolIds": [
+        "atbm",
+        "hmsz",
+        "kcna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "秦谷美铃",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0052",
+      "parts": [
+        "adv_csprt-2-0052_01.txt",
+        "adv_csprt-2-0052_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "清夏",
+        "千奈"
+      ],
+      "idolIds": [
+        "kcna",
+        "ssmk"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0053",
+      "parts": [
+        "adv_csprt-2-0053_01.txt",
+        "adv_csprt-2-0053_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉莉娅",
+        "广"
+      ],
+      "idolIds": [
+        "kllj",
+        "shro"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0054",
+      "parts": [
+        "adv_csprt-2-0054_01.txt",
+        "adv_csprt-2-0054_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "清夏",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "ssmk"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0055",
+      "parts": [
+        "adv_csprt-2-0055_01.txt",
+        "adv_csprt-2-0055_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "美铃",
+        "咲季",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0056",
+      "parts": [
+        "adv_csprt-2-0056_01.txt",
+        "adv_csprt-2-0056_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "燕",
+        "广"
+      ],
+      "idolIds": [
+        "atbm",
+        "shro"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0058",
+      "parts": [
+        "adv_csprt-2-0058_01.txt",
+        "adv_csprt-2-0058_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉波",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "hrnm"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0059",
+      "parts": [
+        "adv_csprt-2-0059_01.txt",
+        "adv_csprt-2-0059_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "广",
+        "麻央",
+        "舞蹈训练员"
+      ],
+      "idolIds": [
+        "amao",
+        "shro"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0060",
+      "parts": [
+        "adv_csprt-2-0060_01.txt",
+        "adv_csprt-2-0060_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉波",
+        "广"
+      ],
+      "idolIds": [
+        "hrnm",
+        "shro"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0061",
+      "parts": [
+        "adv_csprt-2-0061_01.txt",
+        "adv_csprt-2-0061_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "手毬",
+        "莉波"
+      ],
+      "idolIds": [
+        "hrnm",
+        "ttmr"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0062",
+      "parts": [
+        "adv_csprt-2-0062_01.txt",
+        "adv_csprt-2-0062_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "麻央",
+        "琴音"
+      ],
+      "idolIds": [
+        "amao",
+        "fktn"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "藤田琴音"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0063",
+      "parts": [
+        "adv_csprt-2-0063_01.txt",
+        "adv_csprt-2-0063_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "佑芽",
+        "手毬"
+      ],
+      "idolIds": [
+        "hume",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0064",
+      "parts": [
+        "adv_csprt-2-0064_01.txt",
+        "adv_csprt-2-0064_02.txt"
+      ],
+      "lines": 39,
+      "speakers": [
+        "莉莉娅",
+        "千奈",
+        "全员",
+        "广"
+      ],
+      "idolIds": [
+        "kcna",
+        "kllj",
+        "shro"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "葛城莉莉娅",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0065",
+      "parts": [
+        "adv_csprt-2-0065_01.txt",
+        "adv_csprt-2-0065_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "麻央",
+        "美铃"
+      ],
+      "idolIds": [
+        "amao",
+        "hmsz"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "秦谷美铃"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0066",
+      "parts": [
+        "adv_csprt-2-0066_01.txt",
+        "adv_csprt-2-0066_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "燕",
+        "麻央",
+        "莉波"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0067",
+      "parts": [
+        "adv_csprt-2-0067_01.txt",
+        "adv_csprt-2-0067_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "手毬",
+        "佑芽",
+        "犬"
+      ],
+      "idolIds": [
+        "hume",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0068",
+      "parts": [
+        "adv_csprt-2-0068_01.txt",
+        "adv_csprt-2-0068_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "咲季",
+        "佑芽",
+        "广",
+        "千奈"
+      ],
+      "idolIds": [
+        "hski",
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0069",
+      "parts": [
+        "adv_csprt-2-0069_01.txt",
+        "adv_csprt-2-0069_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "学生",
+        "麻央",
+        "星南",
+        "学生A",
+        "学生B",
+        "学生们"
+      ],
+      "idolIds": [
+        "amao",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0070",
+      "parts": [
+        "adv_csprt-2-0070_01.txt",
+        "adv_csprt-2-0070_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "佑芽",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "hume"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0071",
+      "parts": [
+        "adv_csprt-2-0071_01.txt",
+        "adv_csprt-2-0071_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "手毬",
+        "星南",
+        "全员"
+      ],
+      "idolIds": [
+        "jsna",
+        "ttmr"
+      ],
+      "idolNames": [
+        "十王星南",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0072",
+      "parts": [
+        "adv_csprt-2-0072_01.txt",
+        "adv_csprt-2-0072_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "咲季",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "hski"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "花海咲季"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0073",
+      "parts": [
+        "adv_csprt-2-0073_01.txt",
+        "adv_csprt-2-0073_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "莉莉娅",
+        "清夏"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0074",
+      "parts": [
+        "adv_csprt-2-0074_01.txt",
+        "adv_csprt-2-0074_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "美铃",
+        "千奈",
+        "香名江"
+      ],
+      "idolIds": [
+        "hmsz",
+        "kcna"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0075",
+      "parts": [
+        "adv_csprt-2-0075_01.txt",
+        "adv_csprt-2-0075_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "麻央",
+        "莉波",
+        "全员",
+        "舞蹈训练员"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0076",
+      "parts": [
+        "adv_csprt-2-0076_01.txt",
+        "adv_csprt-2-0076_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "咲季",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0077",
+      "parts": [
+        "adv_csprt-2-0077_01.txt",
+        "adv_csprt-2-0077_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "佑芽",
+        "星南"
+      ],
+      "idolIds": [
+        "hume",
+        "jsna"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0078",
+      "parts": [
+        "adv_csprt-2-0078_01.txt",
+        "adv_csprt-2-0078_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "手毬",
+        "麻央",
+        "全员"
+      ],
+      "idolIds": [
+        "amao",
+        "ttmr"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-2-0079",
+      "parts": [
+        "adv_csprt-2-0079_01.txt",
+        "adv_csprt-2-0079_02.txt"
+      ],
+      "lines": 40,
+      "speakers": [
+        "星南",
+        "燕",
+        "琴音",
+        "全员"
+      ],
+      "idolIds": [
+        "atbm",
+        "fktn",
+        "jsna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "藤田琴音",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0000",
+      "parts": [
+        "adv_csprt-3-0000_01.txt",
+        "adv_csprt-3-0000_02.txt",
+        "adv_csprt-3-0000_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "咲季",
+        "手毬",
+        "清夏",
+        "全员"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0001",
+      "parts": [
+        "adv_csprt-3-0001_01.txt",
+        "adv_csprt-3-0001_02.txt",
+        "adv_csprt-3-0001_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "手毬",
+        "佑芽",
+        "千奈",
+        "美铃",
+        "琴音",
+        "全员"
+      ],
+      "idolIds": [
+        "fktn",
+        "hmsz",
+        "hume",
+        "kcna",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "秦谷美铃",
+        "花海佑芽",
+        "仓本千奈",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0002",
+      "parts": [
+        "adv_csprt-3-0002_01.txt",
+        "adv_csprt-3-0002_02.txt",
+        "adv_csprt-3-0002_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "手毬",
+        "咲季",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0003",
+      "parts": [
+        "adv_csprt-3-0003_01.txt",
+        "adv_csprt-3-0003_02.txt",
+        "adv_csprt-3-0003_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "咲季",
+        "千奈"
+      ],
+      "idolIds": [
+        "hski",
+        "hume",
+        "kcna"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0004",
+      "parts": [
+        "adv_csprt-3-0004_01.txt",
+        "adv_csprt-3-0004_02.txt",
+        "adv_csprt-3-0004_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0005",
+      "parts": [
+        "adv_csprt-3-0005_01.txt",
+        "adv_csprt-3-0005_02.txt",
+        "adv_csprt-3-0005_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "麻央",
+        "莉波",
+        "新生A"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0006",
+      "parts": [
+        "adv_csprt-3-0006_01.txt",
+        "adv_csprt-3-0006_02.txt",
+        "adv_csprt-3-0006_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "莉波"
+      ],
+      "idolIds": [
+        "hrnm",
+        "kcna"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0007",
+      "parts": [
+        "adv_csprt-3-0007_01.txt",
+        "adv_csprt-3-0007_02.txt",
+        "adv_csprt-3-0007_03.txt"
+      ],
+      "lines": 57,
+      "speakers": [
+        "莉莉娅",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "kllj"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "葛城莉莉娅"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0008",
+      "parts": [
+        "adv_csprt-3-0008_01.txt",
+        "adv_csprt-3-0008_02.txt",
+        "adv_csprt-3-0008_03.txt"
+      ],
+      "lines": 55,
+      "speakers": [
+        "清夏",
+        "莉莉娅"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0009",
+      "parts": [
+        "adv_csprt-3-0009_01.txt",
+        "adv_csprt-3-0009_02.txt",
+        "adv_csprt-3-0009_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "千奈",
+        "全员",
+        "手毬",
+        "佑芽",
+        "广"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0010",
+      "parts": [
+        "adv_csprt-3-0010_01.txt",
+        "adv_csprt-3-0010_02.txt",
+        "adv_csprt-3-0010_03.txt"
+      ],
+      "lines": 58,
+      "speakers": [
+        "千奈",
+        "佑芽",
+        "广"
+      ],
+      "idolIds": [
+        "fktn",
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0011",
+      "parts": [
+        "adv_csprt-3-0011_01.txt",
+        "adv_csprt-3-0011_02.txt",
+        "adv_csprt-3-0011_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "佑芽",
+        "美铃",
+        "星南"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "jsna"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0012",
+      "parts": [
+        "adv_csprt-3-0012_01.txt",
+        "adv_csprt-3-0012_02.txt",
+        "adv_csprt-3-0012_03.txt"
+      ],
+      "lines": 58,
+      "speakers": [
+        "手毬",
+        "美铃",
+        "佑芽",
+        "咲季",
+        "歌唱训练员",
+        "全员"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hski",
+        "hume",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海咲季",
+        "花海佑芽",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0013",
+      "parts": [
+        "adv_csprt-3-0013_01.txt",
+        "adv_csprt-3-0013_02.txt",
+        "adv_csprt-3-0013_03.txt"
+      ],
+      "lines": 58,
+      "speakers": [
+        "琴音",
+        "？？？",
+        "星南"
+      ],
+      "idolIds": [
+        "fktn",
+        "jsna"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0014",
+      "parts": [
+        "adv_csprt-3-0014_01.txt",
+        "adv_csprt-3-0014_02.txt",
+        "adv_csprt-3-0014_03.txt"
+      ],
+      "lines": 57,
+      "speakers": [
+        "星南",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "jsna"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0015",
+      "parts": [
+        "adv_csprt-3-0015_01.txt",
+        "adv_csprt-3-0015_02.txt",
+        "adv_csprt-3-0015_03.txt"
+      ],
+      "lines": 58,
+      "speakers": [
+        "佑芽",
+        "星南",
+        "美铃",
+        "千奈",
+        "莉波",
+        "副会长",
+        "全员"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hrnm",
+        "hume",
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "姬崎莉波",
+        "花海佑芽",
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0016",
+      "parts": [
+        "adv_csprt-3-0016_01.txt",
+        "adv_csprt-3-0016_02.txt",
+        "adv_csprt-3-0016_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "千奈",
+        "佑芽",
+        "广",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0017",
+      "parts": [
+        "adv_csprt-3-0017_01.txt",
+        "adv_csprt-3-0017_02.txt",
+        "adv_csprt-3-0017_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉莉娅",
+        "清夏"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0018",
+      "parts": [
+        "adv_csprt-3-0018_01.txt",
+        "adv_csprt-3-0018_02.txt",
+        "adv_csprt-3-0018_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "手毬",
+        "清夏",
+        "咲季",
+        "莉莉娅"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "kllj",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "葛城莉莉娅",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0019",
+      "parts": [
+        "adv_csprt-3-0019_01.txt",
+        "adv_csprt-3-0019_02.txt",
+        "adv_csprt-3-0019_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "亚纱里老师",
+        "制作人"
+      ],
+      "idolIds": [],
+      "idolNames": []
+    },
+    {
+      "id": "adv_csprt-3-0020",
+      "parts": [
+        "adv_csprt-3-0020_01.txt",
+        "adv_csprt-3-0020_02.txt",
+        "adv_csprt-3-0020_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "亚纱里老师",
+        "制作人"
+      ],
+      "idolIds": [],
+      "idolNames": []
+    },
+    {
+      "id": "adv_csprt-3-0021",
+      "parts": [
+        "adv_csprt-3-0021_01.txt",
+        "adv_csprt-3-0021_02.txt",
+        "adv_csprt-3-0021_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "手毬",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0022",
+      "parts": [
+        "adv_csprt-3-0022_01.txt",
+        "adv_csprt-3-0022_02.txt",
+        "adv_csprt-3-0022_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "琴音",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "fktn"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "藤田琴音"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0023",
+      "parts": [
+        "adv_csprt-3-0023_01.txt",
+        "adv_csprt-3-0023_02.txt",
+        "adv_csprt-3-0023_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0024",
+      "parts": [
+        "adv_csprt-3-0024_01.txt",
+        "adv_csprt-3-0024_02.txt",
+        "adv_csprt-3-0024_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "咲季",
+        "琴音",
+        "手毬",
+        "星南",
+        "莉波"
+      ],
+      "idolIds": [
+        "fktn",
+        "hrnm",
+        "hski",
+        "jsna",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "姬崎莉波",
+        "花海咲季",
+        "十王星南",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0025",
+      "parts": [
+        "adv_csprt-3-0025_01.txt",
+        "adv_csprt-3-0025_02.txt",
+        "adv_csprt-3-0025_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "千奈",
+        "广",
+        "全员"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0026",
+      "parts": [
+        "adv_csprt-3-0026_01.txt",
+        "adv_csprt-3-0026_02.txt",
+        "adv_csprt-3-0026_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "清夏",
+        "莉莉娅",
+        "全员"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0027",
+      "parts": [
+        "adv_csprt-3-0027_01.txt",
+        "adv_csprt-3-0027_02.txt",
+        "adv_csprt-3-0027_03.txt"
+      ],
+      "lines": 61,
+      "speakers": [
+        "佑芽",
+        "千奈",
+        "广",
+        "全员"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0028",
+      "parts": [
+        "adv_csprt-3-0028_01.txt",
+        "adv_csprt-3-0028_02.txt",
+        "adv_csprt-3-0028_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "美铃",
+        "手毬"
+      ],
+      "idolIds": [
+        "hmsz",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0029",
+      "parts": [
+        "adv_csprt-3-0029_01.txt",
+        "adv_csprt-3-0029_02.txt",
+        "adv_csprt-3-0029_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "手毬",
+        "咲季",
+        "佑芽"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "hume",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "花海佑芽",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0030",
+      "parts": [
+        "adv_csprt-3-0030_01.txt",
+        "adv_csprt-3-0030_02.txt",
+        "adv_csprt-3-0030_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉波",
+        "千奈"
+      ],
+      "idolIds": [
+        "hrnm",
+        "kcna"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0031",
+      "parts": [
+        "adv_csprt-3-0031_01.txt",
+        "adv_csprt-3-0031_02.txt",
+        "adv_csprt-3-0031_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "莉莉娅",
+        "小孩子",
+        "小孩子的妈妈",
+        "手毬"
+      ],
+      "idolIds": [
+        "kllj",
+        "ttmr"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0032",
+      "parts": [
+        "adv_csprt-3-0032_01.txt",
+        "adv_csprt-3-0032_02.txt",
+        "adv_csprt-3-0032_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉波",
+        "星南",
+        "美铃",
+        "佑芽",
+        "咲季",
+        "千奈",
+        "学园长"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hrnm",
+        "hski",
+        "hume",
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "姬崎莉波",
+        "花海咲季",
+        "花海佑芽",
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0033",
+      "parts": [
+        "adv_csprt-3-0033_01.txt",
+        "adv_csprt-3-0033_02.txt",
+        "adv_csprt-3-0033_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "美铃",
+        "手毬",
+        "咲季",
+        "琴音"
+      ],
+      "idolIds": [
+        "fktn",
+        "hmsz",
+        "hski",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "秦谷美铃",
+        "花海咲季",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0034",
+      "parts": [
+        "adv_csprt-3-0034_01.txt",
+        "adv_csprt-3-0034_02.txt",
+        "adv_csprt-3-0034_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉波",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0035",
+      "parts": [
+        "adv_csprt-3-0035_01.txt",
+        "adv_csprt-3-0035_02.txt",
+        "adv_csprt-3-0035_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0036",
+      "parts": [
+        "adv_csprt-3-0036_01.txt",
+        "adv_csprt-3-0036_02.txt",
+        "adv_csprt-3-0036_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "手毬",
+        "清夏",
+        "同学A"
+      ],
+      "idolIds": [
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0037",
+      "parts": [
+        "adv_csprt-3-0037_01.txt",
+        "adv_csprt-3-0037_02.txt",
+        "adv_csprt-3-0037_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "广"
+      ],
+      "idolIds": [
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0038",
+      "parts": [
+        "adv_csprt-3-0038_01.txt",
+        "adv_csprt-3-0038_02.txt",
+        "adv_csprt-3-0038_03.txt"
+      ],
+      "lines": 57,
+      "speakers": [
+        "莉波",
+        "一般学生",
+        "星南",
+        "副会长"
+      ],
+      "idolIds": [
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0039",
+      "parts": [
+        "adv_csprt-3-0039_01.txt",
+        "adv_csprt-3-0039_02.txt",
+        "adv_csprt-3-0039_03.txt"
+      ],
+      "lines": 58,
+      "speakers": [
+        "琴音",
+        "星南"
+      ],
+      "idolIds": [
+        "fktn",
+        "jsna"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0040",
+      "parts": [
+        "adv_csprt-3-0040_01.txt",
+        "adv_csprt-3-0040_02.txt",
+        "adv_csprt-3-0040_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉莉娅",
+        "麻央",
+        "清夏"
+      ],
+      "idolIds": [
+        "amao",
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0041",
+      "parts": [
+        "adv_csprt-3-0041_01.txt",
+        "adv_csprt-3-0041_02.txt",
+        "adv_csprt-3-0041_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "佑芽",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "jsna"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0042",
+      "parts": [
+        "adv_csprt-3-0042_01.txt",
+        "adv_csprt-3-0042_02.txt",
+        "adv_csprt-3-0042_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "清夏",
+        "莉莉娅"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0043",
+      "parts": [
+        "adv_csprt-3-0043_01.txt",
+        "adv_csprt-3-0043_02.txt",
+        "adv_csprt-3-0043_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "清夏",
+        "咲季"
+      ],
+      "idolIds": [
+        "hski",
+        "ssmk"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0044",
+      "parts": [
+        "adv_csprt-3-0044_01.txt",
+        "adv_csprt-3-0044_02.txt",
+        "adv_csprt-3-0044_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "清夏",
+        "莉莉娅",
+        "琴音",
+        "咲季",
+        "手毬",
+        "全员",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "fktn",
+        "hski",
+        "kllj",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "藤田琴音",
+        "花海咲季",
+        "葛城莉莉娅",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0045",
+      "parts": [
+        "adv_csprt-3-0045_01.txt",
+        "adv_csprt-3-0045_02.txt",
+        "adv_csprt-3-0045_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "广",
+        "美铃",
+        "佑芽",
+        "全员",
+        "莉波"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hrnm",
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "姬崎莉波",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0046",
+      "parts": [
+        "adv_csprt-3-0046_01.txt",
+        "adv_csprt-3-0046_02.txt",
+        "adv_csprt-3-0046_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "莉波",
+        "麻央",
+        "星南",
+        "燕"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0047",
+      "parts": [
+        "adv_csprt-3-0047_01.txt",
+        "adv_csprt-3-0047_02.txt",
+        "adv_csprt-3-0047_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉波",
+        "佑芽",
+        "咲季",
+        "全员",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm",
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波",
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0048",
+      "parts": [
+        "adv_csprt-3-0048_01.txt",
+        "adv_csprt-3-0048_02.txt",
+        "adv_csprt-3-0048_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "星南",
+        "学生Ａ",
+        "学生Ｂ"
+      ],
+      "idolIds": [
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0049",
+      "parts": [
+        "adv_csprt-3-0049_01.txt",
+        "adv_csprt-3-0049_02.txt",
+        "adv_csprt-3-0049_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉莉娅",
+        "手毬"
+      ],
+      "idolIds": [
+        "kllj",
+        "ttmr"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0050",
+      "parts": [
+        "adv_csprt-3-0050_01.txt",
+        "adv_csprt-3-0050_02.txt",
+        "adv_csprt-3-0050_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "佑芽",
+        "广"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0051",
+      "parts": [
+        "adv_csprt-3-0051_01.txt",
+        "adv_csprt-3-0051_02.txt",
+        "adv_csprt-3-0051_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "莉波",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0052",
+      "parts": [
+        "adv_csprt-3-0052_01.txt",
+        "adv_csprt-3-0052_02.txt",
+        "adv_csprt-3-0052_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "咲季",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hski",
+        "hume",
+        "jsna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽",
+        "十王星南",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0053",
+      "parts": [
+        "adv_csprt-3-0053_01.txt",
+        "adv_csprt-3-0053_02.txt",
+        "adv_csprt-3-0053_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "燕",
+        "莉波",
+        "麻央"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0054",
+      "parts": [
+        "adv_csprt-3-0054_01.txt",
+        "adv_csprt-3-0054_02.txt",
+        "adv_csprt-3-0054_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "咲季",
+        "莉莉娅"
+      ],
+      "idolIds": [
+        "hski",
+        "kllj"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "葛城莉莉娅"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0055",
+      "parts": [
+        "adv_csprt-3-0055_01.txt",
+        "adv_csprt-3-0055_02.txt",
+        "adv_csprt-3-0055_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "清夏",
+        "莉莉娅",
+        "电视"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0056",
+      "parts": [
+        "adv_csprt-3-0056_01.txt",
+        "adv_csprt-3-0056_02.txt",
+        "adv_csprt-3-0056_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "燕"
+      ],
+      "idolIds": [
+        "atbm",
+        "jsna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0057",
+      "parts": [
+        "adv_csprt-3-0057_01.txt",
+        "adv_csprt-3-0057_02.txt",
+        "adv_csprt-3-0057_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "咲季",
+        "手毬",
+        "琴音",
+        "全员",
+        "清夏"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0058",
+      "parts": [
+        "adv_csprt-3-0058_01.txt",
+        "adv_csprt-3-0058_02.txt",
+        "adv_csprt-3-0058_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "手毬",
+        "美铃",
+        "店员"
+      ],
+      "idolIds": [
+        "hmsz",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0059",
+      "parts": [
+        "adv_csprt-3-0059_01.txt",
+        "adv_csprt-3-0059_02.txt",
+        "adv_csprt-3-0059_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "手毬",
+        "咲季",
+        "清夏",
+        "莉莉娅",
+        "全员"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "kllj",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "葛城莉莉娅",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0060",
+      "parts": [
+        "adv_csprt-3-0060_01.txt",
+        "adv_csprt-3-0060_02.txt",
+        "adv_csprt-3-0060_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "优",
+        "佑芽",
+        "千奈",
+        "广",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0061",
+      "parts": [
+        "adv_csprt-3-0061_01.txt",
+        "adv_csprt-3-0061_02.txt",
+        "adv_csprt-3-0061_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉波",
+        "麻央",
+        "燕",
+        "星南",
+        "全员"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0062",
+      "parts": [
+        "adv_csprt-3-0062_01.txt",
+        "adv_csprt-3-0062_02.txt",
+        "adv_csprt-3-0062_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "燕",
+        "星南",
+        "莉波"
+      ],
+      "idolIds": [
+        "atbm",
+        "hrnm",
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "姬崎莉波",
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0063",
+      "parts": [
+        "adv_csprt-3-0063_01.txt",
+        "adv_csprt-3-0063_02.txt",
+        "adv_csprt-3-0063_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉莉娅",
+        "千奈",
+        "全员",
+        "清夏"
+      ],
+      "idolIds": [
+        "kcna",
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0064",
+      "parts": [
+        "adv_csprt-3-0064_01.txt",
+        "adv_csprt-3-0064_02.txt",
+        "adv_csprt-3-0064_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "清夏",
+        "莉波"
+      ],
+      "idolIds": [
+        "hrnm",
+        "ssmk"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0065",
+      "parts": [
+        "adv_csprt-3-0065_01.txt",
+        "adv_csprt-3-0065_02.txt",
+        "adv_csprt-3-0065_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "美铃",
+        "手毬"
+      ],
+      "idolIds": [
+        "fktn",
+        "hmsz",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "秦谷美铃",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0066",
+      "parts": [
+        "adv_csprt-3-0066_01.txt",
+        "adv_csprt-3-0066_02.txt",
+        "adv_csprt-3-0066_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "广",
+        "千奈"
+      ],
+      "idolIds": [
+        "jsna",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "十王星南",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0067",
+      "parts": [
+        "adv_csprt-3-0067_01.txt",
+        "adv_csprt-3-0067_02.txt",
+        "adv_csprt-3-0067_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "广",
+        "美铃",
+        "手毬",
+        "佑芽",
+        "千奈",
+        "清夏"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "kcna",
+        "shro",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0068",
+      "parts": [
+        "adv_csprt-3-0068_01.txt",
+        "adv_csprt-3-0068_02.txt",
+        "adv_csprt-3-0068_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "手毬",
+        "咲季",
+        "配餐机器人",
+        "琴音的妹妹"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0069",
+      "parts": [
+        "adv_csprt-3-0069_01.txt",
+        "adv_csprt-3-0069_02.txt",
+        "adv_csprt-3-0069_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "美铃",
+        "店员",
+        "莉波",
+        "千奈",
+        "佑芽",
+        "燕"
+      ],
+      "idolIds": [
+        "atbm",
+        "hmsz",
+        "hrnm",
+        "hume",
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "秦谷美铃",
+        "姬崎莉波",
+        "花海佑芽",
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0070",
+      "parts": [
+        "adv_csprt-3-0070_01.txt",
+        "adv_csprt-3-0070_02.txt",
+        "adv_csprt-3-0070_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "客人人",
+        "兼职的前辈",
+        "燕",
+        "佑芽",
+        "千奈"
+      ],
+      "idolIds": [
+        "atbm",
+        "fktn",
+        "hume",
+        "kcna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "藤田琴音",
+        "花海佑芽",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0071",
+      "parts": [
+        "adv_csprt-3-0071_01.txt",
+        "adv_csprt-3-0071_02.txt",
+        "adv_csprt-3-0071_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "莉波",
+        "麻央",
+        "燕",
+        "全员",
+        "学生A",
+        "学生B",
+        "学生C"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0072",
+      "parts": [
+        "adv_csprt-3-0072_01.txt",
+        "adv_csprt-3-0072_02.txt",
+        "adv_csprt-3-0072_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "麻央",
+        "广"
+      ],
+      "idolIds": [
+        "amao",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0073",
+      "parts": [
+        "adv_csprt-3-0073_01.txt",
+        "adv_csprt-3-0073_02.txt",
+        "adv_csprt-3-0073_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "广",
+        "千奈",
+        "清夏"
+      ],
+      "idolIds": [
+        "kcna",
+        "shro",
+        "ssmk"
+      ],
+      "idolNames": [
+        "仓本千奈",
+        "筱泽广",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0074",
+      "parts": [
+        "adv_csprt-3-0074_01.txt",
+        "adv_csprt-3-0074_02.txt",
+        "adv_csprt-3-0074_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉莉娅",
+        "莉波"
+      ],
+      "idolIds": [
+        "hrnm",
+        "kllj"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "葛城莉莉娅"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0075",
+      "parts": [
+        "adv_csprt-3-0075_01.txt",
+        "adv_csprt-3-0075_02.txt",
+        "adv_csprt-3-0075_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "琴音",
+        "佑芽",
+        "广",
+        "手毬",
+        "咲季"
+      ],
+      "idolIds": [
+        "fktn",
+        "hski",
+        "hume",
+        "kcna",
+        "shro",
+        "ttmr"
+      ],
+      "idolNames": [
+        "藤田琴音",
+        "花海咲季",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0076",
+      "parts": [
+        "adv_csprt-3-0076_01.txt",
+        "adv_csprt-3-0076_02.txt",
+        "adv_csprt-3-0076_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "美铃",
+        "手毬",
+        "全员"
+      ],
+      "idolIds": [
+        "hmsz",
+        "jsna",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "十王星南",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0077",
+      "parts": [
+        "adv_csprt-3-0077_01.txt",
+        "adv_csprt-3-0077_02.txt",
+        "adv_csprt-3-0077_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "咲季",
+        "优"
+      ],
+      "idolIds": [
+        "hski",
+        "kcna"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0078",
+      "parts": [
+        "adv_csprt-3-0078_01.txt",
+        "adv_csprt-3-0078_02.txt",
+        "adv_csprt-3-0078_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "千奈",
+        "广",
+        "麻央",
+        "舞蹈训练员",
+        "全员"
+      ],
+      "idolIds": [
+        "amao",
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0079",
+      "parts": [
+        "adv_csprt-3-0079_01.txt",
+        "adv_csprt-3-0079_02.txt",
+        "adv_csprt-3-0079_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "燕",
+        "星南",
+        "美铃"
+      ],
+      "idolIds": [
+        "atbm",
+        "hmsz",
+        "jsna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "秦谷美铃",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0080",
+      "parts": [
+        "adv_csprt-3-0080_01.txt",
+        "adv_csprt-3-0080_02.txt",
+        "adv_csprt-3-0080_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "清夏",
+        "莉莉娅",
+        "游戏厅大叔A",
+        "游戏厅大叔B",
+        "游戏厅大叔C"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0081",
+      "parts": [
+        "adv_csprt-3-0081_01.txt",
+        "adv_csprt-3-0081_02.txt",
+        "adv_csprt-3-0081_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "咲季"
+      ],
+      "idolIds": [
+        "amao",
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0082",
+      "parts": [
+        "adv_csprt-3-0082_01.txt",
+        "adv_csprt-3-0082_02.txt",
+        "adv_csprt-3-0082_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉莉娅",
+        "燕",
+        "全员",
+        "麻央",
+        "莉波"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "kllj"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "葛城莉莉娅"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0083",
+      "parts": [
+        "adv_csprt-3-0083_01.txt",
+        "adv_csprt-3-0083_02.txt",
+        "adv_csprt-3-0083_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "美铃",
+        "莉莉娅",
+        "手毬"
+      ],
+      "idolIds": [
+        "hmsz",
+        "kllj",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "葛城莉莉娅",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0084",
+      "parts": [
+        "adv_csprt-3-0084_01.txt",
+        "adv_csprt-3-0084_02.txt",
+        "adv_csprt-3-0084_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "全员",
+        "手毬",
+        "千奈",
+        "广",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0085",
+      "parts": [
+        "adv_csprt-3-0085_01.txt",
+        "adv_csprt-3-0085_02.txt",
+        "adv_csprt-3-0085_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "燕",
+        "咲季",
+        "佑芽",
+        "全员"
+      ],
+      "idolIds": [
+        "atbm",
+        "hski",
+        "hume"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "花海咲季",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0086",
+      "parts": [
+        "adv_csprt-3-0086_01.txt",
+        "adv_csprt-3-0086_02.txt",
+        "adv_csprt-3-0086_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "星南",
+        "燕",
+        "咖啡店员"
+      ],
+      "idolIds": [
+        "atbm",
+        "jsna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0087",
+      "parts": [
+        "adv_csprt-3-0087_01.txt",
+        "adv_csprt-3-0087_02.txt",
+        "adv_csprt-3-0087_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "清夏",
+        "麻央",
+        "莉波",
+        "广",
+        "全员",
+        "咲季",
+        "手毬",
+        "莉莉娅"
+      ],
+      "idolIds": [
+        "amao",
+        "fktn",
+        "hrnm",
+        "hski",
+        "kllj",
+        "shro",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "藤田琴音",
+        "姬崎莉波",
+        "花海咲季",
+        "葛城莉莉娅",
+        "筱泽广",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0088",
+      "parts": [
+        "adv_csprt-3-0088_01.txt",
+        "adv_csprt-3-0088_02.txt",
+        "adv_csprt-3-0088_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈？",
+        "香名江",
+        "广",
+        "广？",
+        "千奈",
+        "佑芽",
+        "全员"
+      ],
+      "idolIds": [
+        "hume",
+        "kcna",
+        "shro"
+      ],
+      "idolNames": [
+        "花海佑芽",
+        "仓本千奈",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0089",
+      "parts": [
+        "adv_csprt-3-0089_01.txt",
+        "adv_csprt-3-0089_02.txt",
+        "adv_csprt-3-0089_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "咲季",
+        "星南",
+        "千奈"
+      ],
+      "idolIds": [
+        "hski",
+        "hume",
+        "jsna",
+        "kcna"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽",
+        "十王星南",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0090",
+      "parts": [
+        "adv_csprt-3-0090_01.txt",
+        "adv_csprt-3-0090_02.txt",
+        "adv_csprt-3-0090_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "广",
+        "女孩",
+        "手毬",
+        "猫"
+      ],
+      "idolIds": [
+        "shro",
+        "ttmr"
+      ],
+      "idolNames": [
+        "筱泽广",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0091",
+      "parts": [
+        "adv_csprt-3-0091_01.txt",
+        "adv_csprt-3-0091_02.txt",
+        "adv_csprt-3-0091_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "佑芽",
+        "星南",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "jsna"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0092",
+      "parts": [
+        "adv_csprt-3-0092_01.txt",
+        "adv_csprt-3-0092_02.txt",
+        "adv_csprt-3-0092_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "咲季",
+        "佑芽",
+        "广",
+        "优"
+      ],
+      "idolIds": [
+        "hski",
+        "hume",
+        "shro"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "花海佑芽",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0093",
+      "parts": [
+        "adv_csprt-3-0093_01.txt",
+        "adv_csprt-3-0093_02.txt",
+        "adv_csprt-3-0093_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "清夏",
+        "莉莉娅",
+        "清夏的妈妈",
+        "全员"
+      ],
+      "idolIds": [
+        "kllj",
+        "ssmk"
+      ],
+      "idolNames": [
+        "葛城莉莉娅",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0094",
+      "parts": [
+        "adv_csprt-3-0094_01.txt",
+        "adv_csprt-3-0094_02.txt",
+        "adv_csprt-3-0094_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "燕",
+        "佑芽",
+        "猫"
+      ],
+      "idolIds": [
+        "atbm",
+        "hume"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "花海佑芽"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0095",
+      "parts": [
+        "adv_csprt-3-0095_01.txt",
+        "adv_csprt-3-0095_02.txt",
+        "adv_csprt-3-0095_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "千奈",
+        "佑芽",
+        "美铃",
+        "店员"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hume",
+        "kcna"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海佑芽",
+        "仓本千奈"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0096",
+      "parts": [
+        "adv_csprt-3-0096_01.txt",
+        "adv_csprt-3-0096_02.txt",
+        "adv_csprt-3-0096_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "美铃",
+        "手毬",
+        "燐羽"
+      ],
+      "idolIds": [
+        "hmsz",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0097",
+      "parts": [
+        "adv_csprt-3-0097_01.txt",
+        "adv_csprt-3-0097_02.txt",
+        "adv_csprt-3-0097_03.txt"
+      ],
+      "lines": 59,
+      "speakers": [
+        "燐羽",
+        "黑井",
+        "手毬",
+        "美铃",
+        "咲季",
+        "女学生",
+        "新闻部",
+        "周围的声音",
+        "燐羽大人的粉丝",
+        "佑芽"
+      ],
+      "idolIds": [
+        "hmsz",
+        "hski",
+        "hume",
+        "ttmr"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "花海咲季",
+        "花海佑芽",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0098",
+      "parts": [
+        "adv_csprt-3-0098_01.txt",
+        "adv_csprt-3-0098_02.txt",
+        "adv_csprt-3-0098_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "琴音",
+        "星南",
+        "燕",
+        "麻央",
+        "莉波",
+        "优"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "fktn",
+        "hrnm",
+        "jsna"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "藤田琴音",
+        "姬崎莉波",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0099",
+      "parts": [
+        "adv_csprt-3-0099_01.txt",
+        "adv_csprt-3-0099_02.txt",
+        "adv_csprt-3-0099_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "亚纱里老师",
+        "制作人"
+      ],
+      "idolIds": [],
+      "idolNames": []
+    },
+    {
+      "id": "adv_csprt-3-0100",
+      "parts": [
+        "adv_csprt-3-0100_01.txt",
+        "adv_csprt-3-0100_02.txt",
+        "adv_csprt-3-0100_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "舞蹈训练员",
+        "歌唱训练员",
+        "视觉训练员",
+        "学生们",
+        "咲季",
+        "手毬",
+        "清夏"
+      ],
+      "idolIds": [
+        "hski",
+        "kllj",
+        "ssmk",
+        "ttmr"
+      ],
+      "idolNames": [
+        "花海咲季",
+        "葛城莉莉娅",
+        "紫云清夏",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0101",
+      "parts": [
+        "adv_csprt-3-0101_01.txt",
+        "adv_csprt-3-0101_02.txt",
+        "adv_csprt-3-0101_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "麻央",
+        "莉波",
+        "学生"
+      ],
+      "idolIds": [
+        "amao",
+        "hrnm"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "姬崎莉波"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0104",
+      "parts": [
+        "adv_csprt-3-0104_01.txt",
+        "adv_csprt-3-0104_02.txt",
+        "adv_csprt-3-0104_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "优",
+        "星南",
+        "燕"
+      ],
+      "idolIds": [
+        "atbm",
+        "jsna"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "十王星南"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0105",
+      "parts": [
+        "adv_csprt-3-0105_01.txt",
+        "adv_csprt-3-0105_02.txt",
+        "adv_csprt-3-0105_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "黑井",
+        "月花",
+        "四音",
+        "抚子"
+      ],
+      "idolIds": [],
+      "idolNames": []
+    },
+    {
+      "id": "adv_csprt-3-0106",
+      "parts": [
+        "adv_csprt-3-0106_01.txt",
+        "adv_csprt-3-0106_02.txt",
+        "adv_csprt-3-0106_03.txt"
+      ],
+      "lines": 61,
+      "speakers": [
+        "莉波",
+        "手毬",
+        "老婆婆",
+        "工作人员"
+      ],
+      "idolIds": [
+        "hrnm",
+        "ttmr"
+      ],
+      "idolNames": [
+        "姬崎莉波",
+        "月村手毬"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0107",
+      "parts": [
+        "adv_csprt-3-0107_01.txt",
+        "adv_csprt-3-0107_02.txt",
+        "adv_csprt-3-0107_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "广",
+        "美铃"
+      ],
+      "idolIds": [
+        "hmsz",
+        "shro"
+      ],
+      "idolNames": [
+        "秦谷美铃",
+        "筱泽广"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0108",
+      "parts": [
+        "adv_csprt-3-0108_01.txt",
+        "adv_csprt-3-0108_02.txt",
+        "adv_csprt-3-0108_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "燕",
+        "清夏"
+      ],
+      "idolIds": [
+        "atbm",
+        "ssmk"
+      ],
+      "idolNames": [
+        "雨夜燕",
+        "紫云清夏"
+      ]
+    },
+    {
+      "id": "adv_csprt-3-0110",
+      "parts": [
+        "adv_csprt-3-0110_01.txt",
+        "adv_csprt-3-0110_02.txt",
+        "adv_csprt-3-0110_03.txt"
+      ],
+      "lines": 60,
+      "speakers": [
+        "莉波",
+        "燕",
+        "星南",
+        "麻央",
+        "全员",
+        "手毬",
+        "咲季"
+      ],
+      "idolIds": [
+        "amao",
+        "atbm",
+        "hrnm",
+        "hski",
+        "jsna",
+        "ttmr"
+      ],
+      "idolNames": [
+        "有村麻央",
+        "雨夜燕",
+        "姬崎莉波",
+        "花海咲季",
+        "十王星南",
+        "月村手毬"
+      ]
+    }
+  ]
+}

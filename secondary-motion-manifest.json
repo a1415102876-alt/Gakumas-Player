@@ -752,6 +752,75 @@
         "hair": "mdl_chr_hkne-base-0000_hair",
         "derivedProfile": "hkne-othr-0004 (hair only)"
       }
+    },
+    {
+      "modelKey": "hski-cstm-0179",
+      "idolId": "hski",
+      "profileId": "hski-cstm-0179",
+      "profile": "secondary-motion-profiles/bundle-derived/hski-cstm-0179.json",
+      "matchGlbHash": true,
+      "glbSha256": "3274219ae7a8c615eb6a4c4c8fd0d38df152212ced598e82241310dff764ba84",
+      "outfitId": "cstm-0179",
+      "glb": "library/file/idols/hski-agitato/hski-cstm-0179.glb",
+      "glbSize": 13427648,
+      "profileSha256": "8eb395c7fa413a0ce0aefd1fade70af9bf1dc769ea5cd3cc027b95a6b51bfdeb",
+      "boneSignature": "c904d53d0c1077199470ecf674833ed505d48dee660c5113664c6046c2755e0d",
+      "source": {
+        "body": "mdl_chr_hski-cstm-0179_body",
+        "face": "mdl_chr_hski-base-0000_face",
+        "hair": "mdl_chr_hski-cstm-0179_hair",
+        "shader": "actor-shader",
+        "dependencies": [
+          "shader",
+          "m_fdc"
+        ]
+      }
+    },
+    {
+      "modelKey": "hume-cstm-0181",
+      "idolId": "hume",
+      "profileId": "hume-cstm-0181",
+      "profile": "secondary-motion-profiles/bundle-derived/hume-cstm-0181.json",
+      "matchGlbHash": true,
+      "glbSha256": "348ba1763fb165c9d838e99a29808b5e62145e48406d30f43c61a11d17ed2bff",
+      "outfitId": "cstm-0181",
+      "glb": "library/file/idols/hume-agitato/hume-cstm-0181.glb",
+      "glbSize": 13169692,
+      "profileSha256": "f429e029a544db43ef664f488e624442b882942dbb10e63909c4bb7c215e1103",
+      "boneSignature": "16d62d2f4da96e5fc4d6fa8441d4423afb004d34575fafb7d61cb25fed201170",
+      "source": {
+        "body": "mdl_chr_hume-cstm-0181_body",
+        "face": "mdl_chr_hume-base-0000_face",
+        "hair": "mdl_chr_hume-cstm-0181_hair",
+        "shader": "actor-shader",
+        "dependencies": [
+          "shader",
+          "m_fdc"
+        ]
+      }
+    },
+    {
+      "modelKey": "kllj-cstm-0179",
+      "idolId": "kllj",
+      "profileId": "kllj-cstm-0179",
+      "profile": "secondary-motion-profiles/bundle-derived/kllj-cstm-0179.json",
+      "matchGlbHash": true,
+      "glbSha256": "6eae424898ad263169adf561c721bb80dd990ae6e75d766f42c65f54d25571f9",
+      "outfitId": "cstm-0179",
+      "glb": "library/file/idols/kllj-agitato/kllj-cstm-0179.glb",
+      "glbSize": 15769980,
+      "profileSha256": "d4d3dc7f159dfeaa3b818959a753a5bcb21e8d763921f8bdbe0025de4dd2f293",
+      "boneSignature": "fd6e663868ddeea63f5e018fca69ecb8892a6614918ad47567e71d57c4c3c75a",
+      "source": {
+        "body": "mdl_chr_kllj-cstm-0179_body",
+        "face": "mdl_chr_kllj-base-0000_face",
+        "hair": "mdl_chr_kllj-cstm-0179_hair",
+        "shader": "actor-shader",
+        "dependencies": [
+          "shader",
+          "m_fdc"
+        ]
+      }
     }
   ]
 }

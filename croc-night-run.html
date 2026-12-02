@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071014">
+  <meta name="description" content="夜路上，一只戴着耳机的鳄鱼骑上川崎绿跑车。">
+  <title>午夜疾驰 · Kawasaki After Dark</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #071014;
+      --acid: #c6ff38;
+      --paper: #eff4e7;
+      --muted: #899698;
+      --pace: 1;
+      background: var(--night);
+      color: var(--paper);
+      font-family: "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 340px;
+      min-height: 100svh;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 70% 92%, rgb(40 94 74 / 17%), transparent 39%), var(--night);
+    }
+    button { color: inherit; font: inherit; }
+
+    .poster {
+      display: grid;
+      width: min(1600px, 100%);
+      min-height: 100svh;
+      margin-inline: auto;
+      grid-template-rows: 69px minmax(0, 1fr) 57px;
+      padding-inline: clamp(22px, 5.1vw, 84px);
+    }
+    .masthead, .credits { display: flex; align-items: center; justify-content: space-between; }
+    .masthead {
+      position: relative;
+      z-index: 3;
+      gap: 16px;
+      border-bottom: 1px solid rgb(207 222 216 / 12%);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+    .brand-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 15px rgb(198 255 56 / 75%); }
+    .edition { color: #849397; text-align: right; }
+
+    .scene { position: relative; min-height: 0; isolation: isolate; overflow: hidden; }
+    .scene::before {
+      position: absolute;
+      z-index: 1;
+      top: 15%;
+      left: 61%;
+      width: 29%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgb(177 237 83 / 9%);
+      content: "";
+      filter: blur(74px);
+      pointer-events: none;
+    }
+    #artwork { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
+
+    .headline { position: absolute; z-index: 2; top: clamp(69px, 13vh, 135px); left: 1%; pointer-events: none; }
+    .kicker { display: flex; align-items: center; gap: 11px; margin: 0 0 22px; color: var(--acid); font-size: 10px; font-weight: 700; letter-spacing: .25em; }
+    .kicker::before { width: 25px; height: 1px; background: var(--acid); content: ""; }
+    h1 { margin: 0; font-family: "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif; font-size: clamp(48px, 7.25vw, 103px); font-weight: 800; letter-spacing: -.085em; line-height: 1.12; text-wrap: pretty; }
+    h1 span { display: block; }
+    h1 span:last-child { color: var(--acid); }
+    .subhead { margin: 17px 0 0; color: #b2bcba; font-size: clamp(11px, 1.15vw, 15px); letter-spacing: .095em; }
+
+    .speedo {
+      position: absolute;
+      z-index: 2;
+      right: 58px;
+      bottom: 8%;
+      width: 154px;
+      padding: 15px 17px 13px;
+      border: 1px solid rgb(203 225 212 / 19%);
+      background: rgb(5 14 17 / 78%);
+      backdrop-filter: blur(12px);
+    }
+    .speedo-label { color: var(--muted); font-size: 9px; letter-spacing: .2em; }
+    .reading { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; }
+    .reading output { color: var(--acid); font-size: 37px; font-weight: 700; letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .unit { color: #a2aeaa; font-size: 10px; }
+    .pace-control { display: flex; gap: 5px; margin-top: 11px; }
+    .pace-control button {
+      min-width: 36px;
+      padding: 6px 7px;
+      border: 1px solid rgb(203 225 212 / 20%);
+      background: transparent;
+      color: #9ba9a4;
+      font-size: 9px;
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease, color .18s ease;
+    }
+    .pace-control button:hover { border-color: rgb(198 255 56 / 75%); color: var(--paper); }
+    .pace-control button[aria-pressed="true"] { border-color: var(--acid); background: rgb(198 255 56 / 12%); color: var(--acid); }
+    .transport {
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 8%;
+      display: grid;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgb(203 225 212 / 29%);
+      border-radius: 50%;
+      background: #081316;
+      cursor: pointer;
+      transition: border-color .18s ease, transform .18s ease;
+    }
+    .transport:hover { transform: scale(1.06); border-color: var(--acid); }
+    .transport:focus-visible, .pace-control button:focus-visible { outline: 2px solid var(--acid); outline-offset: 4px; }
+    .transport svg { width: 16px; height: 16px; fill: currentColor; }
+    .transport .resume-icon { display: none; }
+    .scene[data-paused="true"] .transport .pause-icon { display: none; }
+    .scene[data-paused="true"] .transport .resume-icon { display: block; }
+
+    .credits { position: relative; z-index: 3; gap: 12px; border-top: 1px solid rgb(207 222 216 / 12%); color: #819097; font-size: 9px; letter-spacing: .14em; }
+    .credits strong { color: #cbd6cd; font-weight: 500; }
+    .credits .route { color: var(--acid); text-align: right; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .city-drift { animation: city-loop calc(25s / var(--pace)) linear infinite; }
+    .fly-left { animation: rush-left calc(7.2s / var(--pace)) linear infinite; }
+    .fly-left-slow { animation: rush-left calc(15s / var(--pace)) linear infinite; }
+    .fly-streak { animation: stretch-left calc(1.1s / var(--pace)) linear infinite; transform-origin: center; }
+    .lane-flow { animation: lane-travel calc(1.35s / var(--pace)) linear infinite; }
+    .wheel-spin { transform-box: fill-box; transform-origin: center; animation: wheel-turn calc(.32s / var(--pace)) linear infinite; }
+    .bike-bob { animation: suspension calc(.31s / var(--pace)) ease-in-out infinite alternate; transform-origin: 1100px 630px; }
+    #rider-tail { transform-box: fill-box; transform-origin: 97% 41%; animation: tail-flick calc(.55s / var(--pace)) ease-in-out infinite alternate; }
+    .lamp-beam { animation: beam-pulse calc(1.1s / var(--pace)) ease-in-out infinite alternate; }
+
+    .scene[data-paused="true"] .city-drift,
+    .scene[data-paused="true"] .fly-left,
+    .scene[data-paused="true"] .fly-left-slow,
+    .scene[data-paused="true"] .fly-streak,
+    .scene[data-paused="true"] .lane-flow,
+    .scene[data-paused="true"] .wheel-spin,
+    .scene[data-paused="true"] .bike-bob,
+    .scene[data-paused="true"] #rider-tail,
+    .scene[data-paused="true"] .lamp-beam { animation-play-state: paused; }
+
+    @keyframes city-loop { to { transform: translateX(-1600px); } }
+    @keyframes rush-left { to { transform: translateX(-600px); } }
+    @keyframes stretch-left { 0% { opacity: 0; transform: translateX(70px) scaleX(.15); } 14% { opacity: .7; } 82% { opacity: .38; } 100% { opacity: 0; transform: translateX(-360px) scaleX(1); } }
+    @keyframes wheel-turn { to { transform: rotate(1turn); } }
+    @keyframes lane-travel { to { stroke-dashoffset: -216px; } }
+    @keyframes suspension { from { transform: translateY(-1px) rotate(-.08deg); } to { transform: translateY(3px) rotate(.1deg); } }
+    @keyframes tail-flick { from { transform: rotate(-2deg); } to { transform: rotate(4deg); } }
+    @keyframes beam-pulse { from { opacity: .61; } to { opacity: .94; } }
+
+    @media (max-height: 660px) and (min-width: 701px) {
+      .poster { grid-template-rows: 52px minmax(0, 1fr) 43px; }
+      .headline { top: 8%; }
+      .kicker { margin-bottom: 12px; }
+      .speedo, .transport { bottom: 5%; }
+    }
+    @media (max-width: 700px) {
+      body { min-height: 100svh; overflow: auto; }
+      .poster { min-height: 100svh; grid-template-rows: 58px minmax(570px, 1fr) 48px; padding-inline: 20px; }
+      .masthead { font-size: 9px; }
+      .edition { max-width: 142px; font-size: 8px; letter-spacing: .1em; }
+      .headline { top: 7%; left: 0; }
+      .kicker { margin-bottom: 14px; font-size: 8px; }
+      h1 { font-size: clamp(52px, 12.7vw, 82px); line-height: 1.06; }
+      .subhead { max-width: 248px; margin-top: 12px; font-size: 11px; line-height: 1.75; }
+      #artwork { top: 21%; left: -102%; width: 232%; height: 80%; }
+      .speedo { right: auto; bottom: 20px; left: 0; width: 136px; padding: 11px 13px 10px; }
+      .reading output { font-size: 31px; }
+      .pace-control { margin-top: 8px; }
+      .transport { right: 0; bottom: 21px; }
+      .credits { font-size: 8px; letter-spacing: .09em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="poster">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>GREENLINE&nbsp; / &nbsp;AFTER HOURS</span></div>
+      <span class="edition">午夜公路&nbsp; · &nbsp;最后一班车已过</span>
+    </header>
+
+    <section class="scene" id="scene" data-paused="false" aria-label="戴着耳机的鳄鱼在夜间公路上骑行川崎绿跑车">
+      <div class="headline">
+        <p class="kicker">午夜疾驰&nbsp; · &nbsp;NO. 006</p>
+        <h1><span>今夜，与风</span><span>并肩超车。</span></h1>
+        <p class="subhead">耳机戴好，绿灯亮了。<br>剩下的交给夜风。</p>
+      </div>
+
+      <svg id="artwork" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="scene-title scene-description">
+        <title id="scene-title">午夜疾驰</title>
+        <desc id="scene-description">一只戴着橙色包耳耳机、穿赛车夹克的鳄鱼趴低身体，骑着川崎绿跑车经过月光下的城市公路。路牌后退、车辐转动、车尾灯亮起。</desc>
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#081318"/><stop offset=".57" stop-color="#101d22"/><stop offset="1" stop-color="#243633"/></linearGradient>
+          <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#182326"/><stop offset=".48" stop-color="#10191d"/><stop offset="1" stop-color="#090f14"/></linearGradient>
+          <radialGradient id="moon"><stop stop-color="#efffc9" stop-opacity=".98"/><stop offset=".23" stop-color="#c8ff63" stop-opacity=".36"/><stop offset="1" stop-color="#b9fb5b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="beam" x1="0" x2="1" y1="0" y2=".1"><stop stop-color="#dfffad" stop-opacity=".74"/><stop offset=".36" stop-color="#cfff75" stop-opacity=".33"/><stop offset="1" stop-color="#c6ff38" stop-opacity="0"/></linearGradient>
+          <linearGradient id="road-ribbon" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c6ff38" stop-opacity="0"/><stop offset="1" stop-color="#c6ff38" stop-opacity=".16"/></linearGradient>
+          <radialGradient id="tire-glow"><stop offset=".57" stop-color="#b7ee35" stop-opacity="0"/><stop offset=".86" stop-color="#c6ff38" stop-opacity=".12"/><stop offset="1" stop-color="#c6ff38" stop-opacity="0"/></radialGradient>
+          <filter id="bloom" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="14"/></filter>
+          <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+          <pattern id="stars" width="157" height="117" patternUnits="userSpaceOnUse">
+            <circle cx="14" cy="24" r="1" fill="#d9efbd" opacity=".65"/><circle cx="74" cy="69" r="1.4" fill="#d9efbd" opacity=".5"/><circle cx="126" cy="37" r=".9" fill="#d9efbd" opacity=".72"/><circle cx="42" cy="102" r=".7" fill="#d9efbd" opacity=".4"/>
+          </pattern>
+          <g id="city-tile">
+            <path d="M0 405V372h65v-94h34v94h43v-55h22v55h78V259h35v113h47v-77h32v77h62v-106h42v106h51v-61h27v61h66v-128h35v128h48v-77h33v77h46v-104h40v104h51v-66h28v66h73v-118h43v118h46v-63h30v63h67v-92h44v92h64v-56h28v56h73v-118h39v118h67v-72h39v72h75v-112h39v112h80V700H0Z" fill="#111d20"/>
+            <path d="M265 281h42v58h-42zm19 0h8v10h-8zm0 17h8v10h-8zm391-18h42v54h-42zm18 0h8v10h-8zm0 17h8v10h-8zm428 15h46v58h-46zm19 0h8v10h-8zm0 17h8v10h-8z" fill="#edbd75" opacity=".52"/>
+            <path d="M479 298h6v9h-6zm13 0h6v9h-6zm346 16h6v9h-6zm13 0h6v9h-6z" fill="#c9ff6b" opacity=".62"/>
+          </g>
+          <g id="lane-mark"><path d="M0 0h6" stroke="#e3e9d5" stroke-width="4" stroke-linecap="round"/></g>
+        </defs>
+
+        <path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+        <path fill="url(#stars)" d="M0 0h1600v480H0z"/>
+        <circle cx="1328" cy="196" r="179" fill="url(#moon)"/>
+        <circle cx="1328" cy="196" r="38" fill="#daeeb0" opacity=".92"/>
+        <circle cx="1342" cy="183" r="37" fill="#142329"/>
+        <g fill="#eff4d0" opacity=".68"><circle cx="1188" cy="129" r="2"/><circle cx="1462" cy="274" r="1.7"/><circle cx="1218" cy="249" r="1.2"/><circle cx="1433" cy="114" r="1"/></g>
+
+        <g class="city-drift"><use href="#city-tile"/><use href="#city-tile" x="1600"/></g>
+        <path d="M0 405h1600" fill="none" stroke="#81934c" stroke-opacity=".3" stroke-width="2"/>
+        <path d="M0 414h1600" fill="none" stroke="#e2bc72" stroke-opacity=".16" stroke-width="2"/>
+        <path d="M0 438C336 414 500 450 800 418s542-22 800 0" fill="none" stroke="#c1ff62" stroke-opacity=".15" stroke-width="7" filter="url(#bloom)"/>
+
+        <path d="M0 420H1600L1600 900H0Z" fill="url(#asphalt)"/>
+        <path d="M0 425H1600" fill="none" stroke="#b3da83" stroke-opacity=".3" stroke-width="3"/>
+        <path d="M734 420L228 900M773 420L502 900M800 420L740 900M836 420L896 900M862 420L1139 900M890 420L1535 900" fill="none" stroke="#c3d0bd" stroke-opacity=".13" stroke-width="3"/>
+        <path d="M800 431L817 900M859 431L1135 900" fill="none" stroke="url(#road-ribbon)" stroke-width="5"/>
+        <g class="lane-flow" fill="none" stroke="#f1e7bd" stroke-linecap="round" stroke-dasharray="18 198 6 124" stroke-dashoffset="0" opacity=".73">
+          <path d="M-300 0h2200" transform="translate(0 524)" stroke-width="3"/>
+          <path d="M-300 0h2200" transform="translate(0 605)" stroke-width="4"/>
+          <path d="M-300 0h2200" transform="translate(0 724)" stroke-width="5"/>
+          <path d="M-300 0h2200" transform="translate(0 869)" stroke-width="6"/>
+        </g>
+        <g class="fly-left" fill="#f1d896" opacity=".74"><circle cx="151" cy="412" r="3"/><circle cx="327" cy="408" r="2.5"/><circle cx="566" cy="416" r="3"/><circle cx="1276" cy="412" r="2.5"/><circle cx="1423" cy="416" r="3"/></g>
+        <g class="fly-streak" fill="none" stroke="#c8ff64" stroke-width="4" opacity=".76"><path d="M166 485h319M476 612h270M153 720h390M1244 488h317M1110 577h410M1323 752h270"/></g>
+        <g class="fly-left-slow" fill="none" stroke="#b8d0c1" stroke-opacity=".24"><path d="M40 529h258m-392 83h245m1006-123h286M1110 681h310M-20 766h430m1046-87h194"/></g>
+
+        <path class="lamp-beam" d="m1368 543 246-83v273l-246-103z" fill="url(#beam)" opacity=".78"/>
+        <ellipse cx="1137" cy="771" rx="338" ry="29" fill="#03080b" opacity=".71"/>
+        <ellipse cx="1318" cy="652" rx="135" ry="135" fill="url(#tire-glow)" opacity=".42"/>
+        <ellipse cx="948" cy="652" rx="135" ry="135" fill="url(#tire-glow)" opacity=".26"/>
+
+        <g class="bike-bob">
+          <g transform="translate(508 140) scale(.82)">
+            <g id="motorcycle" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="bike-tire" x2=".67" y2="1">
+      <stop stop-color="#364455"/><stop offset=".24" stop-color="#182333"/>
+      <stop offset=".72" stop-color="#0c1321"/><stop offset="1" stop-color="#263142"/>
+    </linearGradient>
+    <linearGradient id="bike-metal" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#dcdfca"/><stop offset=".3" stop-color="#899cad"/>
+      <stop offset=".55" stop-color="#384557"/><stop offset=".82" stop-color="#617483"/><stop offset="1" stop-color="#263143"/>
+    </linearGradient>
+    <linearGradient id="bike-green" x2=".46" y2="1">
+      <stop stop-color="#d3ff65"/><stop offset=".39" stop-color="#98ef39"/><stop offset=".75" stop-color="#68bf31"/><stop offset="1" stop-color="#418e38"/>
+    </linearGradient>
+    <g id="bike-spoke">
+      <path d="M-8-7Q-11-27 3-44L22-65 32-61 20-42Q6-24 8-5Z" fill="#3f5262" stroke="#101a2a" stroke-width="2.5"/>
+      <path d="M0-21Q5-42 25-61L28-61Q8-39 4-21Z" fill="#718393"/>
+      <path d="m4-31 1-24-5-11 7 .3 5 13-3 14z" fill="#344757"/>
+    </g>
+    <g id="bike-rim">
+      <circle r="78" fill="none" stroke="#0b1422" stroke-width="32"/>
+      <circle r="80" fill="none" stroke="url(#bike-tire)" stroke-width="24"/>
+      <circle r="88" fill="none" stroke="#384656" stroke-width="1.2"/>
+      <circle r="73" fill="none" stroke="#384553" stroke-width="4"/>
+      <circle r="70" fill="none" stroke="#92db55" stroke-width="2.7"/>
+      <circle r="66.5" fill="none" stroke="#4c606a" stroke-width="2.5"/>
+      <use href="#bike-spoke"/><use href="#bike-spoke" transform="rotate(72)"/>
+      <use href="#bike-spoke" transform="rotate(144)"/><use href="#bike-spoke" transform="rotate(216)"/>
+      <use href="#bike-spoke" transform="rotate(288)"/>
+      <circle r="17" fill="#344853" stroke="#151e2a" stroke-width="4"/>
+      <path d="M-74-41A84 84 0 0 1-49-68M55 65A84 84 0 0 1 29 79" fill="none" stroke="#788b87" stroke-width="1.7"/>
+    </g>
+    <g id="bike-rotor">
+      <circle r="35" fill="none" stroke="#334756" stroke-width="9"/>
+      <path d="M0 0 5-39 10-40 8-8 36-16 40-11 12 1 29 28 24 32 2 9-18 34-24 31-8 5-38-2-37-8-7-4Z" fill="#71838d"/>
+      <circle r="41" fill="none" stroke="url(#bike-metal)" stroke-width="11"/>
+      <circle r="40" fill="none" stroke="#273647" stroke-width="2.6" stroke-dasharray="2.3 9.65"/>
+      <circle r="44" fill="none" stroke="#536572" stroke-width="2" stroke-dasharray="1.7 9.82"/>
+      <circle r="32" fill="none" stroke="#c0b08a" stroke-width="3" stroke-dasharray=".8 24.3"/>
+      <circle r="12.5" fill="#445667" stroke="#152334" stroke-width="2.5"/>
+    </g>
+    <path id="bike-rivet" d="M-2 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0" fill="#b8c9c5" stroke="#344653" stroke-width="1"/>
+  </defs>
+
+  <!-- The tire and rotor share the axle. The caliper mounts to the fork below. -->
+  <g transform="translate(525 640)">
+    <g class="wheel-spin"><use href="#bike-rim"/><use href="#bike-rotor" transform="scale(.73)"/></g>
+    <path d="M-85-35A92 92 0 0 1-23-89" fill="none" stroke="#75838e" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(1002 640)">
+    <g class="wheel-spin"><use href="#bike-rim"/><use href="#bike-rotor"/></g>
+    <path d="M-87-26A92 92 0 0 1-17-90" fill="none" stroke="#7e8d98" stroke-width="2.4"/>
+  </g>
+
+  <!-- Undertail, hugger, tubular subframe, and coil-over. -->
+  <path d="m462 479 114 17 101 30-28 28-83-25-62-18-37-22z" fill="#1d2b3b" stroke="#0b1521" stroke-width="4"/>
+  <path d="m483 500 60 19-18 18-30-8 10-10-22-12z" fill="#202e40" stroke="#0b1521" stroke-width="3"/>
+  <path d="M498 525l28 6-4 5-27-7z" fill="#4b5d6c"/>
+  <path d="M489 545q78-19 130 37l-2 17-24-21q-36-29-101-28z" fill="#243342" stroke="#101a28" stroke-width="3"/>
+  <path d="M498 546q61-12 108 30" fill="none" stroke="#667c82" stroke-width="2"/>
+  <path d="m543 512 66 58 98-44-8-9-87 36-52-46z" fill="#435263" stroke="#111b29" stroke-width="3"/>
+  <path d="m605 550 50 36 44-60" fill="none" stroke="#657780" stroke-width="8"/>
+  <path d="m605 551 50 36 44-60" fill="none" stroke="#283949" stroke-width="4"/>
+  <path d="m648 551-28 48" stroke="#172534" stroke-width="13"/>
+  <path d="m648 550-28 48" stroke="#becbb3" stroke-width="4"/>
+  <path d="m638 552 13 6-18 2 14 6-18 2 14 6-18 2 13 6-17 2 11 5" fill="none" stroke="#b4d651" stroke-width="3.8"/>
+
+  <!-- Near-side swingarm, axle adjuster and chain. -->
+  <path d="M518 639l125-46 59-33 20 14-54 42-139 37-15-5z" fill="#455664" stroke="#0b1521" stroke-width="4"/>
+  <path d="m529 637 114-37 48-27-47 35-110 33z" fill="#83938f"/>
+  <path d="m545 644 111-34 30-18-18 17-120 36z" fill="#263748"/>
+  <path d="m525 632 124-31m-120 50 122-26" fill="none" stroke="#202935" stroke-width="4.5"/>
+  <path d="m525 632 124-31m-120 50 122-26" fill="none" stroke="#8a9797" stroke-width="1.5" stroke-dasharray="2 3"/>
+  <path d="m513 636 25-7 7 10-26 7z" fill="#344555" stroke="#192634" stroke-width="2"/>
+  <circle cx="525" cy="640" r="6.4" fill="#9baca8" stroke="#273b48" stroke-width="2.5"/>
+  <circle cx="525" cy="640" r="2.3" fill="#374858"/>
+
+  <!-- Exhaust can and brushed steel heat shield. -->
+  <path d="M748 650q-20 20-51 5l-68-42" fill="none" stroke="#111a25" stroke-width="21"/>
+  <path d="M748 648q-20 20-51 5l-68-42" fill="none" stroke="url(#bike-metal)" stroke-width="13"/>
+  <path d="m515 551 45 6 84 38 13 15-13 11-41-11-81-40z" fill="#23303e" stroke="#0b1521" stroke-width="4"/>
+  <path d="m533 555 25 5 82 38 8 8-31-2-78-37z" fill="url(#bike-metal)"/>
+  <path d="m545 562 24 9 49 23-10-2-55-23z" fill="#c1c6b7"/>
+  <path d="m563 560-9 17 4 3 11-17m53 20-11 19 5 2 11-19" fill="#28394a"/>
+  <path d="m514 550 14 6 5 15-13-3-10-13z" fill="#485868" stroke="#132133" stroke-width="2.5"/>
+  <path d="m515 554 8 4 3 6-6-2z" fill="#090e18"/>
+
+  <!-- Frame spars and engine visible through the fairing cutout. -->
+  <path d="m689 527 111-32 87 8 11 21-122 54-65 69-47-10-15-32z" fill="#182433" stroke="#0b1521" stroke-width="5"/>
+  <path d="m701 535 105-30 44 4-12 10-111 37-43 54-11-8z" fill="#526575" stroke="#202f41" stroke-width="2"/>
+  <path d="m700 538 102-29 30-1-105 36-31 36z" fill="#84959a"/>
+  <path d="m725 555 38-15 20 5-11 16-39 14z" fill="#27394a"/>
+  <path d="M680 593l26-30 48-9 32 20 2 28-44 44-46-2-33-20z" fill="#2d3c4c" stroke="#101c29" stroke-width="4"/>
+  <path d="m711 564 39-7 17 8-54 12zm3 15 49-12 6 4-54 14zm-1 10 58-15 3 5-56 15z" fill="#5c6e77"/>
+  <circle cx="706" cy="612" r="23" fill="#394957" stroke="#152332" stroke-width="3"/>
+  <circle cx="706" cy="612" r="15.5" fill="#2b3b4b" stroke="#687d82" stroke-width="2"/>
+  <path d="m699 615 5-10 9 3 1 9-9 4z" fill="#4d6270"/>
+  <use href="#bike-rivet" x="697" y="592"/><use href="#bike-rivet" x="724" y="603"/><use href="#bike-rivet" x="715" y="631"/>
+
+  <!-- Gold inverted forks, near-side caliper and brake line. -->
+  <path d="M933 499l76 137" stroke="#111d2b" stroke-width="15"/>
+  <path d="M934 500l47 85" stroke="#926f44" stroke-width="10"/>
+  <path d="M917 487l85 153" stroke="#132031" stroke-width="19"/>
+  <path d="m946 539 55 98" stroke="url(#bike-metal)" stroke-width="10"/>
+  <path d="m920 492 42 75" stroke="#d8ac55" stroke-width="14"/>
+  <path d="m918 490 41 74" stroke="#ffe5a0" stroke-width="3.8"/>
+  <path d="m916 497 14-7m22 76 16-8" stroke="#485363" stroke-width="5.8"/>
+  <path d="m979 611 9-6 20 29-1 12-10 2-11-14z" fill="#4c6170" stroke="#152231" stroke-width="2.5"/>
+  <path d="M918 491q48 37 48 76t6 48" fill="none" stroke="#132031" stroke-width="3.2"/>
+  <path d="m957 610 11-9 10 5 5 11-6 9-11-1z" fill="#9d875e" stroke="#263442" stroke-width="2.6"/>
+  <use href="#bike-rivet" x="967" y="611"/><use href="#bike-rivet" x="973" y="619"/>
+  <circle cx="1002" cy="640" r="6.5" fill="#b7c6c4" stroke="#263949" stroke-width="2.5"/>
+  <circle cx="1002" cy="640" r="2.3" fill="#43535d"/>
+  <path d="M936 582q15-34 52-42 38-7 70 18l16 16-28-13q-49-22-77 4l-11 16-14 9z" fill="url(#bike-green)" stroke="#102126" stroke-width="3.5"/>
+  <path d="m944 581 24-24q21-13 42-13-34 11-47 33l-13 7z" fill="#4a9e38"/>
+  <path d="M971 552q31-18 62-5" fill="none" stroke="#e2ff93" stroke-width="2.1"/>
+
+  <!-- Stepped saddle and folded rear cowl. -->
+  <path d="m461 477 63 5 62 13 57 23 52 3-6 14-55 12-70-22-78-23z" fill="url(#bike-green)" stroke="#0b1724" stroke-width="4"/>
+  <path d="m467 480 72 9 40 10-78-10z" fill="#e7ffb5"/>
+  <path d="m475 489 52 7 65 24 38 16-63-14-67-21z" fill="#4a9e37"/>
+  <path d="m493 500 48 7 19 7-39-5z" fill="#111e2c"/>
+  <path d="m472 492 24 5-6 4-15-3z" fill="#ff7956"/>
+  <path d="m579 495 31 0 32 16 52 2 28-9 17 12-22 15-80 5-30-16z" fill="#142030" stroke="#0b1521" stroke-width="4"/>
+  <path d="m584 496 24 2 34 16 51 2 27-9-2 5-24 10-56-2-27-15z" fill="#405264"/>
+  <path d="m618 509 23 9 51 2" fill="none" stroke="#74848c" stroke-width="1.4"/>
+
+  <!-- Tank with its distinctive slab-sided knee recess. -->
+  <path d="m690 524 24-23q15-18 38-24l25-6 25 4 42 21 21 23-25 26-96 22-42-20z" fill="url(#bike-green)" stroke="#0c1a23" stroke-width="4.5"/>
+  <path d="m709 511 20-21 26-10 23-5 21 3 26 13-39-5-39 3z" fill="#dfff94"/>
+  <path d="m706 524 40-25 29-2-12 13-5 27-29 16-24-11z" fill="#172738"/>
+  <path d="m713 524 37-20 18-2-12 8-23 4-18 15z" fill="#4a6065"/>
+  <path d="m758 540 13-25 32-16 34 3-33 11-15 21z" fill="#74cb38"/>
+  <path d="m774 475 13-3 11 4-17 2z" fill="#728280" stroke="#2c4540" stroke-width="1.3"/>
+
+  <!-- Full fairing: crisp aero planes and a deep radiator intake. -->
+  <path d="m700 648 35-25 20-47 22-27 51-25 54-20 47-7 70 2 39 17-14 26-59 15-42 25-26 47-37 48-127 3-40-14z" fill="#1e2d40" stroke="#0b1521" stroke-width="5"/>
+  <path d="m697 648 48 2 58-21 53-76 31-18 70-12-24 38-34 57-41 57-128 1-40-15z" fill="#273a4d"/>
+  <path d="m702 655 45 5 73-20 34-29-33 41-61 16-42-4z" fill="#53646c"/>
+  <path d="m726 670 54 1 70-13 26-24-23 36-119 4z" fill="#7aab58"/>
+  <path d="m768 574 18-30 88-40 69-8 74 9 24 10-10 21-56 11-54 28-27 46-41 31-72 11 38-27 17-31-81 25-24 14z" fill="url(#bike-green)" stroke="#142524" stroke-width="3.5"/>
+  <path d="m786 547 89-39 63-8 65 6-50 1-73 8z" fill="#deff94"/>
+  <path d="m769 573 57-39 45-14-31 15-42 33-28 29-14 6z" fill="#78c73e"/>
+  <path d="m778 589 38-34 41-17-28 19-27 23z" fill="#b9f354"/>
+  <path d="m969 543-61 34-29 46-30 22-38 8 36-25 21-41 44-31z" fill="#4da63b"/>
+  <path d="m783 610 69-23-9 10-60 22-20 12z" fill="#263849"/>
+  <path d="m777 622 61-21-8 9-64 24z" fill="#384c56"/>
+  <path d="m816 638 22-20 15-22 9-2-14 28-34 21-25 6z" fill="#4eac3a"/>
+  <path d="m893 538 36-16 37-4-24 10-32 16-26 23z" fill="#1c3039"/>
+  <path d="m924 532 24-10 12-1-20 9z" fill="#546765"/>
+  <g transform="translate(790 586) skewY(-10) skewX(-10)" fill="#15242a" stroke="none">
+    <text font-family="Arial Black, Arial, sans-serif" font-size="21.5" font-weight="900" letter-spacing="-1.1">Kawasaki</text>
+  </g>
+  <path d="m848 662 18-7 12-11-14 18-16 4zm-10 4 5-1 1-3-5 1z" fill="#c2e991"/>
+  <use href="#bike-rivet" x="783" y="563"/><use href="#bike-rivet" x="894" y="589"/><use href="#bike-rivet" x="861" y="639"/>
+
+  <!-- Screen, ram-air duct, mirror, glove grip and white split headlamp. -->
+  <path d="M879 491l-9-43q26 3 51 20l41 28-29 12z" fill="#44667a" fill-opacity=".88" stroke="#10212f" stroke-width="3.8"/>
+  <path d="m875 453 13 30 42 11-23-16z" fill="#799ca7" opacity=".72"/>
+  <path d="M875 451q22 3 42 17l34 24" fill="none" stroke="#bbd5cf" stroke-width="2"/>
+  <path d="M883 486q20-2 44 5l33 6-33 11-43-11z" fill="#152537" stroke="#14212d" stroke-width="2.5"/>
+  <path d="m900 493 39 9 26-10 35 5 39 16-21 7-43-10-45 4-51 15-32 7z" fill="url(#bike-green)" stroke="#11212a" stroke-width="3.5"/>
+  <path d="m937 506 29-10 32 3 24 9-44-5z" fill="#efffb4"/>
+  <path d="m948 515 29-9 34 5 27 3-11 10-34 1z" fill="#192e39" stroke="#172530" stroke-width="2.7"/>
+  <path d="m978 510 28 4 26 2-8 5-24-2z" fill="#bcfff4"/>
+  <path d="m991 513 17 2 22 2-7 2-18-2z" fill="#ffffe9"/>
+  <path d="m993 527 35-2-4 9-40 8 14-7-16 1z" fill="#4a9b3a"/>
+  <path d="m890 493 14-24 5-16" fill="none" stroke="#142432" stroke-width="5"/>
+  <path d="m904 458 5-13 22-6 8 2-7 8-18 10z" fill="#213449" stroke="#101d2c" stroke-width="2.4"/>
+  <path d="m913 447 17-5 5 0-6 3-15 5z" fill="#718c95"/>
+  <path d="m883 497-7-8-18-1" fill="none" stroke="#112132" stroke-width="8"/>
+  <path d="m859 488 15 1" fill="none" stroke="#556673" stroke-width="5"/>
+  <path d="M850 490q9 10 28 11" fill="none" stroke="#9caca7" stroke-width="2.9"/>
+  <path d="m650 596 33-10-7 28-15 4z" fill="#5e7280" stroke="#263747" stroke-width="2.8"/>
+  <path d="m660 611 12-17 6-2-7 17z" fill="#273b4d"/>
+  <path d="m650 613 18-1" fill="none" stroke="#243444" stroke-width="6"/>
+  <path d="m649 611 15-1" fill="none" stroke="#a3b1aa" stroke-width="2.7"/>
+</g>
+            <g id="rider" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="rider-skin" x1="0" y1="0" x2=".42" y2="1">
+      <stop stop-color="#c0e79a"/><stop offset=".42" stop-color="#86c98a"/><stop offset="1" stop-color="#448b78"/>
+    </linearGradient>
+    <linearGradient id="rider-phones" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffce82"/><stop offset=".35" stop-color="#ff9a52"/><stop offset="1" stop-color="#dd554b"/>
+    </linearGradient>
+    <linearGradient id="rider-jacket" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#465369"/><stop offset=".44" stop-color="#263549"/><stop offset="1" stop-color="#152134"/>
+    </linearGradient>
+  </defs>
+  <!-- Tail: a continuous taper from the seat to the tip. -->
+  <g id="rider-tail">
+    <path d="M644 477C600 479 570 491 539 487C493 482 474 458 438 444C404 431 382 437 351 427C368 450 396 452 421 464C472 490 482 511 529 522C567 531 611 519 647 514Z" fill="url(#rider-skin)" stroke="#101e2a" stroke-width="4"/>
+    <path d="M353 429C382 447 403 447 426 458C475 477 500 511 542 515C568 519 604 510 624 504L642 515C605 522 568 531 533 522C485 513 469 488 422 467C391 453 368 449 353 429Z" fill="#c5d69f"/>
+    <path d="M387 437l-3-6 13 8 2-8 13 11 3-8 16 13 5-9 15 15 7-8 14 17 10-6 12 18 13-7 7 16 16-7 5 13 18-10 5 11 19-12 2 9 20-11" fill="#638f75" stroke="#152b32" stroke-width="2.4"/>
+    <path d="M422 444l12 13m13-3 13 16m14-3 13 18m15-3 12 16m16-10 9 11m17-10 7 9m20-12 5 8" fill="none" stroke="#498674" stroke-width="3"/>
+    <path d="M460 476l3-2m10 9 4-3m10 11 5-4m10 12 4-5m11 10 5-5m12 9 5-5m12 6 4-5m12 4 3-4" fill="none" stroke="#90ac8b" stroke-width="1.8"/>
+  </g>
+  <!-- The far boot is visible just below the thigh. -->
+  <path d="M644 490Q675 493 713 512Q735 525 730 540L683 591L671 603L638 602L643 593L659 587L686 545Q654 549 624 532Z" fill="#182332" stroke="#0b1521" stroke-width="4.5"/>
+  <path d="M655 587l26 3 8 9 14 5 2 6-44-1-16-6Z" fill="#293349" stroke="#0b1521" stroke-width="3"/>
+  <!-- Hips and bent near leg; the lower shin follows the rearset. -->
+  <path d="M628 483Q651 479 680 494C704 505 736 506 747 522Q753 531 747 543L690 590L677 605L652 595L656 582L700 536C678 539 661 536 637 530Q615 525 618 508Z" fill="url(#rider-jacket)" stroke="#0b1521" stroke-width="5"/>
+  <path d="M638 491Q669 496 689 508L722 513 739 522 728 530 698 523 666 522 628 513Z" fill="#445266"/>
+  <path d="M643 496l21 4 25 15 28 3-6 4-25-2-25-14-21-4Z" fill="#b5c9b7"/>
+  <path d="M727 518q18-1 19 12l-8 12-13-2-8-8z" fill="#242b39" stroke="#101927" stroke-width="2.3"/>
+  <path d="M733 523l7-1 2 3-10 12-7-2z" fill="#596172"/>
+  <path d="M715 542l12 3-33 29-10 2z" fill="#394454"/>
+  <path d="M676 566l12 10m-16-5 12 10m-17-5 12 10" fill="none" stroke="#667284" stroke-width="2"/>
+  <path d="M662 574l24 12-10 15 9 4 16 3q8 1 9 8q-19 5-41-1l-22-4-8-11 13-17z" fill="#182231" stroke="#0b1521" stroke-width="4"/>
+  <path d="M655 584l18 8-5 8-17-6zm22 18 18 5-9 2-15-3z" fill="#738084"/>
+  <path d="M655 582l6-6 21 10-3 4z" fill="#fa9157"/>
+  <path d="M642 602l10 5 19 4q20 5 36 2l1 3q-19 5-37 0l-24-5z" fill="#9aab9c"/>
+  <path d="M652 597l8 3m9-4 5 2" fill="none" stroke="#d5d4b6" stroke-width="1.8"/>
+  <!-- Far sleeve, above the knee and below the neck. -->
+  <path d="M728 387Q745 387 760 405L795 448L848 468L863 475L855 488L784 470Q778 468 773 463L727 423Z" fill="#263647" stroke="#0d1825" stroke-width="4"/>
+  <path d="M768 427l25 26 52 17-2 5-55-14z" fill="#718684"/>
+  <path d="M844 466l14 1 21 8 3 6-5 5-12-3-14 2-9-8z" fill="#26313a" stroke="#101a25" stroke-width="3"/>
+  <!-- A visible throat connects the jaw to the jacket collar. -->
+  <path d="M715 344Q748 347 776 368L789 391Q765 391 747 409L722 428L694 409L701 380Z" fill="url(#rider-skin)" stroke="#0b2028" stroke-width="4.5"/>
+  <path d="M729 370l42 11 8 10-23 8-24 22-13-16z" fill="#557f6e"/>
+  <path d="M722 388l13 5m-19 4 12 4" stroke="#a6c98f" stroke-width="2.3"/>
+  <!-- Leather jacket: reflective race stripe, stitched kidney panel and gussets. -->
+  <path d="M706 378Q715 376 725 382L744 396Q746 409 735 426C716 447 705 464 693 495L679 509Q650 510 615 495L614 488C622 466 627 450 639 429C653 407 674 394 693 388Z" fill="url(#rider-jacket)" stroke="#0b1521" stroke-width="5"/>
+  <path d="M614 491q11-38 33-68q14-17 45-32l10 4q-22 12-45 36l-20 31-11 34z" fill="#546474"/>
+  <path d="M629 455q16-38 56-59l9 2q-30 19-47 41l-13 21z" fill="#d4dbc2"/>
+  <path d="M630 453q16-36 52-56l5-1q-30 21-48 47l-7 13z" fill="#f5a566"/>
+  <path d="M637 466l16-18 26-8-24 16-20 28zm38 14 26-30-12 41-12 13-24-4z" fill="#192435"/>
+  <path d="M640 470q16-15 30-16m-33 24q12-11 22-13" fill="none" stroke="#536070" stroke-width="1.7"/>
+  <path d="M613 485q35 18 70 13l-6 12q-31 3-65-13z" fill="#192433" stroke="#101b28" stroke-width="3"/>
+  <path d="M619 491q25 11 48 12m-3-4-1 7" fill="none" stroke="#718180" stroke-width="2"/>
+  <path d="M687 392l13-15 7-8 22 15 12 10-12 9-11-7-13-12-9 13Z" fill="#2b3949" stroke="#111f2a" stroke-width="3.2"/>
+  <path d="M703 376l22 19 7 2" fill="none" stroke="#d9d6ba" stroke-width="2"/>
+  <!-- Streamlined near sleeve and leather gauntlet over the grip. -->
+  <path d="M713 397Q727 387 742 401C755 413 765 435 779 451L795 461L840 471L852 475L850 491L834 495L784 483Q771 480 760 469L727 440L709 421Q702 408 713 397Z" fill="url(#rider-jacket)" stroke="#0b1521" stroke-width="4.5"/>
+  <path d="M711 399q11-9 22-3l15 14 6 14-7 1-12-13-19-6z" fill="#697879"/>
+  <path d="M716 398q13-5 21 4l10 9-4 4-13-9-15-4z" fill="#e9dcb5"/>
+  <path d="M750 426l23 29 21 13 41 9-1 5-44-9-22-13z" fill="#9faaab"/>
+  <path d="M756 440l17 18 15 10-10-2-13-10z" fill="#ff985a"/>
+  <path d="M768 466l15 4 10 9-14-3z" fill="#141f2a"/>
+  <path d="M729 421l6 6m-4-2 6 6m-4-2 6 6" fill="none" stroke="#556274" stroke-width="1.6"/>
+  <path d="M834 469l13 2 9 4 8-1 8 5 8 4 3 6q-1 4-5 3l-7-4-2 5-8 1-7-3-9 3-14-6z" fill="#252f3b" stroke="#0c1722" stroke-width="3.4"/>
+  <path d="M838 474l8 2-3 12-8-3zm15 3 7 1 6 4-3 4-6-4-7-1z" fill="#82908b"/>
+  <path d="M869 480l9 5m-12-1 8 5m-12-2 6 4" fill="none" stroke="#586972" stroke-width="2"/>
+  <!-- Crocodilian profile: raised brow, nasal boss, notched tooth line. -->
+  <path d="M700 350Q685 330 699 309Q712 290 742 294L754 297Q766 278 784 284Q797 287 800 306L816 319Q840 335 874 335Q892 335 904 324Q912 319 919 326Q927 330 924 341Q934 345 933 357Q932 372 919 379L899 387L824 397Q790 404 766 396Q738 391 722 374L709 368Z" fill="url(#rider-skin)" stroke="#10232b" stroke-width="4.8"/>
+  <path d="M699 328Q697 307 719 299Q738 292 754 302L760 297Q773 281 783 287L789 291Q771 289 764 306L755 312Q726 302 710 316z" fill="#c5e69e"/>
+  <path d="M704 350q12 9 28 8l28-9 16 1-10 9-33 12 16 9q-31-6-45-30z" fill="#568e76"/>
+  <path d="M750 366q11 12 27 15q31 6 68-2l66-13 19-12q2 16-11 25q-28 15-81 21q-57 12-81-8l-17-13z" fill="#e1dca9" stroke="#233c3b" stroke-width="2.8"/>
+  <path d="M760 385q24 17 64 11l59-10 37-11q-25 13-76 21q-51 11-76-1z" fill="#9eae8c"/>
+  <path d="M750 363Q773 379 803 377Q857 374 905 361Q922 357 929 349L926 361Q911 375 879 379L819 390Q780 397 763 380Z" fill="#453b40" stroke="#20363a" stroke-width="2.8"/>
+  <path d="M781 384q29 6 52 1l23-3q-33 12-64 8z" fill="#d78071"/>
+  <path d="M773 374l5 9 4-7m8 1 6 10 5-10m10-1 6 9 5-10m8-1 6 7 5-9m9-1 6 9 4-11m9-1 6 7 4-9m8-2 6 8 4-10m8-2 5 6 4-10" fill="#faf0cf" stroke="#3c4541" stroke-width="1.25"/>
+  <path d="M801 391l4-6 5 5m21-3 4-5 4 4m26-8 4-5 4 4m18-5 2-5 4 3" fill="#f4e8c8"/>
+  <path d="M744 361q6 5 12 6m-7-3q8 1 13-1" fill="none" stroke="#436f61" stroke-width="2.2"/>
+  <!-- Green relief shapes give the long snout a clear upper plane. -->
+  <path d="M797 313q23 15 50 22l34 3q14-1 24-9l10-3q-9 10-20 14l-23 4-41-3-26-10z" fill="#b1d899"/>
+  <path d="M811 347q40 12 72 4l25-6-11 9-36 8-35-3z" fill="#74aa85"/>
+  <path d="M804 355q11 7 25 8m13 1 16-1" fill="none" stroke="#8abb90" stroke-width="2"/>
+  <path d="M901 337q6-9 13-6q5 2 3 5l-4 3-8 1z" fill="#385e55"/>
+  <path d="M905 333q4-4 8-2" fill="none" stroke="#d5e7ad" stroke-width="2"/>
+  <path d="M925 344q4 3 3 7l-3 3-2-5z" fill="#3e6a5f"/>
+  <!-- The iris points down the road, tucked below a determined brow. -->
+  <path d="M757 315Q764 297 778 296Q791 297 797 311L798 316Q781 323 763 322Z" fill="#65a377"/>
+  <path d="M758 315q14-14 33-6l7 6q-13 12-28 10l-9-4z" fill="#f5e5a9" stroke="#253d40" stroke-width="2.8"/>
+  <path d="M779 307q8-1 13 2l4 6q-6 9-14 9q-6-6-3-17z" fill="#ecab56"/>
+  <path d="M785 309q4-2 6 1l1 7-5 6-2-6z" fill="#182a31"/>
+  <circle cx="790.1" cy="311.5" r="2.1" fill="#fff5dc"/>
+  <path d="M756 315q14-14 31-9l10 6" fill="none" stroke="#294d49" stroke-width="4.3"/>
+  <path d="M761 310q8-9 18-10m-11 28q12 6 25-1" fill="none" stroke="#b3d99a" stroke-width="2"/>
+  <g fill="#4c8d78">
+    <path d="M742 336l5-3 4 3-4 3zm10 4 4-3 4 2-4 3zm10-4 4-3 3 2-4 3zm-14 9 3-2 3 2-3 2zm31-5 3-2 3 1-3 3z"/>
+    <ellipse cx="866" cy="348" rx="2.2" ry="1.3"/><ellipse cx="876" cy="346" rx="1.8" ry="1.15"/><ellipse cx="890" cy="343.5" rx="1.7" ry="1.1"/>
+  </g>
+  <path d="M782 395l2-4m11 6 1-4m12 3 1-3m13 1 1-3m13 1 1-3m14 0 1-3m13 0v-2" fill="none" stroke="#a0a98a" stroke-width="1.35"/>
+  <!-- Over-ear headphones: padded arch, yoke, offset ear cushion and orange cup. -->
+  <path d="M697 339Q683 303 704 284Q722 268 744 274Q762 278 771 289" fill="none" stroke="#0c1b29" stroke-width="14"/>
+  <path d="M694 328Q687 303 705 286Q724 269 746 277L762 284" fill="none" stroke="url(#rider-phones)" stroke-width="8.5"/>
+  <path d="M696 307q4-17 21-25q15-7 28-3" fill="none" stroke="#ffd995" stroke-width="2.4"/>
+  <path d="M703 292q19-19 43-11" fill="none" stroke="#542f39" stroke-width="2"/>
+  <path d="M692 308l-4 16 2 13 7 1 3-17 4-14z" fill="#bbc2b5" stroke="#172737" stroke-width="2.6"/>
+  <path d="M696 337q3-20 18-24q13-2 21 12l3 19q-2 17-16 22q-14 2-23-10z" fill="#293541" stroke="#11202b" stroke-width="3.8"/>
+  <g transform="rotate(-15 705 340)">
+    <rect x="684" y="313" width="39" height="53" rx="17" fill="url(#rider-phones)" stroke="#122432" stroke-width="3.8"/>
+    <rect x="687.5" y="317" width="31" height="44" rx="13.5" fill="none" stroke="#ffd88e" stroke-width="1.8"/>
+    <rect x="691" y="321" width="25" height="37" rx="11" fill="#da6c48" stroke="#9e5046" stroke-width="1.5"/>
+    <path d="M696 339v4m4-8v11m4-14v16m4-12v8m4-6v4" fill="none" stroke="#ffe7b1" stroke-width="1.8"/>
+    <path d="M695 320q7-3 13-1" fill="none" stroke="#ffe6ae" stroke-width="2.3"/>
+  </g>
+  <path d="M698 363l1 7 5 3 4-4-1-6Z" fill="#243444" stroke="#12222d" stroke-width="2"/>
+  <path id="rider-cable" d="M704 371C700 389 670 393 673 411Q675 420 688 417" fill="none" stroke="#111e2a" stroke-width="3.7"/>
+  <path d="M704 372q-2 10-10 15" fill="none" stroke="#e18c62" stroke-width="1.7"/>
+</g>
+          </g>
+        </g>
+        <g fill="#c6ff38" opacity=".8"><circle cx="1084" cy="697" r="3"/><circle cx="1277" cy="729" r="2.5"/><circle cx="1002" cy="722" r="2"/><circle cx="1360" cy="585" r="1.8"/></g>
+      </svg>
+
+      <aside class="speedo" aria-label="调整道路疾驰的动画速度">
+        <span class="speedo-label">GROUND SPEED</span>
+        <div class="reading"><output id="speed-reading" aria-live="polite">220</output><span class="unit">km/h</span></div>
+        <div class="pace-control" role="group" aria-label="选择动画速度">
+          <button type="button" data-pace="0.68" data-speed="138" aria-pressed="false" aria-label="慢速">SLOW</button>
+          <button type="button" data-pace="1" data-speed="220" aria-pressed="true" aria-label="标准速度">RIDE</button>
+          <button type="button" data-pace="1.38" data-speed="304" aria-pressed="false" aria-label="高速">PUSH</button>
+        </div>
+      </aside>
+      <button class="transport" id="transport" type="button" aria-label="暂停动画" aria-pressed="false">
+        <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm7 0h4v14h-4z"/></svg>
+        <svg class="resume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>
+      </button>
+    </section>
+
+    <footer class="credits"><span><strong>绿灯之后</strong>&nbsp; 一路顺风</span><span class="route">KAWASAKI&nbsp; / &nbsp;MIDNIGHT RUNNER</span></footer>
+    <p class="sr-only" id="motion-status" aria-live="polite">动画播放中</p>
+  </main>
+  <script>
+    const scene = document.getElementById("scene");
+    const transport = document.getElementById("transport");
+    const motionStatus = document.getElementById("motion-status");
+    const speedReading = document.getElementById("speed-reading");
+    const paceButtons = document.querySelectorAll("[data-pace]");
+
+    transport.addEventListener("click", function () {
+      const paused = scene.dataset.paused !== "true";
+      scene.dataset.paused = String(paused);
+      transport.setAttribute("aria-pressed", String(paused));
+      transport.setAttribute("aria-label", paused ? "继续动画" : "暂停动画");
+      motionStatus.textContent = paused ? "动画已暂停" : "动画播放中";
+    });
+
+    paceButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        scene.style.setProperty("--pace", button.dataset.pace);
+        speedReading.value = button.dataset.speed;
+        speedReading.textContent = button.dataset.speed;
+        paceButtons.forEach(function (option) {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+      });
+    });
+  </script>
+</body>
+</html>

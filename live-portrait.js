@@ -16,15 +16,16 @@ import {
     sortPlaylistByCatalog,
 } from './core.js?v=20261011-stage-cue-rules-v4';
 import { idolAssetUrls, motionAssetUrls, motionAvailability } from './library-client.js?v=20261017-browser-cache-v1';
-import { idolCostumeVariant, resolveBeatCostume } from './beat-costumes.js?v=20261113-hkne-onsen-v1';
-import { GAKUMAS_TEXTURE_KINDS, GAKUMAS_ACTIVE_TEXTURE_KINDS, selectMaterialTextures, setTextureColorSpace, textureDescriptor, textureUsesColorSpace } from './gakumas-materials.js?v=20261105-face-layer-off-v1';
-import { injectActorShader } from './gakumas-shader.js?v=20261109-actor-light-v3';
-import { actorStencilState, classifyActorPass, placeCharacterShadowLight, shouldCastCharacterShadow, shouldReceiveCharacterShadow } from './gakumas-passes.js?v=20261024-crowd-budget-v1';
-import { HairCoverStage } from './gakumas-hair-cover.js?v=20261109-actor-light-v3';
-import { ACTOR_ADDITIONAL_LIGHTS, GAKUMAS_LOOK, actorEnvironmentSample, actorScenePoint, applyGakumasLookUniforms, applySceneActorUniforms, createActorRoomUniforms, createGakumasLookUniformValues, matcapKeyDirection } from './gakumas-look.js?v=20261115-lamp-taa-v3';
+import { idolCostumeVariant, resolveBeatCostume } from './beat-costumes.js?v=20261123-outfits';
+import { GAKUMAS_TEXTURE_KINDS, GAKUMAS_ACTIVE_TEXTURE_KINDS, materialSpecularScale, selectMaterialTextures, setTextureColorSpace, textureDescriptor, textureUsesColorSpace } from './gakumas-materials.js?v=20261201-ttmr-solo1-rampadd';
+import { injectActorShader } from './gakumas-shader.js?v=20261202-def-smoothness';
+import { actorStencilState, classifyActorPass, placeCharacterShadowLight, shouldCastCharacterShadow, shouldReceiveCharacterShadow } from './gakumas-passes.js?v=20261123-hand-over-eyes';
+import { HairCoverStage } from './gakumas-hair-cover.js?v=20261202-def-smoothness';
+import { ACTOR_ADDITIONAL_LIGHTS, GAKUMAS_LOOK, actorEnvironmentSample, actorScenePoint, applyGakumasLookUniforms, applySceneActorUniforms, createActorRoomUniforms, createGakumasLookUniformValues, matcapKeyDirection } from './gakumas-look.js?v=20261123-glow';
 import { aaLevel } from './gakumas-aa.js?v=20261105-aa-level-v1';
-import { setCaptureMotionBlur } from './gakumas-post.js?v=20261115-lamp-taa-v3';
-import { StageRenderer } from './stage-renderer.js?v=20261115-lamp-taa-v3';
+import { setCaptureMotionBlur } from './gakumas-post.js?v=20261123-bloom-square';
+import { StageRenderer } from './stage-renderer.js?v=20261123-glow';
+import { rendererLogicalSize } from './stage-renderer-core.js?v=20261118-live-export-v2';
 import { motionFromPositions } from './gakumas-taa-motion.js?v=20261027-motion-aware-taa-v1';
 import { backgroundDepthBlur, backgroundPanAmount, stagePlateCover, zoomPlateCover } from './beat-player-core.js?v=20261110-hkne-3d-v1';
 import { hasGakumasVertexColorAttribute } from './gakumas-outline.js?v=20260909-outline1';
@@ -40,19 +41,28 @@ import { parsePortraitCue, selectPortraitPerformance, portraitPerformanceCandida
 import { StageAttentionController } from './stage-attention.js?v=20261103-adopt-base-v1';
 import { bindVisemeMorphs } from './dialogue-intent.js?v=20261011-emotion-cue-labels-v2';
 import { applyTalkMouthProfile, selectTalkMouthProfile, talkArticulationFromPhase } from './tts-lip-sync.js?v=20261107-surprise-mouth-v1';
-import { SceneDirector } from './scene-director.js?v=beat-action-keep-v1';
+import { SceneDirector } from './scene-director.js?v=20261202-live-merge';
 import { portraitCrowdBudget } from './portrait-crowd-budget.js?v=20261024-crowd-budget-v1';
 import { configureGlbAnimationTarget, detectLivePortraitFormat } from './live-portrait-model.js';
 import { bindGlbMorphTracks } from './glb-morph-tracks.js?v=20260929-face-primitives-v1';
 import { SecondaryMotion, applyHairRestRotationRebase, rebaseHairAnimationTracks, refreshRestInverseBinds } from './gakumas-secondary-motion.js?v=20261102-krnh-sleeve-gravity-v1';
 import { SecondaryMotionProxy, physicsLead, physicsWorkerSupported } from './secondary-motion-proxy.js?v=20261106-physics-worker-v1';
 import { FacialEffectsStage } from './facial-effects-stage.js?v=20261017-browser-cache-v1';
-import { loadResourceLibrary } from './asset-runtime.js?v=20261114-manifest-fix-v1';
+import { loadResourceLibrary } from './asset-runtime.js?v=20261202-secondary-profiles';
+import { hashModelBytes, readSecondaryMotionProfile, secondaryMotionProfileForModel, verifiedModelHash } from './secondary-motion-profile.js?v=20261119-agitato';
 import { filterPreferredSitItems } from './seated-posture.js?v=20261027-seated-rollback-v1';
 import { createPerformanceBucket, recordPerformanceSample, snapshotPerformanceBucket } from './performance-monitor-core.js?v=20261030-perf-diagnostic-v2';
 import { phonePropForIdol, propVisibilityForCue, resolvePropAnchorName } from './stage-props.js';
-import { collectSceneTextures, downscaleTextureSources } from './portrait-texture-budget.js?v=20261115-game-bloom-v2';
+import { collectSceneTextures, downscaleTextureSources, PORTRAIT_TEXTURE_MAX_DIMENSION, shareDuplicateTextureSources } from './portrait-texture-budget.js?v=20261117-live-vram-v1';
 import { collectPostTargets, estimateImageTextureBytes, estimateRendererResources } from './gpu-resource-estimator.js?v=20261115-game-bloom-v2';
+
+/** A caller's light (see LivePortraitRuntime.setLightOverride) onto one material. */
+function applyLightOverride(uniforms, light) {
+    if (light.keyColor && uniforms.gkLightColor) uniforms.gkLightColor.value.setRGB(light.keyColor[0], light.keyColor[1], light.keyColor[2]);
+    if (Number.isFinite(light.keyStrength) && uniforms.gkLightStrength) uniforms.gkLightStrength.value = light.keyStrength;
+    if (light.rimColor && uniforms.gkRimColor) uniforms.gkRimColor.value.setRGB(light.rimColor[0], light.rimColor[1], light.rimColor[2]);
+    if (Number.isFinite(light.rimStrength) && uniforms.gkRimStrength) uniforms.gkRimStrength.value = light.rimStrength;
+}
 
 function portraitMotionLoops(item) {
     const family = item?.family || item?.catalog?.family || '';
@@ -79,14 +89,14 @@ export {
     shouldShowLivePortrait,
 };
 
-const LIBRARY_JSON = './library.json?v=20261113-hkne-onsen-v1';
+const LIBRARY_JSON = './library.json?v=20261119-agitato';
 const MOTION_MAP_JSON = './gakumas-motion-map.json?v=20261111-hkne-motions-v1';
 const PRESENTATION_BUFFER_RELEASE_DELAY_MS = 8000;
 const GPU_TEXTURE_RELEASE_DELAY_MS = 20000;
 const STAGE_ASSET_ROOT = new URL('./', import.meta.url);
 const SECONDARY_MOTION_JSON = new URL('gakumas-secondary-motion.json?v=20261002-secondary-motion-v25-kcna-native-skirt', STAGE_ASSET_ROOT).href;
-const SECONDARY_MOTION_MANIFEST = new URL('secondary-motion-manifest.json?v=20261113-hkne-onsen-v1', STAGE_ASSET_ROOT).href;
-const SECONDARY_PROFILE_VERSION = '20261109-ssmk-collision-restore-v1';
+const SECONDARY_MOTION_MANIFEST = new URL('secondary-motion-manifest.json?v=20261119-agitato', STAGE_ASSET_ROOT).href;
+const SECONDARY_PROFILE_VERSION = '20261201-ttmr-solo1-lskirt-hem';
 const secondaryMotionTables = new Map();
 
 // One worker per actor. Module workers must be same-origin, so when the stage
@@ -122,24 +132,27 @@ function modelVariantKey(name) {
         .toLowerCase();
 }
 
-function secondaryMotionReady(profileKey, fallbackId = '', resources = null) {
+function secondaryMotionReady(profileKey, fallbackId = '', resources = null, modelUrl = '', importedHash = '') {
     if (resources) {
-        const entry = resources.manifest.profiles.find(item => item.modelKey === profileKey || item.aliases?.includes(profileKey));
+        const entry = secondaryMotionProfileForModel(resources.manifest.profiles, profileKey, verifiedModelHash(resources, modelUrl));
         const profilePath = entry?.profile || `secondary-motion-profiles/${fallbackId || profileKey}.json`;
-        return resources.fetch(new URL(`${profilePath}?v=${SECONDARY_PROFILE_VERSION}`, STAGE_ASSET_ROOT).href).then(response => response.json());
+        return resources.fetch(new URL(profilePath, STAGE_ASSET_ROOT).href).then(response => readSecondaryMotionProfile(response, entry));
     }
-    const key = profileKey || fallbackId || 'fallback';
+    const key = importedHash || profileKey || fallbackId || 'fallback';
     if (secondaryMotionTables.has(key)) return secondaryMotionTables.get(key);
     const request = fetch(SECONDARY_MOTION_MANIFEST)
         .then(response => response.ok ? response.json() : null)
         .catch(() => null)
         .then(manifest => {
-            const entry = manifest?.models?.find(item =>
-                item?.modelKey === profileKey || item?.aliases?.includes(profileKey));
+            const entry = secondaryMotionProfileForModel(manifest?.models, profileKey, importedHash);
+            if (importedHash && !entry?.matchGlbHash) throw new Error('Agitato GLB 与二次运动清单不匹配');
             const profilePath = entry?.profile
                 ? String(entry.profile).replace(/^\.\//, '')
                 : `secondary-motion-profiles/${encodeURIComponent(fallbackId || profileKey || 'fktn')}.json`;
             const profileUrl = new URL(`${profilePath}?v=${SECONDARY_PROFILE_VERSION}`, STAGE_ASSET_ROOT).href;
+            if (entry?.matchGlbHash) {
+                return fetch(profileUrl).then(response => readSecondaryMotionProfile(response, entry));
+            }
             return fetch(profileUrl)
                 .then(response => response.ok ? response.json() : fetch(SECONDARY_MOTION_JSON).then(fallback => {
                     if (!fallback.ok) throw new Error(fallback.statusText);
@@ -326,6 +339,10 @@ export class LivePortraitRuntime {
     constructor(canvas, options = {}) {
         this.canvas = canvas || null;
         this.autoIdleAdditiveOnHold = options.autoIdleAdditiveOnHold === true;
+        // Memory budget for many actors at once (a Live): model textures are
+        // capped at this size and the character shadow map uses this size.
+        this.textureMaxDimension = Number(options.textureMaxDimension) > 0 ? Number(options.textureMaxDimension) : PORTRAIT_TEXTURE_MAX_DIMENSION;
+        this.shadowMapSize = Number(options.shadowMapSize) > 0 ? Number(options.shadowMapSize) : 4096;
         this.cameraFrame = {
             distanceFactor: Number.isFinite(Number(options.cameraDistanceFactor)) && Number(options.cameraDistanceFactor) > 0
                 ? Number(options.cameraDistanceFactor)
@@ -531,7 +548,7 @@ export class LivePortraitRuntime {
         this.rimLight.position.set(-8, 10, -7);
         this.characterShadowLight = new THREE.DirectionalLight(0xffffff, 0);
         this.characterShadowLight.castShadow = true;
-        this.characterShadowLight.shadow.mapSize.set(4096, 4096);
+        this.characterShadowLight.shadow.mapSize.set(this.shadowMapSize, this.shadowMapSize);
         this.characterShadowLight.shadow.bias = 0;
         this.characterShadowLight.shadow.normalBias = 0;
         this.characterShadowLight.shadow.radius = 0;
@@ -623,7 +640,17 @@ export class LivePortraitRuntime {
         const assets = idolAssetUrls(idol, this.config, textureNames.filter(name => /\.(png|jpe?g|webp)$/i.test(name)), idol.localOnly ? { source: 'local' } : undefined);
         const format = detectLivePortraitFormat(idol);
         const { loader } = this.createModelLoader(idol, assets.textures || []);
-        const loaded = await new Promise((resolve, reject) => loader.load(assets.modelUrl, resolve, undefined, reject));
+        let importedHash = '';
+        let loaded;
+        if (!this.resources && format === 'glb' && this.costumeId === 'Agitato') {
+            const response = await fetch(assets.modelUrl);
+            if (!response.ok) throw new Error(`Agitato 模型读取失败（${response.status}）`);
+            const bytes = await response.arrayBuffer();
+            importedHash = await hashModelBytes(bytes);
+            loaded = await loader.parseAsync(bytes, THREE.LoaderUtils.extractUrlBase(assets.modelUrl));
+        } else {
+            loaded = await new Promise((resolve, reject) => loader.load(assets.modelUrl, resolve, undefined, reject));
+        }
         const model = format === 'glb' ? loaded?.scene : loaded;
         if (!model) throw new Error(`${format.toUpperCase()} 没有可显示的场景根节点`);
         let animationTarget = model;
@@ -661,6 +688,11 @@ export class LivePortraitRuntime {
             if (child.isMesh) {
                 child.castShadow = false;
                 child.receiveShadow = false;
+                // Bind-pose bounds do not follow the pose. A close camera can
+                // miss the body sphere while the head mesh stays in frame, so
+                // the torso and legs disappear. The audience hide is a separate
+                // radius on crowd instances; do not cull the idol that way.
+                if (child.isSkinnedMesh) child.frustumCulled = false;
             }
         });
         this.scene.add(model);
@@ -684,13 +716,16 @@ export class LivePortraitRuntime {
         // their shared skeleton with a plain AnimationMixer instead.
         if (format !== 'glb') this.helper.add(animationTarget, { physics: false });
         else this.animationMixer = new THREE.AnimationMixer(model);
-        await this.bindSecondaryMotion(model);
+        await this.bindSecondaryMotion(model, assets.modelUrl, importedHash);
         await this.loadPhoneProp(idolId);
-        this.textureBudget = await downscaleTextureSources([
+        const modelTextures = [
             ...collectSceneTextures(this.scene),
             ...this.gakumasTextures.map(entry => entry.texture),
             ...Object.values(this.gakumasFallbacks),
-        ]);
+        ];
+        const sharedTextures = shareDuplicateTextureSources(modelTextures);
+        this.textureBudget = await downscaleTextureSources(modelTextures, { maxDimension: this.textureMaxDimension });
+        this.textureBudget.sharedDuplicates = sharedTextures;
         this.frameVnCamera();
         await this.ensureFamily('idle', { play: true });
         this.ready = Boolean(this.model);
@@ -1013,11 +1048,13 @@ export class LivePortraitRuntime {
         this.updateVisemeTalkMorph(weight);
     }
 
-    async bindSecondaryMotion(model) {
+    async bindSecondaryMotion(model, modelUrl, importedHash) {
         if (!model || !this.restPose?.length) return false;
         try {
             const glbProfile = this.modelFormat === 'glb';
-            const table = await secondaryMotionReady(glbProfile ? this.modelKey : this.idolId, this.idolId || LIVE_PORTRAIT_IDOL_ID, this.resources);
+            const table = await secondaryMotionReady(
+                glbProfile ? this.modelKey : this.idolId, this.idolId || LIVE_PORTRAIT_IDOL_ID, this.resources, glbProfile ? modelUrl : '', importedHash,
+            );
             if (!table || this.model !== model) return false;
             // GLB profiles keep Unity's authored skirt frame. PMX keeps the
             // historical rest rebase because that export uses a different bind.
@@ -2365,6 +2402,9 @@ export class LivePortraitRuntime {
         this.updateAttention(step);
         this.updateTalkingMorph(step);
         this.harvestFades();
+        // Optional absolute-time face layer (e.g. imported Live expressions).
+        // Run after talk overlays so idle/TTS restoration cannot overwrite it.
+        this.facialFrameDriver?.();
         if (monitor) phases.attentionMs = globalThis.performance.now() - attentionStarted;
     }
 
@@ -2639,6 +2679,29 @@ export class LivePortraitRuntime {
         return true;
     }
 
+    // A shared stage may provide its scene's depth (`layerOcclusion`, e.g. the
+    // Live player's stage): this layer is then hidden where stage geometry is
+    // nearer the camera (an idol sitting behind a lounger).
+    layerOcclusion() {
+        const occlusion = this.sharedStage?.layerOcclusion?.();
+        if (!occlusion || !this.postPass?.depth || !this.camera?.isPerspectiveCamera) return null;
+        return { ...occlusion, layerDepth: this.postPass.depth, near: this.camera.near, far: this.camera.far };
+    }
+
+    presentLayer(source) {
+        const occlusion = this.layerOcclusion();
+        if (!occlusion) {
+            this.lookPass.presentTexture(source);
+            return;
+        }
+        this.lookPass.setOcclusion(occlusion);
+        try {
+            this.lookPass.presentTexture(source);
+        } finally {
+            this.lookPass.setOcclusion(null);
+        }
+    }
+
     drawPortrait() {
         const drawCharacter = () => this.hairCoverStage.renderFrame(
             this.renderer,
@@ -2663,7 +2726,7 @@ export class LivePortraitRuntime {
                 composite: false,
                 velocityRoot: this.scene,
             });
-            this.sharedStage.accumulateTexture(source);
+            this.sharedStage.accumulateTexture(source, this.layerOcclusion());
             return;
         }
         if (this.stageScene && this.postPass?.active && this.lookPass?.enabled) {
@@ -2676,7 +2739,7 @@ export class LivePortraitRuntime {
                 return;
             }
             const source = this.postPass.render(draw, this.camera, { present: false, velocityRoot: this.scene });
-            this.lookPass.presentTexture(source);
+            this.presentLayer(source);
             return;
         }
         if ((this.plateTexture || this.sharedStage) && this.postPass?.active && this.lookPass?.enabled) {
@@ -2688,8 +2751,13 @@ export class LivePortraitRuntime {
                 if (this.outlineEffect) this.outlineEffect.autoClear = !drewPlate;
                 drawCharacter();
             };
-            const source = this.postPass.render(draw, this.camera, { present: false, composite: false, velocityRoot: this.scene });
-            this.lookPass.presentTexture(source, this.sharedStage ? null : { texture: this.plateTexture, cover: this.plateCover });
+            const source = this.postPass.render(draw, this.camera, {
+                present: false,
+                composite: this.composeSharedPostPerLayer === true,
+                velocityRoot: this.scene,
+            });
+            if (this.sharedStage) this.presentLayer(source);
+            else this.lookPass.presentTexture(source, { texture: this.plateTexture, cover: this.plateCover });
             return;
         }
         if (this.outlineEffect) this.outlineEffect.autoClear = true;
@@ -2764,9 +2832,20 @@ export class LivePortraitRuntime {
         // immediately grow all post targets again. Keep the tiny hidden size
         // until drawHidden() restores the renderer.
         if (this.sharedStage?.hiddenRendering) return;
-        const width = this.canvas.clientWidth || this.canvas.parentElement?.clientWidth || 0;
-        const height = this.canvas.clientHeight || this.canvas.parentElement?.clientHeight || 0;
+        const outputSize = this.sharedStage?.outputSize || null;
+        const { width, height } = rendererLogicalSize(this.canvas, outputSize);
         if (!width || !height) return;
+        if (outputSize) {
+            // The shared stage owns its drawing-buffer size during export.
+            // Resizing from the canvas CSS box here would shrink it midway
+            // through composition, so reapply the stage's explicit output.
+            this.sharedStage.syncSize();
+            if (this.camera.aspect !== width / height) {
+                this.camera.aspect = width / height;
+                this.camera.updateProjectionMatrix();
+            }
+            return;
+        }
         const pixelRatio = this.renderer.getPixelRatio();
         if (this.canvas.width !== Math.floor(width * pixelRatio) || this.canvas.height !== Math.floor(height * pixelRatio)) {
             this.renderer.setSize(width, height, false);
@@ -2907,6 +2986,7 @@ export class LivePortraitRuntime {
             gkHasHighlight: { value: 0 },
             gkHasRampAdd: { value: 0 },
             gkRampAddColor: { value: new THREE.Color(0xffffff) },
+            gkMaterialSpecularScale: { value: 1 },
             gkLightDirection: { value: new THREE.Vector3(0.3, 0.6, 0.7) },
             gkLightColor: { value: new THREE.Color(0xffffff) },
             gkLightStrength: { value: GAKUMAS_LOOK.key },
@@ -2919,6 +2999,7 @@ export class LivePortraitRuntime {
             gkAddLightParams: { value: Array.from({ length: ACTOR_ADDITIONAL_LIGHTS }, () => new THREE.Vector4(0, 0, 1, -1)) },
             gkAddLightScale: { value: 0 },
             gkAddLightSpecularScale: { value: 1 },
+            gkAddLightPhysical: { value: 0 },
             gkMatCapOffset: { value: 0.3 },
             gkShadeApply: { value: 1 },
             gkEyeHighlightColor: { value: new THREE.Color(0xffffff) },
@@ -2981,6 +3062,7 @@ export class LivePortraitRuntime {
                 uniforms.gkRampAddColor.value.setRGB(...selection.rampAddColor);
                 this.gakumasUniforms.add(uniforms);
                 const role = selection.descriptor.role;
+                uniforms.gkMaterialSpecularScale.value = materialSpecularScale(this.modelKey, role);
                 const actorPass = classifyActorPass(material.name, selection.descriptor.name);
                 child.userData.gakumasShadowMaterialMask[materialIndex] = shouldCastCharacterShadow(actorPass);
                 uniforms.gkCharacterShadowReceive.value = shouldReceiveCharacterShadow(actorPass) ? 1 : 0;
@@ -3129,7 +3211,8 @@ export class LivePortraitRuntime {
         this.hairCoverStage.update(axis, this.gakumasPasses.hairCoverMinimum);
         if (axis) this.gakumasHeadRight.setFromMatrixColumn(axis.matrixWorld, 0).normalize();
         const shadowLight = this.characterShadowLight;
-        const characterShadow = placeCharacterShadowLight(shadowLight, this.camera, this.characterShadowFit, this.crowdShadowMap || this.crowdBudget?.shadowMap || 4096);
+        const shadowMapSize = Math.min(this.crowdShadowMap || this.crowdBudget?.shadowMap || 4096, this.shadowMapSize);
+        const characterShadow = placeCharacterShadowLight(shadowLight, this.camera, this.characterShadowFit, shadowMapSize);
         this.sharedStage?.bindShadowMap(shadowLight);
         const roomSample = actorEnvironmentSample(this.stageScene, actorScenePoint(this.model, this.stageScene));
         this.gakumasUniforms.forEach(uniforms => {
@@ -3148,7 +3231,17 @@ export class LivePortraitRuntime {
             uniforms.gkCharacterShadowSize.value = shadowLight?.shadow.map?.width || shadowLight?.shadow.mapSize.x || 4096;
             applyGakumasLookUniforms(uniforms);
             applySceneActorUniforms(uniforms, this.stageScene, roomSample);
+            if (this.lightOverride && !this.stageScene) applyLightOverride(uniforms, this.lightOverride);
         });
+    }
+
+    /**
+     * Light written by a caller that drives its own scene (a Live's timeline):
+     * { keyColor: [r,g,b] linear, keyStrength, rimColor: [r,g,b], rimStrength }.
+     * Fields left out keep the look's defaults; null clears the override.
+     */
+    setLightOverride(light) {
+        this.lightOverride = light || null;
     }
 
     applyOutline(material, mesh) {

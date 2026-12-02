@@ -1,6 +1,7 @@
 import { findIdlePlaylistIndex, indexMotionFiles, isIdleMotion } from './core.js';
 import { motionAssetUrls, motionAvailability } from './library-client.js';
 import { idolCostumeVariant } from './beat-costumes.js';
+import { secondaryMotionProfileForModel } from './secondary-motion-profile.js?v=20261119-agitato';
 import { parsePortraitCue, selectPortraitPerformance } from './portrait-cues.js?v=20261103-paired-face-v1';
 import { SCENE_IDOLS } from './scene-protocol.js';
 import { textureDescriptor, GAKUMAS_ACTIVE_TEXTURE_KINDS } from './gakumas-materials.js';
@@ -69,13 +70,14 @@ export function buildDialogueAssetPlan(compiled, preload, library, { random, pre
             const idol = idolCostumeVariant(config.idols.find(row => row.id === id), costume);
             if (!idol) throw new Error(`角色服装未配置：${id}/${costume}`);
             const prefix = config.packs[idol.pack].r2Prefix || idol.pack;
-            add(`${prefix}/${idol.model}`);
+            const modelAsset = `${prefix}/${idol.model}`;
+            add(modelAsset);
             propAssetKeysForIdol(id).forEach(add);
             for (const file of manifest.status.packs[idol.pack].files) {
                 if (/\.(png|jpe?g|webp)$/i.test(file) && GAKUMAS_ACTIVE_TEXTURE_KINDS.includes(textureDescriptor(file).kind)) add(`${prefix}/${file}`);
             }
             const profileKey = idol.secondaryMotionProfile || idol.model.replace(/\.glb$/i, '').replace(/-glb-hair-layer$/i, '');
-            const profile = manifest.profiles.find(row => row.modelKey === profileKey || row.aliases?.includes(profileKey));
+            const profile = secondaryMotionProfileForModel(manifest.profiles, profileKey, manifest.assets[modelAsset].hash);
             add(profile?.profile || `secondary-motion-profiles/${id}.json`);
         }
         add('secondary-motion-manifest.json');

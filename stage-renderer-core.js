@@ -3,11 +3,22 @@
 export function resetRendererCanvasViewport(renderer, canvas) {
     if (!renderer || !canvas) return;
     const pixelRatio = renderer.getPixelRatio?.() || 1;
-    const width = canvas.clientWidth || (canvas.width || 1) / pixelRatio;
-    const height = canvas.clientHeight || (canvas.height || 1) / pixelRatio;
+    const outputSize = renderer.gkOutputSize;
+    const width = outputSize?.width || canvas.clientWidth || (canvas.width || 1) / pixelRatio;
+    const height = outputSize?.height || canvas.clientHeight || (canvas.height || 1) / pixelRatio;
     renderer.setViewport(0, 0, width, height);
     renderer.setScissor(0, 0, width, height);
     renderer.setScissorTest(false);
+}
+
+export function rendererLogicalSize(canvas, outputSize = null) {
+    if (outputSize?.width > 0 && outputSize?.height > 0) {
+        return { width: outputSize.width, height: outputSize.height };
+    }
+    return {
+        width: canvas?.clientWidth || canvas?.parentElement?.clientWidth || 0,
+        height: canvas?.clientHeight || canvas?.parentElement?.clientHeight || 0,
+    };
 }
 
 // Flat 2D plates are color graded when presented by LookPass. Sending them

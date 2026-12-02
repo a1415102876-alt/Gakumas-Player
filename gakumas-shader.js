@@ -64,6 +64,7 @@ uniform float gkHasRamp;
 uniform float gkHasHighlight;
 uniform float gkHasRampAdd;
 uniform vec3 gkRampAddColor;
+uniform float gkMaterialSpecularScale;
 uniform vec3 gkLightDirection;
 uniform vec3 gkLightColor;
 uniform float gkLightStrength;
@@ -98,6 +99,8 @@ uniform vec3 gkAddLightColor[8];
 uniform vec4 gkAddLightParams[8];
 uniform float gkAddLightScale;
 uniform float gkAddLightSpecularScale;
+// 1: URP distance attenuation for real-time stage lights (lives); 0: the tuned scene-light falloff.
+uniform float gkAddLightPhysical;
 uniform float gkMatCapOffset;
 uniform float gkShadeApply;
 uniform vec3 gkEyeHighlightColor;
@@ -197,11 +200,17 @@ vec3 gkSceneNormal = normalize(mat3(gkWorldToScene) * gkNormalWS);
 vec3 gkScenePos = (gkWorldToScene * vec4(gkActorWorldPosition, 1.0)).xyz;
 vec3 gkSceneView = normalize(mat3(gkWorldToScene) * gkViewWS);
 vec3 gkShadeNormal = gkMainLightWorld > 0.5 ? gkSceneNormal : gkMatNormal;
+// Toon and face lighting keep the linear def offset. Ramp-add U does not:
+// Unity's sample imports the def PNG as sRGB, so a sleeve byte near 0.75
+// becomes ~0.5 and offset sits near 0. Left as a raw 0..1 sample, offset+NoV
+// clamps to 1 and the whole sleeve takes the bright end of the iridescent row.
 float gkOffset = gkDef.r * 2.0 - 1.0;
+float gkDefRampSample = gkDef.r <= 0.04045 ? gkDef.r / 12.92 : pow((gkDef.r + 0.055) / 1.055, 2.4);
+float gkRampOffset = gkDefRampSample * 2.0 - 1.0;
 vec4 gkRampAddSample = vec4(0.0);
 vec3 gkRampAddTint = vec3(0.0);
 if (gkHasRampAdd > 0.5) {
-    vec2 gkRampAddUv = vec2(clamp(gkOffset + gkMatNormal.z, 0.0, 1.0), clamp(gkRampAddId, 0.0, 1.0));
+    vec2 gkRampAddUv = vec2(clamp(gkRampOffset + gkMatNormal.z, 0.0, 1.0), clamp(gkRampAddId, 0.0, 1.0));
     gkRampAddSample = texture2D(gkRampAddMap, gkRampAddUv);
     gkRampAddTint = gkRampAddSample.rgb * gkRampAddColor;
     vec3 gkRampAdd = gkRampAddTint * (1.0 - gkRampAddSample.a);
@@ -209,7 +218,10 @@ if (gkHasRampAdd > 0.5) {
     gkShade.rgb += gkRampAdd;
 }
 float gkLighting = clamp(dot(gkShadeNormal, gkLight) * 0.5 + 0.5 + (gkOffset - gkLightTermOffset) * 0.5, 0.0, 1.0);
-float gkMetallic = gkDef.b;
+// Unity's sample imports the def PNG as sRGB, so smoothness and metallic arrive
+// decoded. A raw G of ~0.8 becomes roughness^2 ~ 0.002 and the specular term
+// hits the 100 clamp, which reads as a gloss coat on every costume.
+float gkMetallic = gkDef.b <= 0.04045 ? gkDef.b / 12.92 : pow((gkDef.b + 0.055) / 1.055, 2.4);
 #ifdef GK_FACE
 vec3 gkReflectedWS = reflect(gkNormalWS, normalize(gkHeadRight));
 vec3 gkReflectedMat = vec3(dot(gkReflectedWS, gkViewSide), dot(gkReflectedWS, gkViewUp), dot(gkReflectedWS, gkViewWS));
@@ -231,6 +243,7 @@ float gkShadowForLighting = mix(1.0, gkShadow, clamp(gkShadowStrength, 0.0, 1.0)
 gkLighting = min(gkLighting, gkShadowForLighting);
 gkLighting = max(gkLighting, gkShadowFloor);
 float gkSpecMask = min(gkDef.a, gkShadowForLighting);
+gkSpecMask *= gkMaterialSpecularScale;
 #ifdef GK_HAIR
 #ifdef GK_HAIR_COVER_PASS
 // HairCover exists to apply the view-dependent alpha. Do not run the regular
@@ -266,31 +279,40 @@ gkActorColor *= gkEyeHighlightColor;
 float gkSat = mix(1.0, gkSkinSaturation, gkSkinMask);
 float gkLum = dot(gkActorColor, vec3(0.2126, 0.7152, 0.0722));
 gkActorColor = mix(vec3(gkLum), gkActorColor, gkSat);
-reflectedLight.directDiffuse = gkActorColor * gkLightColor * gkLightStrength;
+// GakumasCommon.hlsl: InitializeBRDFData then (diffuse + specular) * main light.
+// Def metallic removes diffuse (kDielectricSpec.a = 0.96). The iridescent sleeves
+// stay bright cyan if the raw albedo is multiplied by the light instead.
+float gkOneMinusReflect = 0.96 * (1.0 - gkMetallic);
+vec3 gkSpecF0 = mix(vec3(0.04), gkActorColor, gkMetallic);
+vec3 gkDiffuse = gkActorColor * gkOneMinusReflect;
+float gkReflectivity = 1.0 - gkOneMinusReflect;
+#ifdef GK_EYE
+gkDiffuse = gkActorColor * 0.96;
+gkSpecF0 = gkActorColor;
+gkReflectivity = 0.04;
+#endif
+float gkSmoothnessSample = gkDef.g <= 0.04045 ? gkDef.g / 12.92 : pow((gkDef.g + 0.055) / 1.055, 2.4);
+float gkSmoothness = clamp(gkSmoothnessSample, 0.0, 1.0);
+float gkPerceptualRoughness = 1.0 - gkSmoothness;
+float gkRoughness = max(gkPerceptualRoughness * gkPerceptualRoughness, 0.0001);
+float gkRoughness2 = max(gkRoughness * gkRoughness, 0.0001);
+float gkNormalization = gkRoughness * 4.0 + 2.0;
+float gkGrazing = clamp(gkSmoothness + gkReflectivity, 0.0, 1.0);
+float gkFresnelTerm = pow(1.0 - clamp(gkMatNormal.z, 0.0, 1.0), 4.0);
+vec3 gkEnvBrdf = (1.0 / (gkRoughness2 + 1.0)) * mix(gkSpecF0, vec3(gkGrazing), gkFresnelTerm);
 vec3 gkSky = gkActorSH[0] - gkActorSH[6];
 gkSky += gkActorSH[3] * gkSceneNormal.x + gkActorSH[1] * gkSceneNormal.y + gkActorSH[2] * gkSceneNormal.z;
 gkSky += gkActorSH[4] * (gkSceneNormal.x * gkSceneNormal.y) + gkActorSH[5] * (gkSceneNormal.y * gkSceneNormal.z) + gkActorSH[6] * (3.0 * gkSceneNormal.z * gkSceneNormal.z) + gkActorSH[7] * (gkSceneNormal.z * gkSceneNormal.x);
 gkSky += gkActorSH[8] * (gkSceneNormal.x * gkSceneNormal.x - gkSceneNormal.y * gkSceneNormal.y);
-reflectedLight.indirectDiffuse = max(gkSky, vec3(0.0)) * gkGiScale * gkActorColor;
-reflectedLight.directSpecular = vec3(0.0);
-reflectedLight.indirectSpecular = vec3(0.0);
+reflectedLight.indirectDiffuse = max(gkSky, vec3(0.0)) * gkGiScale * gkDiffuse;
 totalEmissiveRadiance = vec3(0.0);
 vec3 gkSpecView = gkMainLightWorld > 0.5 ? normalize(mat3(gkWorldToScene) * gkViewWS) : vec3(0.0, 0.0, 1.0);
-vec3 gkHalfVector = gkLight + gkSpecView;
-vec3 gkHalf = gkHalfVector / max(length(gkHalfVector), 0.0001);
-float gkRoughness = max(1.0 - gkDef.g, 0.08);
-float gkAlphaSquared = pow(gkRoughness, 4.0);
-float gkNoH = max(dot(gkShadeNormal, gkHalf), 0.0);
-float gkNoL = max(dot(gkShadeNormal, gkLight), 0.0);
-float gkNoV = max(dot(gkShadeNormal, gkSpecView), 0.001);
-float gkDenom = gkNoH * gkNoH * (gkAlphaSquared - 1.0) + 1.0;
-float gkDistribution = gkAlphaSquared / max(3.14159265 * gkDenom * gkDenom, 0.00001);
-float gkVisibilityFactor = pow(gkRoughness + 1.0, 2.0) / 8.0;
-float gkVisibility = gkNoV / (gkNoV * (1.0 - gkVisibilityFactor) + gkVisibilityFactor);
-gkVisibility *= gkNoL / max(gkNoL * (1.0 - gkVisibilityFactor) + gkVisibilityFactor, 0.001);
-vec3 gkFresnelBase = mix(vec3(0.04), gkBase, gkMetallic);
-vec3 gkFresnel = gkFresnelBase + (1.0 - gkFresnelBase) * pow(1.0 - max(dot(gkHalf, gkSpecView), 0.0), 5.0);
-reflectedLight.directSpecular = gkFresnel * gkDistribution * gkVisibility / (4.0 * gkNoV) * gkSpecMask * gkLightColor * gkLightStrength;
+vec3 gkHalf = normalize(gkLight + gkSpecView);
+float gkNoH = clamp(dot(gkShadeNormal, gkHalf), 0.0, 1.0);
+float gkLoH = clamp(dot(gkLight, gkHalf), 0.0, 1.0);
+float gkSpecDenom = gkNoH * gkNoH * (gkRoughness2 - 1.0) + 1.00001;
+float gkSpecTerm = gkRoughness2 / ((gkSpecDenom * gkSpecDenom) * max(0.1, gkLoH * gkLoH) * gkNormalization);
+gkSpecTerm = clamp(gkSpecTerm, 0.0, 100.0);
 vec3 gkReflectWS = reflect(-gkViewWS, gkNormalWS);
 float gkEnvY = clamp(gkReflectWS.y * 0.5 + 0.5, 0.0, 1.0);
 vec3 gkEnv = mix(gkSpecFloor, gkSpecSky, gkEnvY);
@@ -299,21 +321,34 @@ bool gkInsideActorProbe = gkHasActorProbe > 0.5
     && gkScenePos.x > gkActorProbeBoxMin.x && gkScenePos.y > gkActorProbeBoxMin.y && gkScenePos.z > gkActorProbeBoxMin.z
     && gkScenePos.x < gkActorProbeBoxMax.x && gkScenePos.y < gkActorProbeBoxMax.y && gkScenePos.z < gkActorProbeBoxMax.z;
 if (gkInsideActorProbe) {
-    float gkProbeMip = gkRoughness * (1.7 - 0.7 * gkRoughness) * 6.0;
+    float gkProbeMip = gkPerceptualRoughness * (1.7 - 0.7 * gkPerceptualRoughness) * 6.0;
     gkEnv = gkActorSampleProbe(gkActorBoxProject(reflect(-gkSceneView, gkSceneNormal), gkScenePos), min(gkProbeMip, gkActorProbeInfo.x - 1.0)) * gkActorProbeTint;
 }
-vec3 gkEnvFresnel = gkFresnelBase + (1.0 - gkFresnelBase) * pow(1.0 - max(gkMatNormal.z, 0.0), 5.0);
-reflectedLight.indirectSpecular = gkEnvFresnel * gkEnv * gkSpecMask * gkSpecStrength;
+vec3 gkIndirect = gkEnv * gkSpecStrength;
 #ifdef GK_EYE
-reflectedLight.indirectSpecular *= gkEyeReflectionColor;
+gkIndirect *= gkEyeReflectionColor;
 #endif
+vec3 gkEnvSpec = gkEnvBrdf * gkIndirect * gkSpecMask;
+vec3 gkSpecular = (gkEnvSpec + gkSpecTerm * gkEnvBrdf * gkSpecMask);
 if (gkHasRampAdd > 0.5) {
-    reflectedLight.directSpecular = mix(reflectedLight.directSpecular, reflectedLight.directSpecular * gkRampAddTint, gkRampAddSample.a);
-    reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, reflectedLight.indirectSpecular * gkRampAddTint, gkRampAddSample.a);
+    gkSpecular = mix(gkSpecular, gkSpecular * gkRampAddTint, gkRampAddSample.a);
+    gkEnvSpec = mix(gkEnvSpec, gkEnvSpec * gkRampAddTint, gkRampAddSample.a);
 }
+vec3 gkMainLight = gkLightColor * gkLightStrength;
+reflectedLight.directDiffuse = gkDiffuse * gkMainLight;
+reflectedLight.directSpecular = gkSpecular * gkMainLight;
+reflectedLight.indirectSpecular = vec3(0.0);
 vec3 gkAdditional = vec3(0.0);
 if (gkAddLightCount > 0 && gkAddLightScale > 0.0) {
+    // Captured Campus/Actor/Default multiplies each additional light by the albedo
+    // (plus that light's specular) and adds the sum onto the main-lit colour.
+    // The article's reconstruction multiplies by the main-lit colour instead, which
+    // crushes stage lights whenever the volume main light is around 0.2.
+    // Other scenes keep the older path and also fold in the environment reflection.
     vec3 gkLit = reflectedLight.directDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular;
+    // Captured Campus/Actor/Default (GPA, live frame 2026-05-05): each light multiplies the BRDF
+    // diffuse (colour x 0.96 x (1 - metallic)) plus the environment specular, not the main-lit colour.
+    if (gkAddLightPhysical > 0.5) gkLit = gkDiffuse + gkEnvSpec;
     for (int i = 0; i < 8; i++) {
         if (i >= gkAddLightCount) break;
         vec4 gkLp = gkAddLightPosition[i];
@@ -326,12 +361,18 @@ if (gkAddLightCount > 0 && gkAddLightScale > 0.0) {
             vec3 gkToLight = gkLp.xyz - gkScenePos;
             float gkDistanceSqr = max(dot(gkToLight, gkToLight), 0.0001);
             gkAddL = gkToLight * inversesqrt(gkDistanceSqr);
-            float gkRange = inversesqrt(max(gkParams.x, 0.0001));
-            float gkDist = sqrt(gkDistanceSqr);
-            float gkT = clamp(gkDist / gkRange, 0.0, 1.0);
-            float gkEdge = clamp((gkT - 0.35) / 0.65, 0.0, 1.0);
-            gkEdge = gkEdge * gkEdge * (3.0 - 2.0 * gkEdge);
-            gkAttenuation = 1.0 - gkEdge;
+            if (gkAddLightPhysical > 0.5) {
+                float gkFactor = gkDistanceSqr * gkParams.x;
+                float gkSmooth = clamp(1.0 - gkFactor * gkFactor, 0.0, 1.0);
+                gkAttenuation = gkSmooth * gkSmooth / gkDistanceSqr;
+            } else {
+                float gkRange = inversesqrt(max(gkParams.x, 0.0001));
+                float gkDist = sqrt(gkDistanceSqr);
+                float gkT = clamp(gkDist / gkRange, 0.0, 1.0);
+                float gkEdge = clamp((gkT - 0.35) / 0.65, 0.0, 1.0);
+                gkEdge = gkEdge * gkEdge * (3.0 - 2.0 * gkEdge);
+                gkAttenuation = 1.0 - gkEdge;
+            }
             if (gkLp.w > 1.5) {
                 float gkCone = clamp(dot(gkAddLightDirection[i].xyz, -gkAddL) * gkParams.y + gkParams.z, 0.0, 1.0);
                 gkAttenuation *= gkCone * gkCone;
@@ -343,24 +384,28 @@ if (gkAddLightCount > 0 && gkAddLightScale > 0.0) {
             gkAttenuation *= clamp(gkAddMask, 0.0, 1.0);
         }
         float gkRadiance = max(dot(gkSceneNormal, gkAddL), 0.0);
-        gkRadiance = (gkRadiance * 0.5 + 0.5) * 2.356194;
+        gkRadiance = gkRadiance * 0.5 + 0.5;
+        // The captured shader squares the half-Lambert before the 2.356194 scale.
+        if (gkAddLightPhysical > 0.5) gkRadiance *= gkRadiance;
+        gkRadiance *= 2.356194;
         gkRadiance = smoothstep(gkMatCapOffset - 0.000488, gkMatCapOffset + 0.001464, gkRadiance);
         gkRadiance = clamp(gkRadiance + gkShadeApply, 0.0, 1.0) * gkAttenuation;
         vec3 gkAddHalf = normalize(gkAddL + gkSceneView);
-        float gkAddNoH = max(dot(gkSceneNormal, gkAddHalf), 0.0);
-        float gkAddNoL = max(dot(gkSceneNormal, gkAddL), 0.0);
-        float gkAddNoV = max(dot(gkSceneNormal, gkSceneView), 0.001);
-        float gkAddDenom = gkAddNoH * gkAddNoH * (gkAlphaSquared - 1.0) + 1.0;
-        float gkAddDistribution = gkAlphaSquared / max(3.14159265 * gkAddDenom * gkAddDenom, 0.00001);
-        float gkAddVisibility = gkAddNoV / (gkAddNoV * (1.0 - gkVisibilityFactor) + gkVisibilityFactor);
-        gkAddVisibility *= gkAddNoL / max(gkAddNoL * (1.0 - gkVisibilityFactor) + gkVisibilityFactor, 0.001);
-        vec3 gkAddSpecular = gkFresnelBase * gkAddDistribution * gkAddVisibility / (4.0 * gkAddNoV) * gkSpecMask * gkAddLightSpecularScale;
+        float gkAddNoH = clamp(dot(gkSceneNormal, gkAddHalf), 0.0, 1.0);
+        float gkAddLoH = clamp(dot(gkAddL, gkAddHalf), 0.0, 1.0);
+        float gkAddDenom = gkAddNoH * gkAddNoH * (gkRoughness2 - 1.0) + 1.00001;
+        float gkAddSpecTerm = gkRoughness2 / ((gkAddDenom * gkAddDenom) * max(0.1, gkAddLoH * gkAddLoH) * gkNormalization);
+        vec3 gkAddSpecular = clamp(gkAddSpecTerm, 0.0, 100.0) * gkEnvBrdf * gkAddLightSpecularScale;
         gkAdditional += gkRadiance * gkAddLightColor[i] * (gkLit + gkAddSpecular);
     }
 }
 reflectedLight.directDiffuse += gkAdditional * gkAddLightScale;
+// Campus/Actor/Default dots the rim with the normal in camera space (side, up,
+// toward the camera - gkMatNormal) and saturates 1-dot before the power.
+// View-space 'normal' is a different basis, so on a camera looking down the
+// stage the whole silhouette evaluated as fully rim-lit.
 vec3 gkRimDir = gkRimDirection / max(length(gkRimDirection), 0.0001);
-float gkRim = pow(max(1.0 - dot(normalize(normal), gkRimDir), 0.0), max(gkRimPower, 0.0));
+float gkRim = pow(clamp(1.0 - dot(gkMatNormal, gkRimDir), 0.0, 1.0), max(gkRimPower, 0.0));
 gkRim = min(gkRim, 1.0) * min(gkDef.r * gkDef.r, 1.0) * gkRimMask;
 vec3 gkRimLit = mix(vec3(1.0), gkActorColor, clamp(gkRimAlbedo, 0.0, 1.0)) * gkRimColor * gkRimStrength * gkRim;
 reflectedLight.directDiffuse += gkRimLit;

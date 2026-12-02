@@ -1,0 +1,89 @@
+<beat id="dear-atbm-001-001" speaker="producer" cue="talk" background="env_3d_adv_councilroom-00-00-noon" shot="keep" wait="text"><display lang="zh">预先调查得差不多了。好了，该从哪里入手呢……？</display></beat>
+<beat id="dear-atbm-001-002" speaker="atbm" cue="talk" face="ikari1-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">仓本。刚才你提交的报告书我已经批注好了。</display><tts lang="ja">倉本。さっき提出してもらった報告書に チェックを入れておいたぞ。</tts></beat>
+<beat id="dear-atbm-001-003" speaker="kcna" cue="talk" face="normal1-egao2" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">非常感谢！……咦，贴满了便签哇！？</display><tts lang="ja">ありがとうございます！……って、付箋だらけですわぁ！？</tts></beat>
+<beat id="dear-atbm-001-004" speaker="atbm" cue="talk" face="ikari1-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">哼，放心吧。我会教到你会写报告为止。</display><tts lang="ja">フッ、安心しろ。ちゃんと書類の基礎を叩き込んでやる。</tts></beat>
+<beat id="dear-atbm-001-005" speaker="kcna" cue="talk" face="unique-futougou1" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">咿、咿诶诶……！</display><tts lang="ja">ひ、ひえぇ……！</tts></beat>
+<beat id="dear-atbm-001-006" speaker="atbm" cue="talk" face="ikari1-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">会长。社团预算方案里的错误我已经改好了。</display><tts lang="ja">会長。部活動予算案の件だが、いくつかミスがあったので修正した。</tts></beat>
+<beat id="dear-atbm-001-007" speaker="jsna" cue="talk" face="normal1-egao1" look="atbm" position="center" shot="medium" wait="text"><display lang="zh">谢谢，我确认下。还是这么效率呢，燕。</display><tts lang="ja">ありがとう、確認するわ。相変わらず仕事が早いわね、燕。</tts></beat>
+<beat id="dear-atbm-001-008" speaker="atbm" cue="talk" face="ikari1-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">理所当然。另外，至于定期公演的日程——</display><tts lang="ja">当然だ。それから、定期公演の日程だが——</tts></beat>
+<beat id="dear-atbm-001-009" speaker="jsna" cue="talk" face="jiai1-egao1" look="atbm" position="center" shot="medium" wait="text"><display lang="zh">呵呵，燕。你工作热心我很感激，不过有客人来了哦？</display><tts lang="ja">フフ、燕。仕事熱心で助かるけれど、客人が来ているわよ？</tts></beat>
+<beat id="dear-atbm-001-010" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">客人？</display><tts lang="ja">客人？</tts></beat>
+<beat id="dear-atbm-001-011" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">……唔，你这家伙是谁？</display><tts lang="ja">……む、なんだ貴様は？</tts></beat>
+<beat id="dear-atbm-001-012" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">抱歉唐突造访。我是制作人科的制作人。</display></beat>
+<beat id="dear-atbm-001-013" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">制作人科的人，来学生会有何贵干？</display><tts lang="ja">プロデューサー科の人間が、生徒会に何の用だ？</tts></beat>
+<beat id="dear-atbm-001-014" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">并非找学生会，其实我要找的是您。</display></beat>
+<beat id="dear-atbm-001-015" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">哦，找我？</display><tts lang="ja">ほう、私に？</tts></beat>
+<beat id="dear-atbm-001-016" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">是的，雨夜燕同学。请允许我直言不讳。</display></beat>
+<beat id="dear-atbm-001-017" speaker="kcna" cue="talk" face="unique-futougou1" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">呜哇～！？居、居然撞见了这么震撼的场面……！？</display><tts lang="ja">ふわぁ～！？ す、すごい場面に 遭遇してしまいました……！？</tts></beat>
+<beat id="dear-atbm-001-018" speaker="kcna" cue="talk" face="jiai1-egao2" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">真不愧是雨夜前辈哇！竟然收到培育的邀约！</display><tts lang="ja">流石、雨夜先輩ですわ！プロデュースのお声がかかるなんて！</tts></beat>
+<beat id="dear-atbm-001-019" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">我拒绝。</display><tts lang="ja">断る。</tts></beat>
+<beat id="dear-atbm-001-020" speaker="kcna" cue="talk" face="jiai1-egao2" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">诶～～～！？</display><tts lang="ja">ええ～～～っ！？</tts></beat>
+<beat id="dear-atbm-001-021" speaker="jsna" cue="talk" face="yowaki1-egao1" look="atbm" position="center" shot="medium" wait="text"><display lang="zh">千奈。到了我和燕的水平，自然会有无数这样的邀约。</display><tts lang="ja">千奈。私や燕に対して、プロデュースの 申し出なんて、いくらでもあるのよ。</tts></beat>
+<beat id="dear-atbm-001-022" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">哼，星南说得对。</display><tts lang="ja">フン、星南の言う通りだ。</tts></beat>
+<beat id="dear-atbm-001-023" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">竟口出狂言说要培育我这个学园No.2？</display><tts lang="ja">すでに学園No.2のアイドルである私を プロデュースだと？</tts></beat>
+<beat id="dear-atbm-001-024" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">是的。请务必答应。</display></beat>
+<beat id="dear-atbm-001-025" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">少逗我发笑了，蠢货。</display><tts lang="ja">笑わせるな、愚か者。</tts></beat>
+<beat id="dear-atbm-001-026" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">你想借我的实力沾光的企图简直一目了然啊。</display><tts lang="ja">私の実力にただ乗りしようという 魂胆が見え見えだぞ。</tts></beat>
+<beat id="dear-atbm-001-027" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">雨夜同学。您无疑是个出色的偶像。</display></beat>
+<beat id="dear-atbm-001-028" speaker="atbm" cue="talk" face="jito3-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">唔……</display><tts lang="ja">む……</tts></beat>
+<beat id="dear-atbm-001-029" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">凛然吸引众人的容貌，华丽而利落的表演，</display></beat>
+<beat id="dear-atbm-001-030" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">由这份实力培养的自信，以及永远以第一为目标的志向。</display></beat>
+<beat id="dear-atbm-001-031" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">您的一切，都如此美丽。</display></beat>
+<beat id="dear-atbm-001-032" speaker="kcna" cue="talk" face="jiai1-egao2" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">啊，这是爱的告白哇～！？</display><tts lang="ja">あ、愛の告白ですわぁ～！？</tts></beat>
+<beat id="dear-atbm-001-033" speaker="atbm" cue="talk" face="odoroki1-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">哼、看来你还有点眼光嘛。但是，我可不打算借助什么外力！</display><tts lang="ja">み、見る目はあるようだな。だが、不要な手を借りるつもりはない！</tts></beat>
+<beat id="dear-atbm-001-034" speaker="atbm" cue="talk" face="odoroki1-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">你这家伙，能为我做什么？</display><tts lang="ja">貴様は、私に何ができる？</tts></beat>
+<beat id="dear-atbm-001-035" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">我会让您成为『启明星』。</display></beat>
+<beat id="dear-atbm-001-036" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">什……！？</display><tts lang="ja">なっ……！？</tts></beat>
+<beat id="dear-atbm-001-037" speaker="jsna" cue="talk" face="kyoto1-ikari1" look="atbm" position="center" shot="medium" wait="text"><display lang="zh">嘿哎……</display><tts lang="ja">へぇ……</tts></beat>
+<beat id="dear-atbm-001-038" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">你是认真的吗！？</display><tts lang="ja">本気で言っているのか！？</tts></beat>
+<beat id="dear-atbm-001-039" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">接受你的培育，我就能成为超越十王星南的顶级偶像吗？</display><tts lang="ja">貴様のプロデュースを受ければ、十王星南を超えるアイドルになると？</tts></beat>
+<beat id="dear-atbm-001-040" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">是。</display></beat>
+<beat id="dear-atbm-001-041" speaker="atbm" cue="talk" face="unique-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">真是大言不惭！一点可信度也没有！</display><tts lang="ja">大言壮語もいいところだ！まるで信用ならん！</tts></beat>
+<beat id="dear-atbm-001-042" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">……这样啊。</display></beat>
+<beat id="dear-atbm-001-043" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">哈……够了吧？妨碍我工作了，请出去。</display><tts lang="ja">はぁ……もういいだろう？仕事の邪魔だ、出ていってくれ。</tts></beat>
+<beat id="dear-atbm-001-044" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">我对您很失望。</display></beat>
+<beat id="dear-atbm-001-045" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">……你说什么？</display><tts lang="ja">……何だと？</tts></beat>
+<beat id="dear-atbm-001-046" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">若是您执意要亲自达成目标，我也就不说什么了，但——大言不惭，是吗。</display></beat>
+<beat id="dear-atbm-001-047" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">这么说，您恐怕也认为『启明星』与自己无缘呢。</display></beat>
+<beat id="dear-atbm-001-048" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">哪有你这样抠字眼的……！大言不惭是说你！</display><tts lang="ja">言葉尻を捕らえて批判とはな……！大言壮語は、貴様に対してのものだ！</tts></beat>
+<beat id="dear-atbm-001-049" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">您在说谎。</display></beat>
+<beat id="dear-atbm-001-050" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">我哪句话是在说谎！？</display><tts lang="ja">何が嘘だと言うのだ！？</tts></beat>
+<beat id="dear-atbm-001-051" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">看来，您是——</display></beat>
+<beat id="dear-atbm-001-052" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">已经对『学园No.2』这个位置感到心满意足了吧。</display></beat>
+<beat id="dear-atbm-001-053" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">你、你你你……！？</display><tts lang="ja">な、なななっ……！？</tts></beat>
+<beat id="dear-atbm-001-054" speaker="jsna" cue="talk" face="kyoto1-ikari1" look="atbm" position="center" shot="medium" wait="text"><display lang="zh">……………………</display><tts lang="ja">……………………</tts></beat>
+<beat id="dear-atbm-001-055" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">没想到您会自称『学园No.2』呢。</display></beat>
+<beat id="dear-atbm-001-056" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">这恰恰说明了您并非『启明星』这个事实。</display></beat>
+<beat id="dear-atbm-001-057" speaker="atbm" cue="talk" face="unique-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">你这家伙……是在愚弄我吗！？</display><tts lang="ja">貴様……私を愚弄するか！？</tts></beat>
+<beat id="dear-atbm-001-058" speaker="kcna" cue="talk" face="jiai1-egao2" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">雨、雨夜学姐！请冷静！请您冷静～！</display><tts lang="ja">あ、雨夜先輩！冷静に！ どうかご冷静に～！</tts></beat>
+<beat id="dear-atbm-001-059" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">您会发火，也是因为被我说中了吧？</display></beat>
+<beat id="dear-atbm-001-060" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">不对！</display><tts lang="ja">違う！</tts></beat>
+<beat id="dear-atbm-001-061" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">我要超越星南，成为『启明星』！这话我在一年级就一直在说！</display><tts lang="ja">星南を超え、『一番星』になる！1年生の時から公言していることだ！</tts></beat>
+<beat id="dear-atbm-001-062" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">那您觉得照现在这样下去真的能成功吗？</display></beat>
+<beat id="dear-atbm-001-063" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">迄今为止，您还从未赢过吧？</display></beat>
+<beat id="dear-atbm-001-064" speaker="atbm" cue="talk" face="ikari2-ikari2" look="camera" position="right" shot="medium" wait="text"><display lang="zh">那、那是……</display><tts lang="ja">そ、それは……</tts></beat>
+<beat id="dear-atbm-001-065" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">既不试图改变现状，也不考虑打破现状的可能性。</display></beat>
+<beat id="dear-atbm-001-066" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">我对这样的偶像没有兴趣。</display></beat>
+<beat id="dear-atbm-001-067" speaker="kcna" cue="talk" face="jiai1-egao2" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">啊，那个……您这话……您这话，说得太重了哇……！</display><tts lang="ja">あ、あの……お言葉が……お言葉が、強いですわ……！</tts></beat>
+<beat id="dear-atbm-001-068" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">再见。雨夜同学。还请您好好呆在『学园No.2』的位置吧。</display></beat>
+<beat id="dear-atbm-001-069" speaker="atbm" cue="talk" face="jiai1-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">——等等！</display><tts lang="ja">——待て！</tts></beat>
+<beat id="dear-atbm-001-070" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">（——上钩了）</display></beat>
+<beat id="dear-atbm-001-071" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">还有什么事？</display></beat>
+<beat id="dear-atbm-001-072" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">……迄今为止也有不少制作人来找过我了。</display><tts lang="ja">……これまで何人ものプロデューサーに 声をかけられたが、</tts></beat>
+<beat id="dear-atbm-001-073" speaker="atbm" cue="talk" face="ikari2-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">但把我当傻瓜耍的，你是第一个。</display><tts lang="ja">私をコケにしたのは貴様が初めてだ。</tts></beat>
+<beat id="dear-atbm-001-074" speaker="atbm" cue="talk" face="ikari2-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">这反倒让我对你的培育方式产生了点兴趣。你肯定也不止会嘴上说说吧？</display><tts lang="ja">貴様のプロデュースに興味が湧いた。それだけの自信があるのだろう？</tts></beat>
+<beat id="dear-atbm-001-075" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">当然。</display></beat>
+<beat id="dear-atbm-001-076" speaker="atbm" cue="talk" face="ikari2-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">——好吧。我就姑且听信你的花言巧语。</display><tts lang="ja">——いいだろう。貴様の口車に乗ってやる。</tts></beat>
+<beat id="dear-atbm-001-077" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">也就是说，您要接受我的培育？</display></beat>
+<beat id="dear-atbm-001-078" speaker="atbm" cue="talk" face="ikari2-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">没错。</display><tts lang="ja">そうだ。</tts></beat>
+<beat id="dear-atbm-001-079" speaker="atbm" cue="talk" face="ikari2-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">但是，你要是敢用半吊子的方案来敷衍我——</display><tts lang="ja">ただし、なめたプロデュースを してみろ——</tts></beat>
+<beat id="dear-atbm-001-080" speaker="atbm" cue="talk" face="toji1-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">到时候就等着见血吧。</display><tts lang="ja">血を見ることになるぞ。</tts></beat>
+<beat id="dear-atbm-001-081" speaker="kcna" cue="talk" face="unique-futougou1" look="atbm" position="left" shot="medium" wait="text"><display lang="zh">呜、呜呜……好可怕哇……</display><tts lang="ja">お、おそろしや、ですわぁ……</tts></beat>
+<beat id="dear-atbm-001-082" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">没错，若不能将您打造成『启明星』——</display></beat>
+<beat id="dear-atbm-001-083" speaker="producer" cue="talk" shot="keep" wait="text"><display lang="zh">我也愿以死谢罪。</display></beat>
+<beat id="dear-atbm-001-084" speaker="jsna" cue="talk" face="kyoto1-ikari1" look="atbm" position="center" shot="medium" wait="text"><display lang="zh">诶、吓人……</display><tts lang="ja">えっ、怖っ……</tts></beat>
+<beat id="dear-atbm-001-085" speaker="atbm" cue="talk" face="unique-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">呵呵呵，有胆量。</display><tts lang="ja">ククク、良い度胸だ。</tts></beat>
+<beat id="dear-atbm-001-086" speaker="atbm" cue="talk" face="ikari2-ikari1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">但我还信不过你这家伙。你就尽管好好表现，展现自己的价值吧。</display><tts lang="ja">だが、私は貴様を信用してはおらん。今後の働きで、価値を証明してみせろ。</tts></beat>
+<beat id="dear-atbm-001-087" speaker="atbm" cue="talk" face="ikari1-egao1" look="camera" position="right" shot="medium" wait="text"><display lang="zh">今后请多指教了，制作人？</display><tts lang="ja">これからよろしく頼むぞ、プロデューサー？</tts></beat>
+<beat id="dear-atbm-001-088" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">虽然是场豪赌，但总算顺利成功了。</display></beat>
+<beat id="dear-atbm-001-089" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">话虽如此，一切才刚起步。</display></beat>

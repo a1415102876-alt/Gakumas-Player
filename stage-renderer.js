@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js?v=20261005-hair-outline-v1';
-import { GakumasLookPass } from './gakumas-look.js?v=20261115-lamp-taa-v3';
-import { GakumasPostPass, disposePostTargets } from './gakumas-post.js?v=20261115-lamp-taa-v3';
+import { GakumasLookPass } from './gakumas-look.js?v=20261123-glow';
+import { GakumasPostPass, disposePostTargets } from './gakumas-post.js?v=20261123-bloom-square';
 import { collectPostTargets, estimateRendererResources } from './gpu-resource-estimator.js?v=20261115-game-bloom-v2';
-import { resetRendererCanvasViewport, shouldAccumulateStageLayers } from './stage-renderer-core.js?v=20261112-2d-plate-grade-v2';
+import { rendererLogicalSize, resetRendererCanvasViewport, shouldAccumulateStageLayers } from './stage-renderer-core.js?v=20261118-live-export-v2';
 
 // Everything that is bound to one WebGL context: the canvas, the renderer, the
 // outline effect, the look pass and the post-processing targets.
@@ -64,6 +64,14 @@ export class StageRenderer {
         this.backgroundPost = null;
         this.backgroundVisible = false;
         this.backgroundSceneId = null;
+        this.outputSize = null;
+        this.outputPreviousPixelRatio = null;
+        this.loopSuspended = false;
+        // Optional callback returning a captured, premultiplied layer drawn
+        // over the actors (same contract as backgroundLayer).
+        this.foregroundLayer = null;
+        // Accumulate the foreground layer with a gamma-space blend.
+        this.foregroundGammaBlend = false;
         this.backgroundPlate = null;
         this.backgroundPlateTexture = null;
         this.backgroundPlateMaterial = null;
@@ -73,10 +81,39 @@ export class StageRenderer {
         this.accumulationTarget = null;
         this.accumulationOutput = null;
         this.accumulationType = THREE.UnsignedByteType;
+        // Optional depth occlusion of an actor layer by the stage (see
+        // GakumasLookPass.setOcclusion and layerOcclusion): gkOccOn > 0.5.
         this.accumulationMaterial = new THREE.ShaderMaterial({
-            uniforms: { gkSource: { value: null } },
+            uniforms: {
+                gkSource: { value: null },
+                gkOccOn: { value: 0 },
+                gkOccLayer: { value: null },
+                gkOccStage: { value: null },
+                gkOccLayerNF: { value: new THREE.Vector2(0.1, 1000) },
+                gkOccBias: { value: new THREE.Vector2(0, 0) },
+                gkTexel: { value: new THREE.Vector2(1, 1) },
+            },
             vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
-            fragmentShader: 'uniform sampler2D gkSource; varying vec2 vUv; void main(){gl_FragColor=texture2D(gkSource,vUv);}',
+            fragmentShader: `uniform sampler2D gkSource; uniform float gkOccOn; uniform sampler2D gkOccLayer; uniform sampler2D gkOccStage;
+uniform vec2 gkOccLayerNF; uniform vec2 gkOccBias; uniform vec2 gkTexel; varying vec2 vUv;
+void main(){
+    vec4 color = texture2D(gkSource, vUv);
+    if (gkOccOn > 0.5) {
+        // Outline/fringe pixels without depth take the nearest geometry around them.
+        float d = texture2D(gkOccLayer, vUv).r;
+        if (d >= 0.999999) {
+            for (int i = 0; i < 16; i++) {
+                float a = float(i) * 0.7853982;
+                float r = i < 8 ? 1.5 : 3.5;
+                d = min(d, texture2D(gkOccLayer, vUv + vec2(cos(a), sin(a)) * r * gkTexel).r);
+            }
+        }
+        float layerZ = gkOccLayerNF.x * gkOccLayerNF.y / max(gkOccLayerNF.y - d * (gkOccLayerNF.y - gkOccLayerNF.x), 1e-6);
+        float stageZ = texture2D(gkOccStage, vUv).r;
+        if (d < 0.999999 && stageZ > 0.0 && layerZ > stageZ + gkOccBias.x + stageZ * gkOccBias.y) color = vec4(0.0);
+    }
+    gl_FragColor = color;
+}`,
             depthTest: false,
             depthWrite: false,
             toneMapped: false,
@@ -84,6 +121,37 @@ export class StageRenderer {
             blending: THREE.CustomBlending,
             blendSrc: THREE.OneFactor,
             blendDst: THREE.OneMinusSrcAlphaFactor,
+        });
+        // Source-over in gamma space (accumulateTexture { gamma: true }): games
+        // that blend effects in a gamma-valued buffer (SCSP) brighten what lies
+        // under a translucent stroke far more than a linear blend does
+        // (0.6 + 0.62 x 0.7 = 1.03 against ~0.77). The layer is premultiplied
+        // linear, the base is copied first since it is read and written.
+        this.gammaCopyMaterial = new THREE.ShaderMaterial({
+            uniforms: { gkSource: { value: null } },
+            vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
+            fragmentShader: 'uniform sampler2D gkSource; varying vec2 vUv; void main(){gl_FragColor=texture2D(gkSource,vUv);}',
+            depthTest: false,
+            depthWrite: false,
+            toneMapped: false,
+            blending: THREE.NoBlending,
+        });
+        this.gammaBlendMaterial = new THREE.ShaderMaterial({
+            uniforms: { gkSource: { value: null }, gkBase: { value: null } },
+            vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
+            fragmentShader: `uniform sampler2D gkSource; uniform sampler2D gkBase; varying vec2 vUv;
+vec3 gkToGamma(vec3 c) { c = max(c, vec3(0.0)); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+vec3 gkToLinear(vec3 c) { c = max(c, vec3(0.0)); return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+void main(){
+    vec4 src = texture2D(gkSource, vUv);
+    vec4 dst = texture2D(gkBase, vUv);
+    vec3 g = gkToGamma(src.rgb) + gkToGamma(dst.rgb) * (1.0 - src.a);
+    gl_FragColor = vec4(gkToLinear(g), src.a + dst.a * (1.0 - src.a));
+}`,
+            depthTest: false,
+            depthWrite: false,
+            toneMapped: false,
+            blending: THREE.NoBlending,
         });
         this.accumulationScene = new THREE.Scene();
         this.accumulationCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -146,8 +214,24 @@ export class StageRenderer {
         pass.enabled = true;
         pass.setModule('taa', true);
         pass.layered = this.shared;
+        if (this.maxRenderScale) pass.maxRenderScale = this.maxRenderScale;
         this.postPasses.add(pass);
         return pass;
+    }
+
+    /**
+     * Cap the internal render scale of every view (existing and future). The
+     * views share scratch targets, so they must agree; a Live with several
+     * idols uses 1 to halve its render-target memory.
+     */
+    setMaxRenderScale(scale) {
+        this.maxRenderScale = Math.max(1, Math.min(Number(scale) || 1.6, 1.6));
+        for (const pass of this.postPasses) {
+            if (pass.maxRenderScale === this.maxRenderScale) continue;
+            pass.maxRenderScale = this.maxRenderScale;
+            pass.color?.setSize?.(1, 1); // re-sized on the next frame
+        }
+        this.invalidate();
     }
 
     releasePostPass(pass) {
@@ -185,14 +269,36 @@ export class StageRenderer {
     syncSize() {
         const canvas = this.canvas;
         if (!canvas || !this.renderer) return null;
-        const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 0;
-        const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 0;
+        const { width, height } = rendererLogicalSize(canvas, this.outputSize);
         if (!width || !height) return null;
+        if (this.outputSize && this.renderer.getPixelRatio() !== 1) this.renderer.setPixelRatio(1);
         const pixelRatio = this.renderer.getPixelRatio();
         if (canvas.width !== Math.floor(width * pixelRatio) || canvas.height !== Math.floor(height * pixelRatio)) {
             this.renderer.setSize(width, height, false);
         }
         return { width, height };
+    }
+
+    setOutputSize(width, height) {
+        if (!this.renderer) return;
+        if (width == null || height == null) {
+            this.outputSize = null;
+            this.renderer.gkOutputSize = null;
+            if (this.outputPreviousPixelRatio != null) this.renderer.setPixelRatio(this.outputPreviousPixelRatio);
+            this.outputPreviousPixelRatio = null;
+            this.syncSize();
+            this.resetCanvasViewport();
+            return;
+        }
+        const w = Math.floor(Number(width));
+        const h = Math.floor(Number(height));
+        if (!(w > 0 && h > 0)) throw new RangeError('Output dimensions must be positive');
+        this.outputPreviousPixelRatio ??= this.renderer.getPixelRatio();
+        this.outputSize = { width: w, height: h };
+        this.renderer.gkOutputSize = this.outputSize;
+        this.renderer.setPixelRatio(1);
+        this.renderer.setSize(w, h, false);
+        this.resetCanvasViewport();
     }
 
     // Three.js keeps the viewport and scissor rectangle when switching
@@ -203,6 +309,13 @@ export class StageRenderer {
     // Always restore the complete drawing buffer before touching the visible
     // canvas (and after selecting a target whose size matches it).
     resetCanvasViewport() {
+        if (this.outputSize && this.renderer) {
+            const { width, height } = this.outputSize;
+            this.renderer.setViewport(0, 0, width, height);
+            this.renderer.setScissor(0, 0, width, height);
+            this.renderer.setScissorTest(false);
+            return;
+        }
         resetRendererCanvasViewport(this.renderer, this.canvas);
     }
 
@@ -401,9 +514,52 @@ export class StageRenderer {
         this.accumulationOutput.setSize(width, height);
     }
 
-    accumulateTexture(texture) {
+    // Blend a premultiplied linear layer over the accumulation in gamma space
+    // (see gammaBlendMaterial). Uses accumulationOutput as scratch: it is only
+    // written by finishAccumulation afterwards.
+    accumulateTextureGamma(texture) {
+        const previous = this.renderer.autoClear;
+        this.renderer.autoClear = false;
+        try {
+            this.accumulationMesh.material = this.gammaCopyMaterial;
+            this.gammaCopyMaterial.uniforms.gkSource.value = this.accumulationTarget.texture;
+            this.renderer.setRenderTarget(this.accumulationOutput);
+            this.renderer.render(this.accumulationScene, this.accumulationCamera);
+            this.accumulationMesh.material = this.gammaBlendMaterial;
+            this.gammaBlendMaterial.uniforms.gkSource.value = texture;
+            this.gammaBlendMaterial.uniforms.gkBase.value = this.accumulationOutput.texture;
+            this.renderer.setRenderTarget(this.accumulationTarget);
+            this.renderer.render(this.accumulationScene, this.accumulationCamera);
+        } finally {
+            this.accumulationMesh.material = this.accumulationMaterial;
+            this.gammaCopyMaterial.uniforms.gkSource.value = null;
+            this.gammaBlendMaterial.uniforms.gkSource.value = null;
+            this.gammaBlendMaterial.uniforms.gkBase.value = null;
+            this.renderer.autoClear = previous;
+        }
+    }
+
+    // `occlusion` (optional): `{ layerDepth, near, far, stageDepth, bias }` as
+    // for GakumasLookPass.setOcclusion; hides the layer behind stage geometry.
+    // `gamma`: source-over in gamma space (accumulateTextureGamma).
+    accumulateTexture(texture, occlusion = null, { gamma = false } = {}) {
         if (!this.accumulating || !texture) return;
-        this.accumulationMaterial.uniforms.gkSource.value = texture;
+        if (gamma) {
+            this.accumulateTextureGamma(texture);
+            return;
+        }
+        const u = this.accumulationMaterial.uniforms;
+        u.gkSource.value = texture;
+        const occluded = Boolean(occlusion?.layerDepth && occlusion?.stageDepth);
+        u.gkOccOn.value = occluded ? 1 : 0;
+        u.gkOccLayer.value = occluded ? occlusion.layerDepth : texture;
+        u.gkOccStage.value = occluded ? occlusion.stageDepth : texture;
+        if (occluded) {
+            u.gkOccLayerNF.value.set(occlusion.near, occlusion.far);
+            u.gkOccBias.value.set(occlusion.bias?.[0] ?? 0, occlusion.bias?.[1] ?? 0);
+            const image = occlusion.layerDepth.image;
+            u.gkTexel.value.set(1 / Math.max(1, image?.width || 1), 1 / Math.max(1, image?.height || 1));
+        }
         const previous = this.renderer.autoClear;
         this.renderer.autoClear = false;
         this.renderer.setRenderTarget(this.accumulationTarget);
@@ -411,6 +567,9 @@ export class StageRenderer {
             this.renderer.render(this.accumulationScene, this.accumulationCamera);
         } finally {
             this.renderer.autoClear = previous;
+            u.gkOccOn.value = 0;
+            u.gkOccLayer.value = null;
+            u.gkOccStage.value = null;
         }
     }
 
@@ -508,6 +667,13 @@ export class StageRenderer {
             }
             this.layerStarted = false;
             for (const actor of actors) drawActor(actor);
+            // Scene parts nearer the camera than every actor (props in the
+            // foreground, camera-locked decorations) go over the actor layers.
+            const foreground = this.foregroundLayer?.();
+            if (foreground?.isTexture) {
+                if (this.accumulating) this.accumulateTexture(foreground, null, { gamma: this.foregroundGammaBlend === true });
+                else this.lookPass.presentTexture(foreground);
+            }
             if (this.accumulating) this.finishAccumulation(this.backgroundPost || actors[0]?.postPass);
             this.finishActorLayers();
             if (this.afterCompose) {
@@ -575,7 +741,7 @@ export class StageRenderer {
     }
 
     startLoop() {
-        if (!this.shared || this.frameId || this.disposed) return;
+        if (!this.shared || this.frameId || this.disposed || this.loopSuspended) return;
         const tick = () => {
             this.frameId = 0;
             // Keep running while any actor is live; one that is not shown yet
@@ -587,6 +753,19 @@ export class StageRenderer {
         this.frameId = requestAnimationFrame(tick);
     }
 
+    pauseLoop() {
+        const wasRunning = Boolean(this.frameId);
+        this.loopSuspended = true;
+        if (this.frameId) cancelAnimationFrame(this.frameId);
+        this.frameId = 0;
+        return wasRunning;
+    }
+
+    resumeLoop() {
+        this.loopSuspended = false;
+        this.startLoop();
+    }
+
     dispose() {
         this.disposed = true;
         this.canvas?.removeEventListener?.('webglcontextlost', this.handleContextLost, false);
@@ -595,6 +774,7 @@ export class StageRenderer {
         this.frameId = 0;
         this.actors.clear();
         this.backgroundLayer = null;
+        this.foregroundLayer = null;
         this.backgroundPost = null;
         this.backgroundSceneId = null;
         this.afterCompose = null;

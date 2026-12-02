@@ -1,5 +1,6 @@
 import { AssetStore } from './asset-store.js';
 import { resolveLibrarySource } from './library-client.js';
+import { mergeOutfitManifest } from './outfit-library.js?v=20261123-outfits';
 
 const ROOT = new URL('./', import.meta.url);
 let libraryPromise, sharedStore;
@@ -8,9 +9,30 @@ async function json(url) {
     if (!response.ok) throw new Error(`资源索引读取失败（${response.status}）：${url}`);
     return response.json();
 }
+// A local install's server.mjs can mirror the library from exported files
+// (GAKUMAS_LOCAL_LIBRARY); it answers /api/local-library. Online deployments
+// have no such route, so only ask a page served from this machine.
+async function probeLocalMirror() {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(ROOT.hostname)) return false;
+    try {
+        const response = await fetch(new URL('api/local-library', ROOT), { cache: 'no-store' });
+        return response.ok && (await response.json())?.enabled === true;
+    } catch {
+        return false;
+    }
+}
 export function loadResourceLibrary() {
-    libraryPromise ||= Promise.all(['library.json?v=20261113-hkne-onsen-v1', 'gakumas-motion-map.json?v=20261111-hkne-motions-v1', 'resource-manifest.json?v=20261114-manifest-fix-v1']
-        .map(name => json(new URL(name, ROOT)))).then(([config, map, manifest]) => ({ config, map, manifest, status: manifest.status }))
+    libraryPromise ||= Promise.all([
+        ...['library.json?v=20261119-agitato', 'gakumas-motion-map.json?v=20261111-hkne-motions-v1', 'resource-manifest.json?v=20261202-secondary-profiles']
+            .map(name => json(new URL(name, ROOT))),
+        probeLocalMirror(),
+        // Exported costumes (optional): merged as extra packs, assets and profiles.
+        fetch(new URL('outfit-manifest.json?v=20261123-outfits', ROOT), { cache: 'no-cache' })
+            .then(response => (response.ok ? response.json() : null)).catch(() => null),
+    ]).then(([baseConfig, map, baseManifest, localMirror, outfits]) => {
+        const { config, manifest } = mergeOutfitManifest(baseConfig, baseManifest, outfits);
+        return { config: { ...config, localMirror }, map, manifest, status: manifest.status };
+    })
         .catch(error => { libraryPromise = null; throw error; });
     return libraryPromise;
 }
@@ -51,6 +73,11 @@ export class ResourceSession {
             url.searchParams.set('v', item.hash);
             return url.href;
         }
+        // The local mirror serves verified local files and redirects the rest to R2.
+        // Only library paths: other `local` entries name frontend files whose
+        // working copy may differ from the published bytes.
+        const libraryPrefix = `${String(this.config.localBase || 'library/file').replace(/\/+$/, '')}/`;
+        if (this.config.localMirror && String(item.local || '').startsWith(libraryPrefix)) return new URL(item.local, this.base).href;
         const source = resolveLibrarySource(this.config, { source: this.config.source, r2Base: this.config.r2?.baseUrl });
         return source.usingR2 ? `${source.base}/${item.key.split('/').map(encodeURIComponent).join('/')}` : new URL(item.local, this.base).href;
     }

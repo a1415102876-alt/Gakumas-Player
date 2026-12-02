@@ -1,0 +1,48 @@
+<beat id="dear-kcna-001-001" speaker="producer" cue="talk" background="env_2d_adv_outschool-kcnahouse-out-00-noon.png" shot="medium" wait="text"><display lang="zh">这次要进行没有事前信息的培育。</display></beat>
+<beat id="dear-kcna-001-002" speaker="narrator" cue="talk" shot="medium" wait="text"><display lang="zh">仓本宅邸。</display></beat>
+<beat id="dear-kcna-001-003" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">（本邦首屈一指的大财阀“仓本集团”）</display></beat>
+<beat id="dear-kcna-001-004" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">那位千金小姐……就在这里……</display></beat>
+<beat id="dear-kcna-001-005" speaker="仓本家的女仆" cue="talk" background="env_2d_adv_outschool-kcnahouse-corridor-00-noon.png" shot="medium" wait="text"><display lang="zh">久等了，制作人。这边请。</display></beat>
+<beat id="dear-kcna-001-006" speaker="仓本家的女仆" cue="talk" shot="medium" wait="text"><display lang="zh">这间屋子里，有大小姐在。</display></beat>
+<beat id="dear-kcna-001-007" speaker="仓本家的女仆" cue="talk" shot="medium" wait="text"><display lang="zh">请务必要小心，不要失礼了。</display></beat>
+<beat id="dear-kcna-001-008" speaker="kcna" cue="talk" look="camera" position="center" background="env_2d_adv_outschool-kcnahouse-kcnaroom-00-noon.png" shot="medium" wait="text"><display lang="zh">初次见面，制作人。我是仓本千奈。</display><tts lang="ja">はじめまして、プロデューサー。わたくしが倉本千奈ですわ。</tts></beat>
+<beat id="dear-kcna-001-009" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">制作人科一年级，制作人。仓本千奈同学——</display></beat>
+<beat id="dear-kcna-001-010" speaker="kcna" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哇～～～～♡</display><tts lang="ja">ふぁぁ～～～～♡</tts></beat>
+<beat id="dear-kcna-001-011" speaker="kcna" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我呀，被制作人给发掘出来了呢！</display><tts lang="ja">わたくし、プロデューサーに スカウトされちゃいましたわ！</tts></beat>
+<beat id="dear-kcna-001-012" speaker="kcna" cue="talk" look="camera" position="center" shot="medium" wait="text"><display lang="zh">呵呵，简直就像真正的偶像一样！</display><tts lang="ja">んふふっ、まるで本物の アイドルみたい！</tts></beat>
+<beat id="dear-kcna-001-013" speaker="kcna" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">制作人，我有个问题想问——</display><tts lang="ja">プロデューサー、おうかがいしたいのですが——</tts></beat>
+<beat id="dear-kcna-001-014" speaker="kcna" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">为什么您会选择招募我呢？</display><tts lang="ja">どうしてわたくしを スカウトしてくださったのでしょう？</tts></beat>
+<beat id="dear-kcna-001-015" speaker="kcna" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">我听说过。制作人是……</display><tts lang="ja">聞いたことがありますわ。プロデューサーとは……</tts></beat>
+<beat id="dear-kcna-001-016" speaker="kcna" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">会热烈挖掘那些有才能的偶像并发出邀请……！</display><tts lang="ja">才能を見い出したアイドルを 熱烈にスカウトするものだと……！</tts></beat>
+<beat id="dear-kcna-001-017" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">关于我成为仓本同学制作人的来龙去脉呢。</display></beat>
+<beat id="dear-kcna-001-018" speaker="kcna" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">是！</display><tts lang="ja">はいっ！</tts></beat>
+<beat id="dear-kcna-001-019" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">仓本集团的千金，要来初星学园？</display></beat>
+<beat id="dear-kcna-001-020" speaker="学园长" cue="talk" shot="medium" wait="text"><display lang="zh">她是我老朋友的孙女。</display></beat>
+<beat id="dear-kcna-001-021" speaker="学园长" cue="talk" shot="medium" wait="text"><display lang="zh">她憧憬星南，立志成为偶像——</display></beat>
+<beat id="dear-kcna-001-022" speaker="学园长" cue="talk" shot="medium" wait="text"><display lang="zh">她的培育就交给你了！</display></beat>
+<beat id="dear-kcna-001-023" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">因为你爷爷通过学园长向我提出了请求。</display></beat>
+<beat id="dear-kcna-001-024" speaker="kcna" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……哎？</display><tts lang="ja">……へっ？</tts></beat>
+<beat id="dear-kcna-001-025" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">所以，非常抱歉。毕竟这事情太突然……</display></beat>
+<beat id="dear-kcna-001-026" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">我还不了解仓本同学作为偶像的实力。</display></beat>
+<beat id="dear-kcna-001-027" speaker="kcna" cue="talk" face="kyoto1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">啊？ 啊？</display><tts lang="ja">えっ？ えっ？</tts></beat>
+<beat id="dear-kcna-001-028" speaker="kcna" cue="talk" face="komari1-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">也就是说……您挖掘我的理由是……</display><tts lang="ja">つ、つまり……わたくしを スカウトしてくださった理由は……</tts></beat>
+<beat id="dear-kcna-001-029" speaker="kcna" cue="talk" face="komari1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">并不是因为发现了我的偶像才能……</display><tts lang="ja">アイドルとしての才能を 見い出したからではなく……？</tts></beat>
+<beat id="dear-kcna-001-030" speaker="kcna" cue="talk" face="komari1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">哎哎哎～～～～～～～！？</display><tts lang="ja">ええぇぇぇえぇぇ～～～～～～～っ！？</tts></beat>
+<beat id="dear-kcna-001-031" speaker="kcna" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">偶像的萌芽，被制作人热烈挖掘……</display><tts lang="ja">アイドルの卵が、プロデューサーに 熱烈にスカウトされる……</tts></beat>
+<beat id="dear-kcna-001-032" speaker="kcna" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">这是我一直憧憬的场景！太过分了～～～～～～～！</display><tts lang="ja">憧れの一幕でしたのにぃ！あんまりですわぁ～～～～～～～！</tts></beat>
+<beat id="dear-kcna-001-033" speaker="kcna" cue="talk" face="yowaki1-yowaki1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">呜……仔细一想，这也是理所当然的。</display><tts lang="ja">うぅ……考えてみれば、当たり前のことでしたわ。</tts></beat>
+<beat id="dear-kcna-001-034" speaker="kcna" cue="talk" face="yowaki2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">毕竟现实和电视剧、漫画是不一样的。</display><tts lang="ja">ドラマや漫画とは、違うのですもの。</tts></beat>
+<beat id="dear-kcna-001-035" speaker="kcna" cue="talk" face="yowaki2-ikari1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">咳。重新振作一下，继续自我介绍吧。</display><tts lang="ja">こほん。気を取り直して、自己紹介の続きをいたしましょう。</tts></beat>
+<beat id="dear-kcna-001-036" speaker="kcna" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">制作人。</display><tts lang="ja">プロデューサー。</tts></beat>
+<beat id="dear-kcna-001-037" speaker="kcna" cue="talk" face="normal1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">您刚才说不知道我作为偶像的实力吧？</display><tts lang="ja">わたくしのアイドルとしての実力を、まだ知らないとおっしゃいましたわね？</tts></beat>
+<beat id="dear-kcna-001-038" speaker="kcna" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">其实，我的入学考试成绩是——</display><tts lang="ja">なにを隠そう、わたくしの 入学試験の成績は——</tts></beat>
+<beat id="dear-kcna-001-039" speaker="kcna" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">第一名！</display><tts lang="ja">一番でしたわっ！</tts></beat>
+<beat id="dear-kcna-001-040" speaker="kcna" cue="talk" face="jiai1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">……倒数的。</display><tts lang="ja">……下から数えて。</tts></beat>
+<beat id="dear-kcna-001-041" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">什么？</display></beat>
+<beat id="dear-kcna-001-042" speaker="kcna" cue="talk" face="ikari1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">也就是说，我的偶像实力！</display><tts lang="ja">つまり、わたくしの アイドルとしての実力は！</tts></beat>
+<beat id="dear-kcna-001-043" speaker="kcna" cue="talk" face="ikari1-egao2" look="camera" position="center" shot="medium" wait="text"><display lang="zh">在全校学生中，是最差的！</display><tts lang="ja">全校生徒の中で、最下位ということになりますわ！</tts></beat>
+<beat id="dear-kcna-001-044" speaker="kcna" cue="talk" face="komari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">即便如此的我……</display><tts lang="ja">こんなわたくしですが……</tts></beat>
+<beat id="dear-kcna-001-045" speaker="kcna" cue="talk" face="komari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">也会全力以赴，努力成为一名优秀的偶像！</display><tts lang="ja">立派なアイドルになれるよう 精一杯がんばりますので！</tts></beat>
+<beat id="dear-kcna-001-046" speaker="kcna" cue="talk" face="komari1-egao1" look="camera" position="center" shot="medium" wait="text"><display lang="zh">请多多指教，制作人！</display><tts lang="ja">よろしくお願いいたしますわねっ、プロデューサー！</tts></beat>
+<beat id="dear-kcna-001-047" speaker="producer" cue="talk" background="env_3d_adv_classroom-00-00-noon" shot="medium" wait="text"><display lang="zh">关于仓本千奈同学，写个报告吧。</display></beat>
+<beat id="dear-kcna-001-048" speaker="producer" cue="talk" shot="medium" wait="text"><display lang="zh">这是一份充满挑战的工作。该如何进行培育呢……</display></beat>

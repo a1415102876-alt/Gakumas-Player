@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three/build/three.module.js';
-import { actorEnvironmentSample } from './gakumas-scene-core.js?v=20261115-lamp-taa-v3';
-import { resetRendererCanvasViewport } from './stage-renderer-core.js?v=20261112-2d-plate-grade-v1';
+import { actorEnvironmentSample } from './gakumas-scene-core.js?v=20261123-scsp-bloom-cover';
+import { resetRendererCanvasViewport } from './stage-renderer-core.js?v=20261118-live-export-v2';
 
 export { actorEnvironmentSample };
 
@@ -101,10 +101,13 @@ export function applySceneActorUniforms(uniforms, stage, sample = null, sceneLig
     if (uniforms.gkAddLightCount) uniforms.gkAddLightCount.value = entries.length;
     if (uniforms.gkAddLightScale) uniforms.gkAddLightScale.value = actor?.additiveScale || 0;
     if (uniforms.gkAddLightSpecularScale) uniforms.gkAddLightSpecularScale.value = actor?.additiveSpecularScale ?? 1;
+    // Lives light the idol with real-time stage lights (URP attenuation) and the volume's own
+    // main light / shade colours; other scenes keep the look's softened blend.
+    if (uniforms.gkAddLightPhysical) uniforms.gkAddLightPhysical.value = stage?.actorLightPhysical ? 1 : 0;
     if (uniforms.gkMatCapOffset) uniforms.gkMatCapOffset.value = actor?.matCapOffset ?? 0.3;
     if (uniforms.gkLightTermOffset && actor?.matCapOffset != null) uniforms.gkLightTermOffset.value = actor.matCapOffset;
     if (uniforms.gkShadeMultiply && actor?.shadeMultiply) {
-        const tint = GAKUMAS_LOOK.sceneShadeTint;
+        const tint = stage?.actorShadeTint ?? GAKUMAS_LOOK.sceneShadeTint;
         uniforms.gkShadeMultiply.value.setRGB(...actor.shadeMultiply.map(value => 1 - tint + tint * value));
     }
     if (uniforms.gkRimDirection && actor?.rimAngle) uniforms.gkRimDirection.value.copy(matcapKeyDirection(...actor.rimAngle));
@@ -128,9 +131,17 @@ export function applySceneActorUniforms(uniforms, stage, sample = null, sceneLig
     if (uniforms.gkEyeReflectionColor) uniforms.gkEyeReflectionColor.value.setRGB(reflection[0], reflection[1], reflection[2]);
     if (actor?.hasMainLight && uniforms.gkLightDirection && uniforms.gkLightColor) {
         uniforms.gkLightDirection.value.copy(matcapKeyDirection(actor.azimuth, actor.elevation));
-        const tint = Number.isFinite(sceneLightTint) ? THREE.MathUtils.clamp(sceneLightTint, 0, 1) : GAKUMAS_LOOK.sceneLightTint;
+        const requested = stage?.actorLightTint ?? sceneLightTint;
+        const tint = Number.isFinite(requested) ? THREE.MathUtils.clamp(requested, 0, 1) : GAKUMAS_LOOK.sceneLightTint;
         const color = uniforms.gkLightColor.value;
-        color.setRGB(color.r * (1 - tint + tint * actor.color[0]), color.g * (1 - tint + tint * actor.color[1]), color.b * (1 - tint + tint * actor.color[2]));
+        if (stage?.actorLightRaw) {
+            // Campus/Actor/Default: main = (BRDF diffuse + specular) x _MatCapLightColor, which is
+            // the volume's lightColor as is; no look key colour or key strength on top.
+            color.setRGB(actor.color[0], actor.color[1], actor.color[2]);
+            if (uniforms.gkLightStrength) uniforms.gkLightStrength.value = 1;
+        } else {
+            color.setRGB(color.r * (1 - tint + tint * actor.color[0]), color.g * (1 - tint + tint * actor.color[1]), color.b * (1 - tint + tint * actor.color[2]));
+        }
     }
     bindActorRoom(uniforms, stage, sample);
     return uniforms;
@@ -218,20 +229,35 @@ uniform vec4 gkLookCover;
 uniform float gkLookHasPlate;
 uniform float gkLookDirectPlate;
 uniform float gkLookSharpen;
+// Optional depth occlusion of a layer by the shared stage (setOcclusion):
+// the layer's own depth buffer against the stage's linear view depth.
+uniform float gkOccOn;
+uniform sampler2D gkOccLayer;
+uniform sampler2D gkOccStage;
+uniform vec2 gkOccLayerNF;
+uniform vec2 gkOccBias;
 
 vec2 gkPlateUv(vec2 uv) {
     return vec2(uv.x, 1.0 - uv.y) * gkLookCover.xy + gkLookCover.zw;
 }
 
+// One exit: ANGLE's HLSL translation warns that early returns from these
+// sampler branches may leave the function result uninitialized.
 vec3 gkSample(vec2 uv) {
     vec2 sampleUv = clamp(uv, vec2(0.0), vec2(1.0));
+    vec3 result = vec3(0.0);
     if (gkLookDirectPlate > 0.5) {
-        return texture2D(gkLookMap, clamp(gkPlateUv(sampleUv), vec2(0.0), vec2(1.0))).rgb;
+        result = texture2D(gkLookMap, clamp(gkPlateUv(sampleUv), vec2(0.0), vec2(1.0))).rgb;
+    } else {
+        vec4 source = texture2D(gkLookMap, sampleUv);
+        if (gkLookHasPlate < 0.5) {
+            result = source.rgb;
+        } else if (source.a >= 0.001) {
+            vec3 plate = texture2D(gkLookPlate, clamp(gkPlateUv(sampleUv), vec2(0.0), vec2(1.0))).rgb;
+            result = max(source.rgb - plate * (1.0 - source.a), vec3(0.0)) / source.a;
+        }
     }
-    vec4 source = texture2D(gkLookMap, sampleUv);
-    if (gkLookHasPlate < 0.5 || source.a < 0.001) return gkLookHasPlate < 0.5 ? source.rgb : vec3(0.0);
-    vec3 plate = texture2D(gkLookPlate, clamp(gkPlateUv(sampleUv), vec2(0.0), vec2(1.0))).rgb;
-    return max(source.rgb - plate * (1.0 - source.a), vec3(0.0)) / source.a;
+    return result;
 }
 
 // This path is called only while sharpening a composited portrait plate, where
@@ -277,6 +303,25 @@ void main() {
     color = mix(color, (color - 0.5) * gkLookContrast + 0.5, smoothstep(0.14, 0.42, luma));
     color *= gkLookWarmth;
     vec3 graded = max(color, vec3(0.0));
+    if (gkOccOn > 0.5) {
+        // Pixels without layer depth (outlines, AA fringe, bloom) take the
+        // nearest geometry around them; with none nearby they stay.
+        float d = texture2D(gkOccLayer, vUv).r;
+        if (d >= 0.999999) {
+            for (int i = 0; i < 16; i++) {
+                float a = float(i) * 0.7853982;
+                float r = i < 8 ? 1.5 : 3.5;
+                d = min(d, texture2D(gkOccLayer, vUv + vec2(cos(a), sin(a)) * r * gkLookTexel).r);
+            }
+        }
+        float n = gkOccLayerNF.x;
+        float f = gkOccLayerNF.y;
+        float layerZ = n * f / max(f - d * (f - n), 1e-6);
+        float stageZ = texture2D(gkOccStage, vUv).r;
+        float hidden = d < 0.999999 && stageZ > 0.0 && layerZ > stageZ + gkOccBias.x + stageZ * gkOccBias.y ? 1.0 : 0.0;
+        source.a *= 1.0 - hidden;
+        graded *= 1.0 - hidden;
+    }
     if (gkLookHasPlate > 0.5) {
         // The canvas is premultiplied. Straight edge color is what blooms into a white fringe.
         vec3 encoded = linearToOutputTexel(vec4(graded, 1.0)).rgb;
@@ -325,6 +370,11 @@ export class GakumasLookPass {
                 gkLookHasPlate: { value: 0 },
                 gkLookDirectPlate: { value: 0 },
                 gkLookSharpen: { value: 1 },
+                gkOccOn: { value: 0 },
+                gkOccLayer: { value: null },
+                gkOccStage: { value: null },
+                gkOccLayerNF: { value: new THREE.Vector2(0.1, 1000) },
+                gkOccBias: { value: new THREE.Vector2(0, 0) },
             },
             vertexShader: LOOK_VERTEX,
             fragmentShader: LOOK_FRAGMENT,
@@ -337,6 +387,8 @@ export class GakumasLookPass {
         this.plateDummy.needsUpdate = true;
         this.plateDummy.colorSpace = THREE.SRGBColorSpace;
         this.material.uniforms.gkLookPlate.value = this.plateDummy;
+        this.material.uniforms.gkOccLayer.value = this.plateDummy;
+        this.material.uniforms.gkOccStage.value = this.plateDummy;
         this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material);
         this.mesh.frustumCulled = false;
         this.scene.add(this.mesh);
@@ -357,6 +409,35 @@ export class GakumasLookPass {
         this.material.uniforms.gkLookKnee.value = this.bloom.knee;
         this.material.uniforms.gkLookRadius.value = this.bloom.radius;
         return this.bloom;
+    }
+
+    /**
+     * Hide the parts of the next presented layers that stage geometry covers:
+     * `{ layerDepth, near, far, stageDepth, bias: [absolute, relative] }`,
+     * where layerDepth is the layer's depth texture (perspective, near/far)
+     * and stageDepth holds the stage's linear view depth in R (0 = none).
+     * null turns it off.
+     */
+    setOcclusion(occlusion) {
+        const u = this.material.uniforms;
+        const on = Boolean(occlusion?.layerDepth && occlusion?.stageDepth);
+        u.gkOccOn.value = on ? 1 : 0;
+        u.gkOccLayer.value = on ? occlusion.layerDepth : this.plateDummy;
+        u.gkOccStage.value = on ? occlusion.stageDepth : this.plateDummy;
+        if (on) {
+            u.gkOccLayerNF.value.set(occlusion.near, occlusion.far);
+            u.gkOccBias.value.set(occlusion.bias?.[0] ?? 0, occlusion.bias?.[1] ?? 0);
+        }
+    }
+
+    // The Gakumas look's colour (contrast, saturation, warmth [r, g, b]); a
+    // caller whose post pass already grades the frame (SCSP's Uber) sets it
+    // neutral with { contrast: 1, saturation: 1, warmth: [1, 1, 1] }.
+    setLook({ contrast, saturation, warmth } = {}) {
+        const u = this.material.uniforms;
+        if (Number.isFinite(contrast)) u.gkLookContrast.value = contrast;
+        if (Number.isFinite(saturation)) u.gkLookSaturation.value = saturation;
+        if (Array.isArray(warmth)) u.gkLookWarmth.value.setRGB(warmth[0], warmth[1], warmth[2]);
     }
 
     setSize(width, height) {

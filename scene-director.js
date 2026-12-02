@@ -1,7 +1,7 @@
 import { stageSnapshot, sceneIdolId, SCENE_IDOLS } from './scene-protocol.js?v=20261111-hkne-motions-v1';
 import { StageAttentionController } from './stage-attention.js?v=20261030-perf-diagnostic-v2';
 import { stagePositionOffset } from './beat-player-core.js?v=20261110-hkne-3d-v1';
-import { costumeEntryKey, resolveBeatCostume } from './beat-costumes.js?v=20261113-hkne-onsen-v1';
+import { costumeEntryKey, resolveBeatCostume } from './beat-costumes.js?v=20261123-outfits';
 import { ActorView } from './actor-view.js?v=20261112-stage-renderer-v1';
 
 export class SceneDirector {

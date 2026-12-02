@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8eddb">
+  <title>鳄鱼去兜风 · Croc & Roll</title>
+  <style>
+    :root { color-scheme: light; --paper: #f8f5e9; --ink: #253e34; --green: #668d48; --orange: #df6947; --line: #d7decb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif; }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .page { width: min(1360px, 100%); margin: auto; padding: 30px 52px 22px; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 23px; }
+    .wordmark { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 800; letter-spacing: -.6px; }
+    .wordmark svg { width: 35px; height: 35px; }
+    .masthead p { margin: 0; font-size: 12px; letter-spacing: 2px; }
+    .scene { position: relative; overflow: hidden; border-radius: 12px; background: #e8eddb; }
+    .scene > svg { display: block; width: 100%; height: auto; }
+    .caption { position: absolute; z-index: 1; top: 7%; left: 5.5%; pointer-events: none; }
+    .eyebrow { margin: 0 0 14px; font-size: 10px; letter-spacing: 3px; font-weight: 700; }
+    h1 { margin: 0; font-size: clamp(30px, 4.9vw, 66px); line-height: .95; letter-spacing: -3px; font-weight: 900; }
+    h1 span { display: block; }
+    .caption .subtitle { margin: 18px 0 0; font-size: 13px; letter-spacing: 3px; }
+    .scene-stamp { position: absolute; z-index: 1; top: 7%; right: 5%; font-size: 10px; letter-spacing: 2px; writing-mode: vertical-rl; }
+    .scene-note { position: absolute; z-index: 1; bottom: 4.5%; left: 5.5%; display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: 2px; }
+    .scene-note::before { content: ''; width: 20px; height: 1px; background: currentColor; }
+    .controls { display: flex; gap: 24px; align-items: center; padding: 23px 0 20px; border-bottom: 1px solid var(--line); }
+    button { cursor: pointer; border: 0; background: transparent; color: var(--ink); }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--orange); outline-offset: 5px; }
+    .play { display: flex; justify-content: center; align-items: center; gap: 9px; flex: 0 0 112px; height: 44px; padding: 0 14px; border-radius: 24px; background: var(--ink); color: var(--paper); font-size: 12px; white-space: nowrap; }
+    .play:hover { background: #3e5946; }
+    button:active { transform: translateY(1px); }
+    button svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .progress { display: flex; align-items: center; gap: 15px; flex: 1; min-width: 80px; }
+    .progress label { font-family: Consolas, monospace; font-size: 10px; letter-spacing: 1px; white-space: nowrap; }
+    input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 28px; cursor: pointer; background: transparent; margin: 0; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--green) var(--progress, 0%), var(--line) var(--progress, 0%)); }
+    input[type="range"]::-moz-range-track { height: 3px; border-radius: 3px; background: var(--line); }
+    input[type="range"]::-moz-range-progress { height: 3px; background: var(--green); }
+    input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); margin-top: -4px; }
+    input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--ink); }
+    .speed { display: flex; align-items: center; gap: 6px; }
+    .speed-label { font-size: 11px; margin-right: 5px; }
+    .speed button { height: 36px; min-width: 42px; padding: 0 8px; border-radius: 20px; font-size: 11px; }
+    .speed button:hover { background: #e8eddb; }
+    .speed button[aria-pressed="true"] { background: #e0e8d5; font-weight: bold; }
+    .horn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 5px 0 16px; border-left: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+    .horn:hover { color: #ad482d; }
+    .footer { display: flex; justify-content: space-between; gap: 16px; padding-top: 18px; font-size: 10px; color: #66765f; letter-spacing: 1px; }
+    .footer p { margin: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (min-width: 1600px) { .page { padding-top: 42px; } }
+    @media (max-width: 720px) {
+      .page { padding: 19px 18px; }
+      .masthead { padding-bottom: 18px; gap: 8px; }
+      .wordmark { font-size: 15px; gap: 8px; }
+      .wordmark svg { width: 29px; height: 29px; }
+      .masthead p { font-size: 10px; letter-spacing: .5px; }
+      .scene { aspect-ratio: 4 / 5.5; }
+      .scene > svg { position: absolute; bottom: 0; left: -32%; width: 164%; max-width: none; height: 77%; }
+      .caption { top: 7%; left: 7%; }
+      .eyebrow { font-size: 8px; margin-bottom: 10px; letter-spacing: 2px; }
+      h1 { font-size: clamp(40px, 10vw, 62px); letter-spacing: -2px; }
+      .caption .subtitle { font-size: 11px; letter-spacing: 2px; margin-top: 13px; }
+      .scene-stamp { right: 7%; top: 8%; font-size: 8px; }
+      .scene-note { font-size: 8px; left: 7%; letter-spacing: 1px; }
+      .controls { gap: 13px; padding: 18px 0 15px; flex-wrap: wrap; }
+      .play { flex-basis: 104px; }
+      .progress { flex-basis: calc(100% - 117px); }
+      .progress label { font-size: 9px; }
+      .speed { flex: 1; }
+      .speed button { min-width: 44px; height: 44px; }
+      .horn { min-height: 44px; }
+      .footer { font-size: 9px; line-height: 1.7; letter-spacing: .5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="wordmark">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#253e34"/><path d="M9 23V17L14 13L18 17L21 13L24 17H31V24H26L23 28H15Z" fill="#e8eddb"/><circle cx="26" cy="19" r="1.5" fill="#253e34"/><path d="M23 24H31" stroke="#253e34" stroke-width="2"/></svg>
+        CROC & ROLL
+      </div>
+      <p>一只鳄鱼的公路假期</p>
+    </header>
+
+    <section class="scene" aria-label="鳄鱼骑摩托的 SVG 动画">
+      <div class="caption">
+        <p class="eyebrow">LESS HURRY. MORE HAPPY.</p>
+        <h1><span>生来爱浪，</span><span style="margin-top: .17em">今天兜风。</span></h1>
+        <p class="subtitle">风正好，快乐不必赶路。</p>
+      </div>
+      <span class="scene-stamp" aria-hidden="true">EST. TODAY · THE GOOD RIDE</span>
+
+      <svg id="artwork" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="sceneTitle sceneDesc">
+        <title id="sceneTitle">鳄鱼去兜风</title>
+        <desc id="sceneDesc">一只绿色鳄鱼戴着奶油色头盔和护目镜，围着橘红围巾，骑橘红色复古摩托穿过阳光下的山野。车轮转动，尾巴摆动，云和山丘不断向后移动。</desc>
+        <defs>
+          <pattern id="paperGrain" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#253e34" opacity=".05"/><circle cx="5" cy="4" r=".4" fill="#253e34" opacity=".035"/></pattern>
+          <pattern id="roadDashes" width="240" height="16" patternUnits="userSpaceOnUse"><path d="M18 8H132" stroke="#f8f5e9" stroke-width="5" stroke-linecap="round"/></pattern>
+          <g id="cloud" fill="#f8f5e9"><path d="M0 26C-2 16 7 10 18 13C19-5 44-6 51 8C65 0 80 10 78 22C90 18 99 22 100 29H0Z"/></g>
+          <g id="farTile"><path d="M0 440V367Q85 302 170 349T360 330T565 346T790 315T1015 350T1200 367V440Z" fill="#c5d3ad"/></g>
+          <g id="nearTile"><path d="M0 483V416C110 416 121 358 225 378S348 439 465 397S607 371 712 404S832 438 953 387S1120 416 1200 416V483Z" fill="#a6bc8b"/></g>
+          <g id="grass" fill="none" stroke="#759268" stroke-width="3" stroke-linecap="round"><path d="M0 0L-6-20M0 0L7-27M2 0L15-13"/></g>
+          <g id="plant" fill="none" stroke="#567b4b" stroke-width="5" stroke-linecap="round"><path d="M0 0Q-2-36-17-57M-1-17Q-20-27-24-40M-1-19Q17-32 13-49M-8-37Q-3-54-8-65"/><path d="M-17-57Q-38-60-34-77Q-15-77-17-57M13-49Q7-69 26-74Q33-55 13-49" fill="#78995b" stroke-width="3"/></g>
+          <g id="wheel" stroke="#253e34" stroke-linecap="round" stroke-linejoin="round">
+            <circle r="80" fill="#293e36" stroke-width="4"/>
+            <circle r="68" fill="none" stroke="#617262" stroke-width="2"/>
+            <circle r="57" fill="#f4eed7" stroke-width="4"/>
+            <circle r="48" fill="#bec9b4" stroke-width="3"/>
+          </g>
+          <g id="spokes" fill="none" stroke="#536958" stroke-width="3">
+            <path d="M0-47V47M-47 0H47M-33.2-33.2L33.2 33.2M-33.2 33.2L33.2-33.2"/>
+            <circle r="14" fill="#e5e7d5" stroke="#253e34" stroke-width="4"/>
+            <circle r="5" fill="#253e34" stroke="none"/>
+            <g stroke="#a4b09a" stroke-width="2"><path d="M-7-73H7M-7 73H7M73-7V7M-73-7V7"/><path d="M45-58L56-47M-45 58L-56 47M-58-45L-47-56M58 45L47 56"/></g>
+          </g>
+        </defs>
+
+        <!-- A quiet landscape: every moving layer repeats beyond the viewBox. -->
+        <path fill="#e8eddb" d="M0 0H1200V720H0Z"/>
+        <circle cx="885" cy="211" r="112" fill="#e8bf6b"/>
+        <circle cx="885" cy="211" r="129" fill="none" stroke="#e8bf6b" stroke-width="1" opacity=".4"/>
+        <g id="clouds" opacity=".8">
+          <use href="#cloud" transform="translate(150 143) scale(1.2)"/>
+          <use href="#cloud" transform="translate(450 97) scale(.72)"/>
+          <use href="#cloud" transform="translate(1005 278) scale(1.1)"/>
+          <use href="#cloud" transform="translate(1350 143) scale(1.2)"/>
+          <use href="#cloud" transform="translate(1650 97) scale(.72)"/>
+          <use href="#cloud" transform="translate(2205 278) scale(1.1)"/>
+        </g>
+        <g id="birds" fill="none" stroke="#78916b" stroke-width="2.5" stroke-linecap="round"><path d="M974 116q9-9 18 0q9-9 18 0M1014 142q6-6 12 0q6-6 12 0"/></g>
+        <g id="farHills"><use href="#farTile"/><use href="#farTile" x="1200"/></g>
+        <g id="nearHills"><use href="#nearTile"/><use href="#nearTile" x="1200"/></g>
+        <path d="M0 446Q250 430 503 450T1200 444V720H0Z" fill="#c4ce9f"/>
+        <g id="verge" opacity=".75">
+          <use href="#grass" x="94" y="473"/><use href="#grass" x="356" y="461"/><use href="#grass" x="994" y="477"/>
+          <use href="#grass" x="1294" y="473"/><use href="#grass" x="1556" y="461"/><use href="#grass" x="2194" y="477"/>
+        </g>
+        <path d="M0 495H1200V660H0Z" fill="#aeb79b"/>
+        <path d="M0 501H1200M0 653H1200" fill="none" stroke="#e9e8cb" stroke-width="4"/>
+        <g id="road"><path d="M-240 618H1440V634H-240Z" fill="url(#roadDashes)"/></g>
+        <g id="foreground">
+          <use href="#plant" transform="translate(65 702) scale(.9)"/><use href="#grass" x="214" y="682"/>
+          <use href="#plant" transform="translate(1090 713) scale(1.05)"/><use href="#grass" x="915" y="690"/>
+          <use href="#plant" transform="translate(1265 702) scale(.9)"/><use href="#grass" x="1414" y="682"/>
+          <use href="#plant" transform="translate(2290 713) scale(1.05)"/><use href="#grass" x="2115" y="690"/>
+        </g>
+
+        <!-- Separate wheels and suspension keep the tires planted on the road. -->
+        <ellipse id="groundShadow" cx="624" cy="611" rx="279" ry="17" fill="#536c49" opacity=".19"/>
+        <g id="dust" fill="#f0ead0"><ellipse id="dustOne" cx="335" cy="584" rx="14" ry="8"/><ellipse id="dustTwo" cx="318" cy="590" rx="10" ry="6"/><ellipse id="dustThree" cx="295" cy="584" rx="7" ry="4"/></g>
+        <g id="ride" stroke="#253e34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(454 531)"><use href="#wheel"/><g id="backSpokes"><use href="#spokes"/></g></g>
+          <g transform="translate(797 531)"><use href="#wheel"/><g id="frontSpokes"><use href="#spokes"/></g></g>
+
+          <g id="suspension">
+            <!-- Tail, far arm and far boot sit behind the motorcycle. -->
+            <g id="tail">
+              <path d="M533 383C479 360 440 391 399 402C355 413 309 404 290 371C279 352 269 341 248 345C271 360 263 393 292 416C331 452 392 461 451 438L551 429Z" fill="#76a057"/>
+              <path d="M531 406C473 398 428 440 367 436C309 433 287 410 276 390C290 428 329 454 377 450C445 454 491 429 545 429" fill="#c7d68d" stroke="none"/>
+              <path d="M488 378L476 357L464 383M452 388L435 370L428 396M414 399L398 382L390 405M374 406L362 389L352 407M335 403L326 386L315 398M297 380L290 364L279 364" fill="#476f42" stroke-width="3"/>
+              <path d="M320 418l8 5m13-1l9 4m15-1l8 3" fill="none" stroke="#527e45" stroke-width="3"/>
+            </g>
+            <path d="M622 331Q649 347 679 373L722 367" fill="none" stroke="#253e34" stroke-width="27"/>
+            <path d="M622 331Q649 347 679 373L722 367" fill="none" stroke="#658c4b" stroke-width="19"/>
+            <path d="M598 417L656 453L685 497L659 510L615 467L572 454" fill="#567149"/>
+            <path d="M663 491L686 487L713 503Q719 514 704 519L658 519L649 511Z" fill="#e7e7ce"/>
+
+            <!-- Frame, engine, suspension and a tiny chrome exhaust. -->
+            <path d="M454 531L531 439L679 441L622 532Z" fill="none" stroke-width="13"/>
+            <path d="M454 531L531 439L679 441L622 532Z" fill="none" stroke="#7c9275" stroke-width="6"/>
+            <path d="M548 451L523 525H619L660 457" fill="#a3b19c"/>
+            <path d="M542 474H608L625 513H529Z" fill="#5d7261"/>
+            <path d="M544 481H605M540 490H610M536 499H614" stroke="#d5dcc8" stroke-width="4"/>
+            <ellipse cx="603" cy="529" rx="36" ry="28" fill="#d7deca"/>
+            <circle cx="603" cy="529" r="18" fill="#a3b19c"/>
+            <path d="M647 478L664 527Q671 548 637 550H421" fill="none" stroke-width="17"/>
+            <path d="M647 478L664 527Q671 548 637 550H421" fill="none" stroke="#d6ddc9" stroke-width="10"/>
+            <path d="M384 547H523V567H384Q372 557 384 547Z" fill="#e4e7d5"/>
+            <path d="M386 554H492" stroke="#f8f5e9" stroke-width="3"/>
+            <path d="M383 552V562" stroke-width="5"/>
+            <path d="M465 501L505 445" stroke-width="13"/>
+            <path d="M465 501L505 445" stroke="#d5dac5" stroke-width="7"/>
+            <path d="M471 497L466 487L482 485L476 473L491 472L486 460L501 460" fill="none" stroke-width="3"/>
+
+            <!-- Curved fenders and the coral fuel tank. -->
+            <path d="M370 487Q391 438 449 439Q501 440 534 477L519 487Q452 448 385 497Z" fill="#df6947"/>
+            <path d="M386 478Q444 439 508 475" fill="none" stroke="#f3bb80" stroke-width="3"/>
+            <path d="M367 482L359 500L374 507L385 491" fill="#e9bd69"/>
+            <path d="M719 478Q786 441 850 476L862 493Q789 462 722 493Z" fill="#df6947"/>
+            <path d="M736 477Q789 455 842 478" fill="none" stroke="#f3bb80" stroke-width="3"/>
+            <path d="M748 392L800 531" stroke-width="16"/>
+            <path d="M748 392L800 531" stroke="#c5d0b9" stroke-width="9"/>
+            <path d="M766 449L789 509" stroke="#f5efd9" stroke-width="4"/>
+            <path d="M729 393L775 519" stroke-width="6"/>
+            <path d="M533 404C563 406 582 394 615 395C656 393 699 399 713 419C725 444 694 462 659 463L594 456L544 436Z" fill="#df6947"/>
+            <path d="M566 413C618 401 683 404 699 422C678 420 651 422 632 437L574 431Z" fill="#ef9465" stroke="none"/>
+            <path d="M581 436H686" stroke="#f4e9c8" stroke-width="8"/>
+            <path d="M621 402H642" stroke-width="7"/>
+            <ellipse cx="661" cy="434" rx="19" ry="14" fill="#f5eccf" stroke-width="2.5"/>
+            <path d="M653 435l5 4 10-10" fill="none" stroke="#6b8c51" stroke-width="3"/>
+            <path d="M427 415Q476 407 537 414L564 431Q545 443 512 437L436 433Q419 431 427 415Z" fill="#3e5040"/>
+            <path d="M436 418Q480 415 531 421" stroke="#6d7e63" stroke-width="3"/>
+            <path d="M398 418H433M402 418V440" fill="none" stroke-width="5"/>
+            <path d="M584 538H617" stroke-width="8"/>
+
+            <!-- Rider: green scales, cream jacket, orange scarf and a big grin. -->
+            <g id="rider">
+              <path d="M539 306C566 285 607 295 631 325L612 392Q595 420 546 424L512 404C515 372 516 334 539 306Z" fill="#eee8ce"/>
+              <path d="M527 344Q533 374 520 398L546 411Q580 408 595 396L591 331" fill="#d9dab6" stroke="none"/>
+              <path d="M537 308L557 330L580 304M556 332L544 391" fill="none" stroke="#8b9d74" stroke-width="3"/>
+              <path d="M538 399L574 404" stroke="#9fae86" stroke-width="3"/>
+              <path d="M529 401C548 397 578 405 603 426L628 455Q637 471 622 482L585 514L562 497L590 465L547 446Q520 439 519 420Z" fill="#78964f"/>
+              <path d="M534 417Q552 429 570 433L610 464L584 494" fill="none" stroke="#a6be71" stroke-width="7"/>
+              <path d="M562 492L584 509L576 528Q574 536 558 537L528 535Q517 531 526 522L550 510Z" fill="#eee8ce"/>
+              <path d="M528 533H571M551 513L565 520M546 518L558 525" fill="none" stroke-width="3"/>
+
+              <g id="scarfBack">
+                <path d="M568 299C524 287 492 299 459 285Q430 272 399 282L416 297L401 309Q446 299 470 314C506 335 540 316 575 322Z" fill="#df6947"/>
+                <path d="M418 293Q448 287 472 303T541 308" fill="none" stroke="#f3a474" stroke-width="4"/>
+              </g>
+              <g id="head">
+                <path d="M567 309L570 276L631 269L640 311Q603 335 567 309Z" fill="#77a056"/>
+                <path d="M609 282L638 281L636 309L613 316" fill="#c7d68d" stroke="none"/>
+                <path d="M563 222C574 191 616 189 644 207C661 216 666 235 679 242C706 246 752 237 773 249Q792 263 780 284C774 308 734 316 703 314L630 309C598 320 564 305 555 278C550 261 553 238 563 222Z" fill="#82a95e"/>
+                <path d="M572 282C610 295 649 284 678 288L782 273C782 304 748 317 702 314L627 309Q586 322 567 297Z" fill="#cadb96" stroke="none"/>
+                <path d="M619 281C664 294 726 294 768 279" fill="none" stroke-width="3.5"/>
+                <path d="M650 288L657 299L663 290M680 291L687 303L694 291M711 290L718 300L724 288M741 286L748 295L754 283" fill="#f8f5e9" stroke-width="2"/>
+                <path d="M616 278Q610 281 613 288" fill="none" stroke-width="3"/>
+                <ellipse cx="758" cy="256" rx="5" ry="3.5" fill="#253e34" stroke="none"/>
+                <path d="M745 246L749 238L756 247" fill="#82a95e" stroke-width="3"/>
+                <path d="M584 277l3 1m5 7 3 1m-16-1 2 1" stroke="#547d46" stroke-width="4"/>
+                <ellipse cx="616" cy="269" rx="11" ry="5" fill="#b1bd74" stroke="none"/>
+
+                <!-- A half helmet and goggles, with no hidden raster assets. -->
+                <path d="M551 248C532 209 550 167 587 157C632 143 663 172 664 214L645 227L576 231L568 251Z" fill="#f2e9cd"/>
+                <path d="M602 154C622 173 629 197 626 224L641 221C647 191 638 169 625 158Z" fill="#df6947" stroke="none"/>
+                <path d="M556 219Q604 203 664 214L669 225L558 239Z" fill="#e1dcc0"/>
+                <path d="M555 244L575 274L593 268" fill="none" stroke-width="6"/>
+                <circle cx="562" cy="237" r="8" fill="#d0d6b6" stroke-width="3"/>
+                <path d="M574 239L592 236" stroke-width="9"/>
+                <path d="M595 225Q625 214 648 223L646 249Q624 261 601 250Z" fill="#314c41" stroke-width="5"/>
+                <path d="M648 224L665 226L670 246L648 248" fill="#314c41" stroke-width="4"/>
+                <path d="M607 230L617 226M609 240L631 226M655 233L660 231" stroke="#b3cfb4" stroke-width="3"/>
+                <path d="M567 295Q599 311 631 299L636 313Q597 329 568 313Z" fill="#df6947"/>
+                <path d="M573 305L558 320L566 329L581 314" fill="#df6947" stroke-width="3"/>
+              </g>
+
+              <!-- Near sleeve and a clawed hand wrapped around the handlebar. -->
+              <path d="M597 329Q612 319 628 332L646 353L624 376L604 359" fill="#f2e9cd"/>
+              <path d="M639 356L665 383Q670 389 680 386L720 373Q733 368 738 380Q740 390 730 395L679 408Q661 411 649 399L623 374" fill="#82a95e"/>
+              <path d="M647 376L665 394Q672 399 681 395L715 386" fill="none" stroke="#afc77c" stroke-width="6"/>
+              <path d="M721 373L735 369L747 375L746 388L731 395" fill="#82a95e"/>
+              <path d="M730 376L734 384M737 374L741 382" stroke="#4e7744" stroke-width="2.5"/>
+              <path d="M613 347L625 358" stroke="#a7af88" stroke-width="3"/>
+            </g>
+
+            <!-- Handlebar, rear-view mirror and headlight. -->
+            <path d="M749 397L736 375L716 370" fill="none" stroke-width="7"/>
+            <path d="M716 370L704 369" stroke="#51644e" stroke-width="11"/>
+            <path d="M744 376L755 337" fill="none" stroke-width="4"/>
+            <ellipse cx="758" cy="330" rx="18" ry="10" fill="#e5e8d4" transform="rotate(-18 758 330)" stroke-width="3"/>
+            <path d="M751 329L762 325" fill="none" stroke="#f8f5e9" stroke-width="3"/>
+            <path d="M755 383L781 378L791 407L768 410Z" fill="#df6947"/>
+            <ellipse cx="784" cy="392" rx="12" ry="17" fill="#f4d68b" transform="rotate(-16 784 392)"/>
+            <path d="M784 382L788 393" stroke="#fff8dd" stroke-width="4"/>
+            <circle cx="759" cy="421" r="6" fill="#e5b766" stroke-width="2.5"/>
+          </g>
+        </g>
+
+        <g id="wind" fill="none" stroke="#f8f5e9" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M278 318H325M251 336H287M335 270H365M882 357H932M925 372H948"/></g>
+        <g id="honkGraphic" opacity="0" stroke="#253e34" stroke-linecap="round">
+          <path d="M816 374L837 364M822 391L850 391M817 408L838 420" fill="none" stroke="#df6947" stroke-width="4"/>
+          <g transform="translate(841 303) rotate(-8)"><path d="M0 0Q0-12 13-12H71Q84-12 84 0V26Q84 39 71 39H21L5 50L9 39Q0 37 0 26Z" fill="#f8f5e9" stroke-width="2"/><text x="42" y="21" fill="#253e34" stroke="none" text-anchor="middle" font-size="21" font-weight="bold" font-family="Microsoft YaHei, sans-serif">嘟嘟!</text></g>
+        </g>
+        <path fill="url(#paperGrain)" d="M0 0H1200V720H0Z" pointer-events="none"/>
+      </svg>
+
+      <div class="scene-note">不赶时间 · 只追好天气</div>
+    </section>
+
+    <div class="controls" role="group" aria-label="动画播放控制">
+      <button class="play" id="playButton" type="button" aria-label="暂停动画">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M5 4H8V16H5ZM12 4H15V16H12Z"/></svg>
+        <span id="playLabel">暂停兜风</span>
+      </button>
+      <div class="progress"><label for="timeline">旅途进度</label><input id="timeline" type="range" min="0" max="24000" step="10" value="0" aria-label="拖动浏览 24 秒动画" aria-valuetext="0 秒"></div>
+      <div class="speed" role="group" aria-label="动画速度">
+        <span class="speed-label">车速</span>
+        <button type="button" data-speed="0.5" aria-label="半速播放" aria-pressed="false">0.5×</button>
+        <button type="button" data-speed="1" aria-label="正常速度播放" aria-pressed="true">1×</button>
+        <button type="button" data-speed="2" aria-label="两倍速播放" aria-pressed="false">2×</button>
+      </div>
+      <button class="horn" id="hornButton" type="button" aria-label="鸣笛，播放嘟嘟声">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9H9L15 5V19L9 15H5ZM9 15L10 20H6L5 15M19 8Q23 12 19 16"/></svg>嘟嘟！
+      </button>
+    </div>
+    <footer class="footer"><p>把烦恼留在后视镜里。</p><p>空格 暂停 / 继续 · H 鸣笛</p></footer>
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const byId = id => document.getElementById(id);
+      const nodes = Object.fromEntries(['clouds', 'birds', 'farHills', 'nearHills', 'verge', 'road', 'foreground', 'groundShadow', 'backSpokes', 'frontSpokes', 'suspension', 'tail', 'scarfBack', 'head', 'wind', 'dustOne', 'dustTwo', 'dustThree', 'honkGraphic'].map(id => [id, byId(id)]));
+      const playButton = byId('playButton');
+      const timeline = byId('timeline');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const cycle = 24000;
+      let playing = !reducedMotion.matches;
+      let speed = 1;
+      let elapsed = 0;
+      let previous = null;
+      let frameId = null;
+      let audioContext;
+      let honkDeadline = 0;
+      let lastHonk = -Infinity;
+      let scrubPointer = null;
+      const move = (node, value) => node.setAttribute('transform', value);
+
+      // A single clock drives every SVG group, so pause, seek and speed stay in sync.
+      function draw(milliseconds) {
+        const t = milliseconds / 1000;
+        const bounce = Math.sin(t * Math.PI * 3) * 2.2 + Math.sin(t * Math.PI * 6) * .6;
+        move(nodes.clouds, `translate(${-((t * 9) % 1200)} 0)`);
+        move(nodes.birds, `translate(${Math.sin(t * .8) * 6} ${Math.sin(t * 1.6) * 3})`);
+        move(nodes.farHills, `translate(${-((t * 17) % 1200)} 0)`);
+        move(nodes.nearHills, `translate(${-((t * 35) % 1200)} 0)`);
+        move(nodes.verge, `translate(${-((t * 80) % 1200)} 0)`);
+        move(nodes.road, `translate(${-((t * 245) % 240)} 0)`);
+        move(nodes.foreground, `translate(${-((t * 280) % 1200)} 0)`);
+        move(nodes.backSpokes, `rotate(${t * 180})`);
+        move(nodes.frontSpokes, `rotate(${t * 180})`);
+        move(nodes.suspension, `translate(0 ${bounce})`);
+        move(nodes.tail, `rotate(${Math.sin(t * Math.PI * 2) * 3} 526 408)`);
+        move(nodes.scarfBack, `rotate(${Math.sin(t * Math.PI * 4 + .6) * 4} 570 306)`);
+        move(nodes.head, `rotate(${Math.sin(t * Math.PI * 1.5) * 1.3} 596 306)`);
+        nodes.groundShadow.setAttribute('rx', String(279 + bounce * 1.7));
+        nodes.wind.setAttribute('opacity', String(.45 + Math.sin(t * 5) * .2));
+        move(nodes.wind, `translate(${-((t * 130) % 65)} 0)`);
+        [nodes.dustOne, nodes.dustTwo, nodes.dustThree].forEach((node, index) => {
+          const p = (t * 1.4 + index / 3) % 1;
+          move(node, `translate(${-p * 65} ${-p * 12})`);
+          node.setAttribute('opacity', String((1 - p) * .48));
+        });
+        if (scrubPointer === null) {
+          timeline.value = String(milliseconds % cycle);
+        }
+        updateProgress();
+      }
+
+      function updateProgress() {
+        timeline.style.setProperty('--progress', `${Number(timeline.value) / cycle * 100}%`);
+        timeline.setAttribute('aria-valuetext', `${(Number(timeline.value) / 1000).toFixed(1)} 秒`);
+      }
+
+      function tick(now) {
+        frameId = null;
+        if (!document.hidden) {
+          if (playing && scrubPointer === null) {
+            if (previous !== null) elapsed += Math.min(now - previous, 80) * speed;
+            draw(elapsed);
+          }
+          previous = now;
+          const honking = now < honkDeadline;
+          nodes.honkGraphic.setAttribute('opacity', honking ? '1' : '0');
+          if (playing || honking) frameId = requestAnimationFrame(tick);
+        } else {
+          previous = null;
+        }
+      }
+
+      function requestTick() {
+        if (frameId === null && !document.hidden) frameId = requestAnimationFrame(tick);
+      }
+
+      function updatePlayback() {
+        byId('playLabel').textContent = playing ? '暂停兜风' : '继续兜风';
+        byId('playIcon').setAttribute('d', playing ? 'M5 4H8V16H5ZM12 4H15V16H12Z' : 'M5 3L17 10L5 17Z');
+        playButton.setAttribute('aria-label', playing ? '暂停动画' : '播放动画');
+        previous = null;
+        requestTick();
+      }
+
+      function togglePlayback() { playing = !playing; updatePlayback(); }
+      playButton.addEventListener('click', togglePlayback);
+      document.querySelectorAll('[data-speed]').forEach(button => {
+        button.addEventListener('click', () => {
+          speed = Number(button.dataset.speed);
+          document.querySelectorAll('[data-speed]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+          byId('status').textContent = `车速调整为 ${speed} 倍`;
+        });
+      });
+
+      timeline.addEventListener('pointerdown', event => {
+        scrubPointer = event.pointerId;
+        timeline.setPointerCapture(event.pointerId);
+      });
+      const endScrub = () => { scrubPointer = null; previous = null; requestTick(); };
+      timeline.addEventListener('pointerup', endScrub);
+      timeline.addEventListener('pointercancel', endScrub);
+      timeline.addEventListener('lostpointercapture', endScrub);
+      timeline.addEventListener('input', () => {
+        elapsed = Number(timeline.value);
+        previous = null;
+        draw(elapsed);
+      });
+
+      async function honk() {
+        const now = performance.now();
+        if (now - lastHonk < 450) return;
+        lastHonk = now;
+        honkDeadline = now + 850;
+        nodes.honkGraphic.setAttribute('opacity', '1');
+        byId('status').textContent = '嘟嘟！一路好心情。';
+        requestTick();
+        // Sound is synthesized locally and only starts after an explicit gesture.
+        try {
+          const Audio = window.AudioContext || window.webkitAudioContext;
+          if (!Audio) return;
+          audioContext ||= new Audio();
+          if (audioContext.state === 'suspended') await audioContext.resume();
+          const start = audioContext.currentTime;
+          [0, .19].forEach((offset, index) => {
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(index ? 440 : 349.23, start + offset);
+            oscillator.frequency.exponentialRampToValueAtTime(index ? 392 : 329.63, start + offset + .15);
+            gain.gain.setValueAtTime(0, start + offset);
+            gain.gain.linearRampToValueAtTime(.09, start + offset + .015);
+            gain.gain.exponentialRampToValueAtTime(.001, start + offset + .17);
+            oscillator.connect(gain).connect(audioContext.destination);
+            oscillator.start(start + offset);
+            oscillator.stop(start + offset + .18);
+            oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+          });
+        } catch { /* The visual horn remains available if audio is blocked. */ }
+      }
+
+      byId('hornButton').addEventListener('click', honk);
+      document.addEventListener('keydown', event => {
+        if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('button, input, textarea, select, [contenteditable]')) return;
+        if (event.code === 'Space') { event.preventDefault(); togglePlayback(); }
+        if (event.key.toLowerCase() === 'h') honk();
+      });
+      document.addEventListener('visibilitychange', () => { previous = null; if (!document.hidden) requestTick(); });
+      reducedMotion.addEventListener('change', event => { if (event.matches) { playing = false; updatePlayback(); } });
+      draw(0);
+      updatePlayback();
+    })();
+  </script>
+</body>
+</html>
