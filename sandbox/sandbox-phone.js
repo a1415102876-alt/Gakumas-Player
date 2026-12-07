@@ -1,4 +1,5 @@
 import { chatTransport } from '../chat-transport.js?v=20261121-st-port-v4';
+import { activateTavernWorldbook } from '../worldbook-scan.js?v=20261205-line-worldbook';
 import { readStoredFreeChatSettings } from './sandbox-chat.js?v=20261121-st-port-v4';
 import { describeGenerationFailure, shouldAutoRetry } from './sandbox-retry.js?v=20261125-retry-v1';
 
@@ -10,6 +11,72 @@ export const SANDBOX_PHONE_IDOLS = [
   '藤田琴音', '有村麻央', '姬崎莉波', '花海咲季', '花海佑芽', '紫云清夏',
   '葛城莉莉娅', '十王星南', '秦谷美铃', '雨夜燕', '月村手毬', '仓本千奈', '筱泽广', '贺阳燐羽', '亚纱里老师',
 ];
+
+export const PHONE_IDOL_PROFILES = Object.freeze({
+  藤田琴音: Object.freeze({ avatar: './assets/ui/avatar/kotone.webp', color: '#f6b83b', handle: 'kotone_fujita', verified: true }),
+  花海咲季: Object.freeze({ avatar: './assets/ui/avatar/hski.webp', color: '#e84b5c', handle: 'saki_hanami', verified: true }),
+  月村手毬: Object.freeze({ avatar: './assets/ui/avatar/ttmr.webp', color: '#4c74c9', handle: 'temari_tsukimura', verified: true }),
+  花海佑芽: Object.freeze({ avatar: './assets/ui/avatar/hume.webp', color: '#f26a4b', handle: 'ume_hanami', verified: true }),
+  有村麻央: Object.freeze({ avatar: './assets/ui/avatar/mao.webp', color: '#9b6cd9', handle: 'mao_arimura', verified: true }),
+  仓本千奈: Object.freeze({ avatar: './assets/ui/avatar/kcna.webp', color: '#f29a38', handle: 'china_kuramoto', verified: true }),
+  葛城莉莉娅: Object.freeze({ avatar: './assets/ui/avatar/kllj.webp', color: '#78bfb4', handle: 'lilja_katsuragi', verified: true }),
+  紫云清夏: Object.freeze({ avatar: './assets/ui/avatar/ssmk.webp', color: '#64c454', handle: 'sumika_shiun', verified: true }),
+  筱泽广: Object.freeze({ avatar: './assets/ui/avatar/shro.webp', color: '#52b2c8', handle: 'hiro_shinosawa', verified: true }),
+  姬崎莉波: Object.freeze({ avatar: './assets/ui/avatar/hrnm.webp', color: '#e57ea9', handle: 'rinami_himesaki', verified: true }),
+  十王星南: Object.freeze({ avatar: './assets/ui/avatar/jsna.webp', color: '#d4a64a', handle: 'sena_juo', verified: true }),
+  秦谷美铃: Object.freeze({ avatar: './assets/ui/avatar/hmsz.webp', color: '#7b93db', handle: 'misuzu_hataya', verified: true }),
+  雨夜燕: Object.freeze({ avatar: './assets/ui/avatar/atbm.webp', color: '#5c6ea8', handle: 'tsubame_amaya', verified: true }),
+  贺阳燐羽: Object.freeze({ avatar: '', color: '#7a5c8f', handle: 'rinha_kaya', verified: true }),
+  亚纱里老师: Object.freeze({ avatar: '', color: '#6b8e78', handle: 'asari_sensei', verified: true }),
+});
+
+function phoneProfile(name) {
+  const key = String(name || '').trim();
+  if (PHONE_IDOL_PROFILES[key]) return PHONE_IDOL_PROFILES[key];
+  let hash = 0;
+  for (const ch of key) hash = ((hash * 31) + ch.codePointAt(0)) >>> 0;
+  const palette = ['#64748b', '#0ea5e9', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
+  return {
+    avatar: '',
+    color: palette[hash % palette.length],
+    handle: `hatsu_fan_${String((hash % 899) + 100)}`,
+    verified: false,
+  };
+}
+
+function renderPhoneAvatar(name, sizeClass = '') {
+  const profile = phoneProfile(name);
+  const cls = `sp-avatar${sizeClass ? ` ${sizeClass}` : ''}`;
+  if (profile.avatar) {
+    return `<span class="${cls}" style="background:${profile.color}"><img src="${profile.avatar}" alt="${escapePhoneText(name)}" loading="lazy"></span>`;
+  }
+  const initial = Array.from(String(name || '?').trim())[0] || '?';
+  return `<span class="${cls} is-monogram" style="background:${profile.color}">${escapePhoneText(initial)}</span>`;
+}
+
+function socialMetrics(item) {
+  const seedStr = `${item?.id || ''}|${item?.author || ''}|${item?.text || ''}`;
+  let hash = 2166136261;
+  for (const ch of seedStr) {
+    hash ^= ch.codePointAt(0);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  const isBuzz = item?.kind === 'commission_buzz';
+  const baseLikes = isBuzz ? 18 + (hash % 46) : 34 + (hash % 88);
+  const reposts = isBuzz ? 4 + ((hash >>> 5) % 14) : 6 + ((hash >>> 5) % 21);
+  return {
+    likes: baseLikes + (item?.liked ? 1 : 0),
+    reposts,
+    replies: Array.isArray(item?.replies) ? item.replies.length : 0,
+  };
+}
+
+const SVG_VERIFIED = '<svg class="sp-verified" viewBox="0 0 24 24" aria-label="认证偶像"><path d="M12 2.5l2.3 2.1 3.1-.3.9 3 2.7 1.6-1 3 1 3-2.7 1.6-.9 3-3.1-.3L12 21.5l-2.3-2.1-3.1.3-.9-3-2.7-1.6 1-3-1-3 2.7-1.6.9-3 3.1.3L12 2.5z"/><path d="M8.6 12.2l2.2 2.2 4.6-4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SVG_COMMENT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+const SVG_REPOST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+const SVG_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+const SVG_BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+const SVG_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
 export const SANDBOX_PHONE_APPS = [
   { id: 'today', name: 'Hatsuboshi Today', label: 'T', theme: 'linear-gradient(135deg, #f39a3d, #e2513b)', ready: true },
@@ -90,8 +157,81 @@ export function appendPhoneMessage(phone, idol, role, text) {
   return next;
 }
 
+export const PHONE_LINE_FORMAT = '只输出一到三句口语短信，可以带一个表情符号。不要写思考过程，不要写 think_nya，不要输出 JSON，不要调用工具。不要写旁白、环境、动作、心理、其他角色、Beat、镜头、站位、时间标记、好感标签或数值，不要代替制作人说话。';
+
+function phoneGameBodies(source) {
+  const closed = [...String(source || '').matchAll(/<game\b[^>]*>([\s\S]*?)<\/game>/gi)]
+    .map((match) => String(match[1] || '').trim())
+    .filter(Boolean);
+  if (closed.length) return closed;
+  const open = String(source || '').match(/<game\b[^>]*>([\s\S]*)$/i);
+  const rest = String(open?.[1] || '').replace(/<\/game\s*>$/i, '').trim();
+  return rest ? [rest] : [];
+}
+
+function stripPhoneThink(source) {
+  return String(source || '')
+    .replace(/<think_nya\b[^>]*>[\s\S]*?<\/think_nya>/gi, '')
+    .replace(/<think_nya\b[^>]*>[\s\S]*?<\/think>/gi, '')
+    .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi, '')
+    .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+}
+
+function phoneThinkBodies(source) {
+  const patterns = [
+    /<think_nya\b[^>]*>([\s\S]*?)<\/think_nya>/gi,
+    /<think_nya\b[^>]*>([\s\S]*?)<\/think>/gi,
+    /<thinking\b[^>]*>([\s\S]*?)<\/thinking>/gi,
+    /<think\b[^>]*>([\s\S]*?)<\/think>/gi,
+  ];
+  const bodies = [];
+  for (const pattern of patterns) {
+    for (const match of String(source || '').matchAll(pattern)) {
+      const text = String(match[1] || '').trim();
+      if (text) bodies.push(text);
+    }
+  }
+  return bodies;
+}
+
+/** 预设工具常把思考放在 think_nya，短信放在 game。只有思考时不当成回复。 */
+function phoneSpokenFromJson(source) {
+  const text = String(source || '').trim();
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  const slice = text.slice(start, end + 1);
+  if (!/think_nya|game_content|"game"|story_body/.test(slice)) return null;
+  let data;
+  try { data = JSON.parse(slice); } catch { return null; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  if (typeof data.arguments === 'string' || (data.arguments && typeof data.arguments === 'object')) {
+    const nested = phoneSpokenFromJson(typeof data.arguments === 'string' ? data.arguments : JSON.stringify(data.arguments));
+    if (nested !== null) return nested;
+  }
+  const prefer = ['game', 'game_content', 'story_body', 'reply', 'message', 'content', 'text'];
+  for (const key of prefer) {
+    if (typeof data[key] === 'string' && data[key].trim()) return data[key].trim();
+  }
+  return `${text.slice(0, start)}${text.slice(end + 1)}`.trim();
+}
+
+/** 有短信正文就留下。预设的 think_nya 思考单独出现时丢掉。 */
+export function extractPhoneLineBody(text) {
+  const spoken = phoneSpokenFromJson(text);
+  const source = spoken === null ? String(text || '') : spoken;
+  if (!source) return '';
+  const games = phoneGameBodies(source);
+  const visible = stripPhoneThink(games.length ? games.join('\n') : source).trim();
+  if (visible) return visible;
+  const nestedGames = phoneThinkBodies(source).flatMap((thought) => phoneGameBodies(thought));
+  if (nestedGames.length) return stripPhoneThink(nestedGames.join('\n')).trim() || nestedGames.join('\n');
+  return '';
+}
+
 export function cleanPhoneReply(text) {
-  return String(text || '')
+  return extractPhoneLineBody(text)
     .replace(/<beat\b[^>]*>[\s\S]*?<\/beat>/gi, '')
     .replace(/【初星时间标记】\s*\d+/g, '')
     .replace(/【初星任务标记】\s*[A-Za-z0-9_-]+/g, '')
@@ -99,24 +239,77 @@ export function cleanPhoneReply(text) {
     .replace(/<time_mark\b[^>]*\/?>/gi, '')
     .replace(/<relationship_update\b[^>]*\/?>/gi, '')
     .replace(/<scene_cast(?:_patch)?\b[^>]*>[\s\S]*?<\/scene_cast(?:_patch)?>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/^["“「『]+|["”」』]+$/g, '')
     .trim();
 }
 
-export function buildPhoneLineMessages({ idol, history = [] } = {}) {
+/** 按酒馆规则激活世界书。扫描缓冲把角色名和阶段标签放在最前，短消息里没出现名字也会命中该角色条目。 */
+export function phoneWorldbookLore({
+  idol = '',
+  history = [],
+  worldbookEntries = [],
+  scanHint = '',
+  userName = '制作人',
+} = {}) {
+  const entries = Array.isArray(worldbookEntries) ? worldbookEntries : [];
+  if (!entries.length) return '';
+  const recent = [...history]
+    .reverse()
+    .map((item) => String(item?.text || item?.content || '').trim())
+    .filter(Boolean);
+  const hint = String(scanHint || '').trim() || [`当前偶像：${idol}`, userName].filter(Boolean).join('\n');
+  const activated = activateTavernWorldbook(entries, [hint, ...recent], {
+    characterName: idol,
+    userName,
+  });
+  const lore = activated.map((entry) => String(entry?.content || '').trim()).filter(Boolean).join('\n\n');
+  return lore ? `【世界书】\n${lore}` : '';
+}
+
+export function buildPhoneLineMessages({
+  idol,
+  history = [],
+  extraContext = '',
+  worldbookEntries = [],
+  scanHint = '',
+  userName = '制作人',
+} = {}) {
   const recent = history.slice(-12).map((item) => ({
     role: item.role === 'assistant' ? 'assistant' : 'user',
     content: item.text,
   }));
+  const lore = phoneWorldbookLore({
+    idol,
+    history: recent,
+    worldbookEntries,
+    scanHint,
+    userName,
+  });
+  const ctx = String(extraContext || '').trim();
   return [
     {
       role: 'system',
-      content: `你是${idol}，正在用 LINE 和制作人私聊。这是手机里的一条短消息，不是舞台演出，也不推进日程。只输出一条口语回复。不要写 Beat、镜头、站位、时间标记、好感标签或数值，不要代替制作人说话。`,
+      content: [
+        lore,
+        `你是${idol}，正在用 LINE 和制作人私聊。这是手机里的一条短消息，不是舞台演出，也不推进日程。${PHONE_LINE_FORMAT}`,
+        ctx,
+      ].filter(Boolean).join('\n\n'),
     },
     ...recent,
   ];
 }
 
-export async function requestPhoneReply({ settings, idol, history, fetchImpl = fetch } = {}) {
+export async function requestPhoneReply({
+  settings,
+  idol,
+  history,
+  extraContext = '',
+  worldbookEntries = [],
+  scanHint = '',
+  userName = '制作人',
+  fetchImpl = fetch,
+} = {}) {
   const transport = chatTransport(settings || {}, { fetchImpl });
   const { url, model } = transport;
   const keyMissing = transport.kind === 'openai' && !String(settings?.apiKey || '').trim();
@@ -129,7 +322,14 @@ export async function requestPhoneReply({ settings, idol, history, fetchImpl = f
     body: JSON.stringify({
       model,
       temperature: 0.8,
-      messages: buildPhoneLineMessages({ idol, history }),
+      messages: buildPhoneLineMessages({
+        idol,
+        history,
+        extraContext,
+        worldbookEntries,
+        scanHint,
+        userName,
+      }),
     }),
   });
   if (!response.ok) throw new Error(`手机聊天没有接通（${response.status}）。`);
@@ -144,6 +344,10 @@ export async function requestPhoneReplyWithRetry({
   settings,
   idol,
   history,
+  extraContext = '',
+  worldbookEntries = [],
+  scanHint = '',
+  userName = '制作人',
   fetchImpl = fetch,
   maxAttempts = 2,
   onRetry = null,
@@ -152,7 +356,16 @@ export async function requestPhoneReplyWithRetry({
   let lastError = null;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      return await requestPhoneReply({ settings, idol, history, fetchImpl });
+      return await requestPhoneReply({
+        settings,
+        idol,
+        history,
+        extraContext,
+        worldbookEntries,
+        scanHint,
+        userName,
+        fetchImpl,
+      });
     } catch (error) {
       lastError = error;
       if (attempt < attempts - 1 && shouldAutoRetry(error)) {
@@ -194,6 +407,10 @@ export function mountSandboxPhone({
   getPhone = null,
   setPhone = null,
   runAi = (task) => task(),
+  getExtraContext = null,
+  getWorldbookEntries = null,
+  getWorldbookScanHint = null,
+  requestReply = null,
 } = {}) {
   const root = document.getElementById('sandboxPhone');
   if (!root || root.dataset.bound === '1') return { open() {}, close() {}, refresh() {} };
@@ -280,43 +497,83 @@ export function mountSandboxPhone({
 
   function renderLine() {
     const phone = storagePhone();
+    const clock = String(getClockLabel() || '21:30');
     lineForm.hidden = lineMode !== 'chat';
+    line.dataset.lineMode = lineMode;
+    lineBody.classList.toggle('is-line-chat', lineMode === 'chat');
+    lineBody.classList.toggle('is-line-list', lineMode === 'list');
+    lineBody.classList.toggle('is-line-add', lineMode === 'add');
+    const addBtn = document.getElementById('sandboxPhoneAdd');
+    if (addBtn) {
+      addBtn.hidden = lineMode === 'chat';
+      addBtn.textContent = lineMode === 'add' ? '完成' : '＋ 添加';
+    }
     if (lineMode === 'add') {
       if (lineRetry) lineRetry.hidden = true;
       lineTitle.textContent = '添加好友';
-      lineBody.innerHTML = SANDBOX_PHONE_IDOLS.map((idol) => {
+      lineBody.innerHTML = `<div class="sp-line-list">${SANDBOX_PHONE_IDOLS.map((idol) => {
         const added = phone.friends.includes(idol);
-        return `<button type="button" class="sandbox-phone-row" data-phone-friend="${escapePhoneText(idol)}" ${added ? 'disabled' : ''}>
-          <strong>${escapePhoneText(idol)}</strong><span>${added ? '已添加' : '添加'}</span>
+        const profile = phoneProfile(idol);
+        return `<button type="button" class="sandbox-phone-row sp-line-contact" data-phone-friend="${escapePhoneText(idol)}" ${added ? 'disabled' : ''}>
+          ${renderPhoneAvatar(idol, 'is-md')}
+          <div class="sp-line-contact-main">
+            <strong>${escapePhoneText(idol)}</strong>
+            <span>@${escapePhoneText(profile.handle)}</span>
+          </div>
+          <em class="sp-line-add-pill${added ? ' is-added' : ''}">${added ? '已添加' : '＋ 添加'}</em>
         </button>`;
-      }).join('');
+      }).join('')}</div>`;
       return;
     }
     if (lineMode === 'chat') {
       lineTitle.textContent = activeIdol;
       if (dispatchButton) {
         dispatchButton.hidden = typeof onDispatch !== 'function';
-        dispatchButton.textContent = `邀请到${String(getDispatchLabel() || '当前地点')}`;
+        dispatchButton.textContent = `邀至${String(getDispatchLabel() || '此地')}`;
         dispatchButton.disabled = pending;
       }
       const submitBtn = lineForm?.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = pending;
       const messages = phone.messages[activeIdol] || [];
-      lineBody.innerHTML = messages.map((item) => `
-        <p class="sandbox-phone-bubble is-${item.role}">${escapePhoneText(item.text)}</p>
-      `).join('') || '<p class="sandbox-phone-empty">还没有消息。</p>';
+      const dayPill = `<div class="sp-line-date-pill"><span>${escapePhoneText(getDayLabel() || '今天')}</span></div>`;
+      lineBody.innerHTML = messages.length
+        ? `${dayPill}${messages.map((item) => {
+          if (item.role === 'user') {
+            return `<div class="sp-line-msg is-user">
+              <div class="sp-line-meta"><em>已读</em><time>${escapePhoneText(clock)}</time></div>
+              <p class="sandbox-phone-bubble is-user">${escapePhoneText(item.text)}</p>
+            </div>`;
+          }
+          return `<div class="sp-line-msg is-assistant">
+            ${renderPhoneAvatar(activeIdol, 'is-sm')}
+            <div class="sp-line-msg-col">
+              <p class="sandbox-phone-bubble is-assistant">${escapePhoneText(item.text)}</p>
+            </div>
+            <div class="sp-line-meta"><time>${escapePhoneText(clock)}</time></div>
+          </div>`;
+        }).join('')}`
+        : `${dayPill}<p class="sandbox-phone-empty sp-line-chat-empty">和 ${escapePhoneText(activeIdol)} 开始聊天吧</p>`;
       lineBody.scrollTop = lineBody.scrollHeight;
       renderLineRetry();
       return;
     }
     if (lineRetry) lineRetry.hidden = true;
     lineTitle.textContent = '聊天';
-    lineBody.innerHTML = phone.friends.map((idol) => {
-      const last = (phone.messages[idol] || []).at(-1);
-      return `<button type="button" class="sandbox-phone-row" data-phone-thread="${escapePhoneText(idol)}">
-        <strong>${escapePhoneText(idol)}</strong><span>${escapePhoneText(last?.text || '发一条消息')}</span>
+    const searchBar = `<div class="sp-line-search" aria-hidden="true">${SVG_SEARCH}<span>搜索聊天或好友</span></div>`;
+    const rows = phone.friends.map((idol) => {
+      const list = phone.messages[idol] || [];
+      const last = list.at(-1);
+      const preview = last?.text || '点击开始发消息…';
+      const badge = list.length ? `<span class="sp-line-count">${Math.min(99, list.length)}</span>` : '';
+      return `<button type="button" class="sandbox-phone-row sp-line-thread" data-phone-thread="${escapePhoneText(idol)}">
+        ${renderPhoneAvatar(idol, 'is-md')}
+        <div class="sp-line-thread-main">
+          <div class="sp-line-thread-top"><strong>${escapePhoneText(idol)}</strong><time>${last ? escapePhoneText(clock) : ''}</time></div>
+          <div class="sp-line-thread-sub"><span>${escapePhoneText(preview)}</span>${badge}</div>
+        </div>
       </button>`;
     }).join('');
+    lineBody.innerHTML = `${searchBar}<div class="sp-line-list">${rows}</div>`;
   }
 
   function likedSet() {
@@ -342,23 +599,73 @@ export function mountSandboxPhone({
   function renderFeed(kind, { preserveScroll = false } = {}) {
     const previousScroll = preserveScroll ? feedBody.scrollTop : 0;
     const data = typeof getSideFeed === 'function' ? getSideFeed() : { today: [], posts: [] };
-    const note = (item) => (item.note ? `<em>${escapePhoneText(item.note)}</em>` : '');
+    const note = (item) => (item.note ? `<span class="sp-sns-tag"># ${escapePhoneText(item.note)}</span>` : '');
+    feed.dataset.feedKind = kind;
+    feedBody.classList.toggle('is-sns-feed', kind !== 'today');
+    feedBody.classList.toggle('is-today-feed', kind === 'today');
     if (kind === 'today') {
       feedTitle.textContent = 'Hatsuboshi Today';
       feedBody.innerHTML = data.today.map((item) => `
-        <article class="sandbox-phone-news"><time>${escapePhoneText(item.time)}</time><p>${escapePhoneText(item.text)}</p>${note(item)}</article>
+        <article class="sandbox-phone-news"><time>${escapePhoneText(item.time)}</time><p>${escapePhoneText(item.text)}</p>${item.note ? `<em>${escapePhoneText(item.note)}</em>` : ''}</article>
       `).join('') || '<p class="sandbox-phone-empty">今天还没有播报。</p>';
     } else {
       feedTitle.textContent = '初星圈';
-      feedBody.innerHTML = data.posts.map((item) => `
-        <article class="sandbox-phone-post${item.kind === 'idol_night' ? ' is-idol' : item.kind === 'commission_buzz' ? ' is-buzz' : ''}">
-          <header><strong>${escapePhoneText(item.author)}</strong><time>${escapePhoneText(item.time)}</time></header>
-          <p>${escapePhoneText(item.text)}</p>
-          ${item.replies?.length ? `<ul>${item.replies.map((reply) => `<li><b>${escapePhoneText(reply.author)}</b>${escapePhoneText(reply.text)}</li>`).join('')}</ul>` : ''}
-          ${item.clueNote ? `<p class="sandbox-phone-clue">${escapePhoneText(item.clueNote)}</p>` : ''}
-          <footer class="sandbox-phone-post-foot">${note(item)}${item.canLike && item.id ? `<button type="button" class="sandbox-phone-like${item.liked ? ' is-liked' : ''}" data-sns-like="${escapePhoneText(item.id)}" aria-pressed="${item.liked ? 'true' : 'false'}">${item.liked ? '♥ 已赞' : '♡ 点赞'}</button>` : ''}</footer>
-        </article>
-      `).join('') || '<p class="sandbox-phone-empty">还没有新动态。</p>';
+      const storyNames = [];
+      for (const post of data.posts || []) {
+        if (post.author && PHONE_IDOL_PROFILES[post.author] && !storyNames.includes(post.author)) storyNames.push(post.author);
+        for (const r of post.replies || []) {
+          if (r.author && PHONE_IDOL_PROFILES[r.author] && !storyNames.includes(r.author)) storyNames.push(r.author);
+        }
+      }
+      for (const fallbackIdol of ['秦谷美铃', '藤田琴音', '花海咲季', '月村手毬', '姬崎莉波']) {
+        if (storyNames.length >= 5) break;
+        if (!storyNames.includes(fallbackIdol)) storyNames.push(fallbackIdol);
+      }
+      const storiesHtml = `<div class="sp-stories" aria-label="近期动态头像">${storyNames.slice(0, 6).map((name, idx) => `
+        <div class="sp-story${idx < 2 ? ' is-fresh' : ''}">
+          <span class="sp-story-ring">${renderPhoneAvatar(name, 'is-story')}</span>
+          <small>${escapePhoneText(name.slice(-2))}</small>
+        </div>`).join('')}</div>`;
+      const tabsHtml = '<div class="sp-sns-tabs" aria-hidden="true"><span class="is-active">为你推荐</span><span>关注动态</span></div>';
+      const postsHtml = (data.posts || []).map((item) => {
+        const profile = phoneProfile(item.author);
+        const metrics = socialMetrics(item);
+        const repliesHtml = item.replies?.length
+          ? `<ul class="sp-sns-replies">${item.replies.map((reply) => `
+              <li>
+                ${renderPhoneAvatar(reply.author, 'is-xs')}
+                <div class="sp-sns-reply-body"><b>${escapePhoneText(reply.author)}</b><span>${escapePhoneText(reply.text)}</span></div>
+              </li>`).join('')}</ul>`
+          : '';
+        const clueHtml = item.clueNote
+          ? `<div class="sandbox-phone-clue sp-sns-clue"><span class="sp-sns-clue-badge">P 备忘</span><p>${escapePhoneText(item.clueNote.replace(/^制作人备忘[:：]\s*/, ''))}</p></div>`
+          : '';
+        const likeBtn = item.canLike && item.id
+          ? `<button type="button" class="sandbox-phone-like sp-sns-action is-like${item.liked ? ' is-liked' : ''}" data-sns-like="${escapePhoneText(item.id)}" aria-pressed="${item.liked ? 'true' : 'false'}" title="${item.liked ? '取消点赞' : '点赞'}">${SVG_HEART}<span>${metrics.likes}</span></button>`
+          : `<span class="sp-sns-action is-static">${SVG_HEART}<span>${metrics.likes}</span></span>`;
+        return `<article class="sandbox-phone-post sp-sns-post${item.kind === 'idol_night' ? ' is-idol' : item.kind === 'commission_buzz' ? ' is-buzz' : ''}">
+          <div class="sp-sns-col-avatar">${renderPhoneAvatar(item.author, 'is-md')}</div>
+          <div class="sp-sns-col-main">
+            <header class="sp-sns-head">
+              <strong class="sp-sns-name">${escapePhoneText(item.author)}</strong>
+              ${profile.verified ? SVG_VERIFIED : ''}
+              <span class="sp-sns-handle">@${escapePhoneText(profile.handle)}</span>
+              <time class="sp-sns-time">· ${escapePhoneText(item.time)}</time>
+            </header>
+            <p class="sp-sns-text">${escapePhoneText(item.text)}</p>
+            ${note(item)}
+            <footer class="sandbox-phone-post-foot sp-sns-actions">
+              <span class="sp-sns-action is-static">${SVG_COMMENT}<span>${metrics.replies}</span></span>
+              <span class="sp-sns-action is-static">${SVG_REPOST}<span>${metrics.reposts}</span></span>
+              ${likeBtn}
+              <span class="sp-sns-action is-static is-bookmark">${SVG_BOOKMARK}</span>
+            </footer>
+            ${repliesHtml}
+            ${clueHtml}
+          </div>
+        </article>`;
+      }).join('') || '<p class="sandbox-phone-empty">还没有新动态。</p>';
+      feedBody.innerHTML = `${storiesHtml}${tabsHtml}<div class="sp-sns-stream">${postsHtml}</div>`;
     }
     feedBody.scrollTop = previousScroll;
     if (typeof onSideFeedSeen === 'function') onSideFeedSeen((kind === 'today' ? data.today : data.posts).map((item) => item.key));
@@ -474,14 +781,23 @@ export function mountSandboxPhone({
     if (lineStatus) lineStatus.textContent = '正在等待回复…';
     renderLine();
     try {
-      const reply = await runAi(() => requestPhoneReplyWithRetry({
-        settings,
-        idol: targetIdol,
-        history,
-        onRetry: () => {
-          if (lineStatus) lineStatus.textContent = '网络波动，正在自动重试…';
-        },
-      }));
+      const extraContext = typeof getExtraContext === 'function' ? String(getExtraContext(targetIdol) || '') : '';
+      let worldbookEntries = typeof getWorldbookEntries === 'function' ? getWorldbookEntries(targetIdol) : [];
+      if (worldbookEntries && typeof worldbookEntries.then === 'function') worldbookEntries = await worldbookEntries;
+      const scanHint = typeof getWorldbookScanHint === 'function' ? String(getWorldbookScanHint(targetIdol) || '') : '';
+      const reply = await runAi(() => (typeof requestReply === 'function'
+        ? requestReply({ idol: targetIdol, history, extraContext, worldbookEntries, scanHint })
+        : requestPhoneReplyWithRetry({
+          settings,
+          idol: targetIdol,
+          history,
+          extraContext,
+          worldbookEntries,
+          scanHint,
+          onRetry: () => {
+            if (lineStatus) lineStatus.textContent = '网络波动，正在自动重试…';
+          },
+        })));
       const updated = appendPhoneMessage(storagePhone(), targetIdol, 'assistant', reply);
       savePhone(updated);
       failedRetries.delete(targetIdol);

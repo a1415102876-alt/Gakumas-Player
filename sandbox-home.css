@@ -1832,3 +1832,106 @@ body.sandbox-home-page {
 .sandbox-phone-retry span { flex: 1 1 120px; min-width: 0; }
 .sandbox-phone-retry button { padding: 4px 10px; border: 1px solid rgba(140, 44, 32, .25); border-radius: 999px; background: #fff; color: #6e2d24; font-size: 11px; font-weight: 700; cursor: pointer; }
 .sandbox-phone-retry button.is-primary { border-color: transparent; background: #06c755; color: #fff; }
+
+/* ---------- 现代 LINE & 初星圈 (X / Instagram 风格) 手机界面 ---------- */
+.sandbox-phone-screen { background: #fff; }
+.sandbox-phone-status.is-line { color: #111; background: #fff; }
+.sandbox-phone-bar { border-bottom: 1px solid #eff1f3; padding: 0 10px; min-height: 44px; }
+.sandbox-phone-bar h2 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: #0f1419; }
+.sandbox-phone-bar button { padding: 5px 10px; background: transparent; color: #111; font-weight: 700; font-size: 13px; border-radius: 999px; transition: background .15s; }
+.sandbox-phone-bar button:hover { background: #f2f4f7; }
+
+/* 头像通用 */
+.sp-avatar { position: relative; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border-radius: 50%; color: #fff; font-weight: 800; user-select: none; }
+.sp-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+.sp-avatar.is-xs { width: 22px; height: 22px; font-size: 10px; }
+.sp-avatar.is-sm { width: 32px; height: 32px; font-size: 13px; }
+.sp-avatar.is-md { width: 42px; height: 42px; font-size: 15px; }
+.sp-avatar.is-story { width: 44px; height: 44px; font-size: 15px; border: 2px solid #fff; }
+
+/* LINE 聊天列表 & 添加好友 */
+#sandboxPhoneLine[data-line-mode="chat"] .sandbox-phone-bar { background: rgba(140, 171, 217, .92); border-bottom-color: rgba(255, 255, 255, .2); }
+#sandboxPhoneLine[data-line-mode="chat"] .sandbox-phone-bar h2,
+#sandboxPhoneLine[data-line-mode="chat"] .sandbox-phone-bar button { color: #102033; }
+#sandboxPhoneLine[data-line-mode="chat"] .sandbox-phone-bar button:hover { background: rgba(255, 255, 255, .28); }
+.sandbox-phone-body.is-line-list,
+.sandbox-phone-body.is-line-add { padding: 0; background: #fff; }
+.sp-line-search { display: flex; align-items: center; gap: 6px; margin: 8px 12px 6px; padding: 7px 12px; border-radius: 10px; background: #f2f3f5; color: #8c929c; font-size: 12px; }
+.sp-line-search svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sp-line-list { display: flex; flex-direction: column; }
+.sandbox-phone-row.sp-line-thread,
+.sandbox-phone-row.sp-line-contact { display: flex; align-items: center; gap: 11px; margin: 0; padding: 10px 14px; border-radius: 0; border-bottom: 1px solid #f2f3f5; background: #fff; transition: background .12s; }
+.sandbox-phone-row.sp-line-thread:hover,
+.sandbox-phone-row.sp-line-contact:hover { background: #f7f8fa; }
+.sp-line-thread-main, .sp-line-contact-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sp-line-thread-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sp-line-thread-top strong, .sp-line-contact-main strong { font-size: 14px; font-weight: 700; color: #111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-line-thread-top time { flex: 0 0 auto; font-size: 10px; color: #9aa0a8; font-variant-numeric: tabular-nums; }
+.sp-line-thread-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sp-line-thread-sub span, .sp-line-contact-main span { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #7c828c; }
+.sp-line-count { flex: 0 0 auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #06c755; color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+.sp-line-add-pill { flex: 0 0 auto; padding: 4px 11px; border-radius: 999px; background: #06c755; color: #fff; font-size: 11px; font-weight: 700; font-style: normal; }
+.sp-line-add-pill.is-added { background: #eef0f3; color: #8c929c; }
+
+/* LINE 聊天室 */
+.sandbox-phone-body.is-line-chat { padding: 10px 10px 14px; background: linear-gradient(180deg, #8cabd9 0%, #9ab6df 100%); display: flex; flex-direction: column; gap: 8px; }
+.sp-line-date-pill { align-self: center; margin: 2px 0 6px; padding: 3px 11px; border-radius: 999px; background: rgba(18, 34, 58, .22); color: #fff; font-size: 10px; font-weight: 600; }
+.sp-line-chat-empty { align-self: center; padding: 6px 12px; border-radius: 12px; background: rgba(255, 255, 255, .25); color: #162a42; }
+.sp-line-msg { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
+.sp-line-msg.is-assistant { align-items: flex-start; }
+.sp-line-msg.is-user { justify-content: flex-end; }
+.sp-line-msg-col { max-width: 72%; min-width: 0; }
+.sp-line-msg .sandbox-phone-bubble { position: relative; max-width: 100%; margin: 0; padding: 8px 11px; border-radius: 16px; font-size: 13px; line-height: 1.48; word-break: break-word; box-shadow: 0 1px 2px rgba(15, 25, 45, .08); }
+.sp-line-msg.is-assistant .sandbox-phone-bubble { background: #fff; color: #14171a; border-top-left-radius: 5px; }
+.sp-line-msg.is-user .sandbox-phone-bubble { max-width: 72%; background: #8de055; color: #102408; border-top-right-radius: 5px; }
+.sp-line-meta { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; align-self: flex-end; padding-bottom: 2px; font-size: 9.5px; line-height: 1.15; color: rgba(255, 255, 255, .86); font-variant-numeric: tabular-nums; }
+.sp-line-msg.is-assistant .sp-line-meta { align-items: flex-start; }
+.sp-line-meta em { font-style: normal; font-weight: 700; }
+.sandbox-phone-status-line:empty { display: none; }
+.sandbox-phone-composer { padding: 8px 10px; border-top: 1px solid #e6e9ee; background: #fff; align-items: center; }
+.sandbox-phone-composer input { height: 34px; padding: 0 12px; background: #f2f4f7; color: #111; font-size: 13px; }
+.sandbox-phone-composer button { height: 32px; padding: 0 12px; font-weight: 700; }
+.sandbox-phone-composer .sandbox-phone-dispatch { background: #eef2ff; color: #3955b8; font-size: 11px; padding: 0 9px; }
+.sandbox-phone-composer button[type="submit"] { background: #06c755; color: #fff; }
+
+/* 初星圈 (X + Instagram 混合现代社媒风格) */
+.sandbox-phone-body.is-sns-feed { padding: 0; background: #fff; }
+.sp-stories { display: flex; gap: 12px; overflow-x: auto; padding: 10px 12px 8px; border-bottom: 1px solid #eff1f3; scrollbar-width: none; }
+.sp-stories::-webkit-scrollbar { display: none; }
+.sp-story { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 54px; }
+.sp-story-ring { display: grid; place-items: center; padding: 2px; border-radius: 50%; background: #d8dce2; }
+.sp-story.is-fresh .sp-story-ring { background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%); }
+.sp-story small { font-size: 10px; color: #4b5563; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-sns-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #eff1f3; background: #fff; }
+.sp-sns-tabs span { position: relative; padding: 9px 0; text-align: center; font-size: 12px; font-weight: 700; color: #687684; }
+.sp-sns-tabs span.is-active { color: #0f1419; }
+.sp-sns-tabs span.is-active::after { content: ''; position: absolute; left: 26%; right: 26%; bottom: 0; height: 2.5px; border-radius: 99px; background: #0f1419; }
+.sp-sns-stream { display: flex; flex-direction: column; }
+.sandbox-phone-post.sp-sns-post { display: flex; gap: 10px; margin: 0; padding: 12px 13px; border: 0; border-bottom: 1px solid #eff1f3; border-radius: 0; background: #fff; }
+.sandbox-phone-post.sp-sns-post.is-idol { background: #fff; }
+.sandbox-phone-post.sp-sns-post.is-buzz { background: #fafdff; }
+.sp-sns-col-avatar { flex: 0 0 auto; padding-top: 2px; }
+.sp-sns-col-main { flex: 1; min-width: 0; }
+.sp-sns-head { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0; }
+.sp-sns-name { font-size: 13.5px; font-weight: 800; color: #0f1419; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-verified { flex: 0 0 auto; width: 14px; height: 14px; fill: #1d9bf0; }
+.sp-sns-handle { font-size: 11.5px; color: #536471; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sp-sns-time { flex: 0 0 auto; font-size: 11px; color: #536471; white-space: nowrap; }
+.sp-sns-text { margin: 4px 0 0; font-size: 13.5px; line-height: 1.52; color: #0f1419; word-break: break-word; }
+.sp-sns-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: #1d6fd8; font-size: 11px; font-weight: 700; }
+.sandbox-phone-post-foot.sp-sns-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-right: 6px; }
+.sp-sns-action { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border: 0; border-radius: 999px; background: transparent; color: #536471; font: inherit; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sp-sns-action svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sandbox-phone-like.sp-sns-action { margin-left: 0; border: 0; background: transparent; color: #536471; cursor: pointer; transition: color .15s, background .15s, transform .15s; }
+.sandbox-phone-like.sp-sns-action:hover { color: #f91880; background: rgba(249, 24, 128, .08); }
+.sandbox-phone-like.sp-sns-action.is-liked { color: #f91880; background: transparent; }
+.sandbox-phone-like.sp-sns-action.is-liked svg { fill: #f91880; stroke: #f91880; }
+.sandbox-phone-like.sp-sns-action:active { transform: scale(.92); }
+.sp-sns-replies { margin: 8px 0 0; padding: 6px 0 0 10px; list-style: none; border-left: 2px solid #e7ebf0; background: transparent; border-radius: 0; display: flex; flex-direction: column; gap: 6px; }
+.sp-sns-replies li { display: flex; align-items: flex-start; gap: 7px; }
+.sp-sns-reply-body { flex: 1; min-width: 0; font-size: 12px; line-height: 1.45; color: #1e293b; }
+.sp-sns-reply-body b { margin-right: 5px; color: #0f1419; font-weight: 700; }
+.sandbox-phone-clue.sp-sns-clue { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; padding: 7px 9px; border: 1px solid rgba(217, 119, 6, .22); border-left: 3px solid #f59e0b; border-radius: 10px; background: #fffbeb; color: #78350f; font-size: 11px; line-height: 1.45; }
+.sp-sns-clue-badge { flex: 0 0 auto; padding: 1px 6px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 9.5px; font-weight: 800; }
+.sandbox-phone-clue.sp-sns-clue p { margin: 0; font-size: 11px; line-height: 1.45; color: #78350f; }
+.sandbox-phone-close { margin: 6px 0 8px; padding: 5px 18px; background: #111; color: #fff; font-weight: 700; }

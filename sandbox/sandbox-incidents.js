@@ -13,7 +13,7 @@
  *
  * 本模块只放纯函数，不碰 DOM。
  */
-import { DAY_CONDITIONS, INCIDENTS, INCIDENT_CATEGORIES, INCIDENT_MODIFIERS } from './sandbox-incident-catalog.js?v=20261202-invite-buff-v1';
+import { DAY_CONDITIONS, INCIDENTS, INCIDENT_CATEGORIES, INCIDENT_MODIFIERS } from './sandbox-incident-catalog.js?v=20261204-all13-v1';
 import { isRestDay, milestoneAt, milestoneOnDay, normalizeCalendar } from './sandbox-calendar.js?v=20261202-calendar-time-v1';
 import { issuePackFor } from './sandbox-idol-issues.js?v=20261128-issues-v1';
 import { applyIssueNote, issueStage, normalizeIssues } from './sandbox-issues.js?v=20261128-incidents-v1';
@@ -61,7 +61,20 @@ function escapeBeat(value) {
 
 function shortName(idolId) {
   const name = text(idolId, 20);
-  return name === '藤田琴音' ? '琴音' : name || '担当';
+  if (name === '藤田琴音') return '琴音';
+  if (name === '秦谷美铃') return '美铃';
+  if (name === '花海咲季') return '咲季';
+  if (name === '月村手毬') return '手毬';
+  if (name === '葛城莉莉娅') return '莉莉娅';
+  if (name === '花海佑芽') return '佑芽';
+  if (name === '筱泽广') return '广';
+  if (name === '仓本千奈') return '千奈';
+  if (name === '十王星南') return '星南';
+  if (name === '紫云清夏') return '清夏';
+  if (name === '有村麻央') return '麻央';
+  if (name === '姬崎莉波') return '莉波';
+  if (name === '雨夜燕') return '燕';
+  return name || '担当';
 }
 
 /** FNV-1a，和初星前端 Storyteller 一样的可复现哈希。 */
@@ -692,7 +705,7 @@ export function incidentView(state, instance) {
     severity: def.severity,
     title: fill(variant.title, { idol, other }),
     premise: fill(variant.premise || '', { idol, other }),
-    text: fill(variant.text || '', { idol, other }),
+    text: fill(variant.idolText?.[state?.idolId] || variant.text || '', { idol, other }),
     fallback: (variant.fallback || []).map((line) => ({ ...line, zh: fill(line.zh, { idol, other }), ja: fill(line.ja || '', { idol, other }) })),
     actorId: other,
     modifiers: instance.modifiers.map((id) => INCIDENT_MODIFIERS[id]).filter(Boolean),

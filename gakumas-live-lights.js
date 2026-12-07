@@ -42,6 +42,68 @@ const ATTENUATION_URP = `            float lightFactor = distanceSqr * params.x;
             float lightSmooth = clamp(1.0 - lightFactor * lightFactor, 0.0, 1.0);
             attenuation = lightSmooth * lightSmooth / distanceSqr;`;
 
+const COOKIE_DECL_ANCHOR = `uniform vec4 gkLightParams[GK_MAX_LIGHTS];`;
+const COOKIE_DECL_PATCH = `uniform vec4 gkLightParams[GK_MAX_LIGHTS];
+uniform sampler2D gkCookieAtlas;
+uniform vec4 gkCookieAtlasInfo;
+uniform vec4 gkLightUp[GK_MAX_LIGHTS];
+uniform float gkLightTanHalf[GK_MAX_LIGHTS];`;
+
+const COOKIE_LOOP_ANCHOR = `        float attenuation = 1.0;`;
+const COOKIE_LOOP_PATCH = `        float attenuation = 1.0;
+        vec3 cookieColor = vec3(1.0);`;
+
+const COOKIE_SPOT_ANCHOR = `            if (lp.w > 1.5) {
+                float cone = clamp(dot(gkLightDirection[i].xyz, -l) * params.y + params.z, 0.0, 1.0);
+                attenuation *= cone * cone;
+            }`;
+const COOKIE_SPOT_PATCH = `            if (lp.w > 1.5) {
+                float cone = clamp(dot(gkLightDirection[i].xyz, -l) * params.y + params.z, 0.0, 1.0);
+                attenuation *= cone * cone;
+                if (gkCookieAtlasInfo.z > 0.5 && gkLightUp[i].w > -0.5) {
+                    vec3 fwd = gkLightDirection[i].xyz;
+                    float zProj = dot(-toLight, fwd);
+                    float tanHalf = max(gkLightTanHalf[i], 0.001);
+                    if (zProj > 0.001) {
+                        vec3 upDir = gkLightUp[i].xyz;
+                        vec3 rightDir = cross(fwd, upDir);
+                        float rLen = length(rightDir);
+                        rightDir = rLen > 1e-4 ? rightDir / rLen : vec3(1.0, 0.0, 0.0);
+                        upDir = cross(rightDir, fwd);
+                        float invScale = 0.5 / (zProj * tanHalf);
+                        vec2 cuv = vec2(dot(-toLight, rightDir) * invScale + 0.5, dot(-toLight, upDir) * invScale + 0.5);
+                        if (cuv.x <= 0.0 || cuv.x >= 1.0 || cuv.y <= 0.0 || cuv.y >= 1.0) {
+                            cookieColor = vec3(0.0);
+                        } else {
+                            float pad = gkCookieAtlasInfo.w;
+                            cuv = clamp(cuv, vec2(pad), vec2(1.0 - pad));
+                            float idx = floor(gkLightUp[i].w + 0.5);
+                            float col = mod(idx, gkCookieAtlasInfo.x);
+                            float row = floor(idx / gkCookieAtlasInfo.x);
+                            vec2 auv = vec2((col + cuv.x) / gkCookieAtlasInfo.x, 1.0 - (row + 1.0 - cuv.y) / gkCookieAtlasInfo.y);
+                            cookieColor = texture2D(gkCookieAtlas, auv).rgb;
+                        }
+                    } else {
+                        cookieColor = vec3(0.0);
+                    }
+                }
+            }`;
+
+const COOKIE_DIRECT_ANCHOR = `        direct += min((diffuse + specular * specularTerm * gkLightDirection[i].w * gkSpecularScale) * gkLightColor[i] * (attenuation * nl), vec3(100.0));`;
+const COOKIE_DIRECT_PATCH = `        direct += min((diffuse + specular * specularTerm * gkLightDirection[i].w * gkSpecularScale) * gkLightColor[i] * cookieColor * (attenuation * nl), vec3(100.0));`;
+
+function fallbackCookieTexture() {
+    const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    tex.needsUpdate = true;
+    return tex;
+}
+
+function defaultUpFor(forward, target) {
+    if (Math.abs(forward.y) < 0.99) target.set(0, 1, 0);
+    else target.set(0, 0, 1);
+    return target;
+}
+
 const _frustum = new THREE.Frustum();
 const _matrix = new THREE.Matrix4();
 const _sphere = new THREE.Sphere();
@@ -123,7 +185,7 @@ export class LiveStageLights {
      * `meta`: lights.json, `samples`: Float32Array of lights.bin, `equipment`: equipment.json
      * (fixture list), `rig`: LiveEquipmentRig whose timeline holds this frame's stream.
      */
-    constructor(meta, samples, { equipment = null, rig = null, maxLights = MAX_LIGHTS, intensity = DEFAULT_INTENSITY } = {}) {
+    constructor(meta, samples, { equipment = null, rig = null, cookieMap = null, maxLights = MAX_LIGHTS, intensity = DEFAULT_INTENSITY } = {}) {
         this.meta = meta;
         this.samples = samples;
         this.rig = rig;
@@ -133,6 +195,15 @@ export class LiveStageLights {
         this.intensity = intensity;
         this.timeline = meta.timeline || [];
         this.channels = meta.channels?.length || CHANNELS;
+        const cookies = meta.cookies;
+        const hasCookies = Boolean(cookieMap && cookies?.cols && cookies?.rows);
+        const tileSize = cookies?.tileSize || 256;
+        this.cookieUniforms = {
+            gkCookieAtlas: { value: cookieMap || fallbackCookieTexture() },
+            gkCookieAtlasInfo: { value: new THREE.Vector4(cookies?.cols || 1, cookies?.rows || 1, hasCookies ? 1 : 0, 0.5 / tileSize) },
+            gkLightUp: { value: Array.from({ length: maxLights }, () => new THREE.Vector4(0, 1, 0, -1)) },
+            gkLightTanHalf: { value: new Float32Array(maxLights).fill(0.5) },
+        };
         this.equipment = (meta.equipment || []).map(entry => {
             const fixture = equipment?.fixtures?.[entry.fixture];
             const light = fixture?.light;
@@ -143,6 +214,7 @@ export class LiveStageLights {
                 type: light.type,
                 position: new THREE.Vector3().setFromMatrixPosition(world),
                 forward: new THREE.Vector3().setFromMatrixColumn(world, 2).normalize(),
+                up: new THREE.Vector3().setFromMatrixColumn(world, 1).normalize(),
                 range: light.range,
                 spot: light.spotAngle,
                 inner: light.innerSpotAngle ?? light.spotAngle * 0.8,
@@ -150,8 +222,9 @@ export class LiveStageLights {
             };
         }).filter(Boolean);
         this.pool = Array.from({ length: this.timeline.length + this.equipment.length }, () => ({
-            position: new THREE.Vector3(), forward: new THREE.Vector3(), color: [0, 0, 0],
-            range: 10, spot: 30, inner: 20, type: 'point', score: 0, path: '', layers: STAGE_LAYER,
+            position: new THREE.Vector3(), forward: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0),
+            color: [0, 0, 0], range: 10, spot: 30, inner: 20, type: 'point', score: 0,
+            path: '', layers: STAGE_LAYER, cookie: -1,
         }));
         this.active = [];
         this.stats = { candidates: 0, used: 0 };
@@ -161,10 +234,25 @@ export class LiveStageLights {
         const meta = await (await fetch(baseUrl + metaUrl)).json();
         const folder = metaUrl.replace(/[^/]*$/, '');
         const buffer = await (await fetch(baseUrl + folder + meta.file)).arrayBuffer();
-        return new LiveStageLights(meta, new Float32Array(buffer), options);
+        let cookieMap = null;
+        if (meta.cookies?.file) {
+            try {
+                cookieMap = await new THREE.TextureLoader().loadAsync(baseUrl + folder + meta.cookies.file);
+                cookieMap.colorSpace = THREE.SRGBColorSpace;
+                cookieMap.wrapS = THREE.ClampToEdgeWrapping;
+                cookieMap.wrapT = THREE.ClampToEdgeWrapping;
+                cookieMap.minFilter = THREE.LinearFilter;
+                cookieMap.magFilter = THREE.LinearFilter;
+                cookieMap.generateMipmaps = false;
+                cookieMap.needsUpdate = true;
+            } catch (error) {
+                console.warn('[LiveStageLights] cookie atlas failed to load', error);
+            }
+        }
+        return new LiveStageLights(meta, new Float32Array(buffer), { ...options, cookieMap });
     }
 
-    /** Swap the stage shader's tuned falloff for URP's physical one (live stage materials only). */
+    /** Swap the stage shader's tuned falloff for URP's physical one + SpotLight Cookie projection. */
     attach(root) {
         let patched = 0;
         const done = new Set();
@@ -174,9 +262,18 @@ export class LiveStageLights {
                 if (!material?.isShaderMaterial || done.has(material)) continue;
                 if (!material.fragmentShader?.includes(ATTENUATION_OLD)) continue;
                 done.add(material);
-                material.fragmentShader = material.fragmentShader.replace(ATTENUATION_OLD, ATTENUATION_URP);
+                let fs = material.fragmentShader.replace(ATTENUATION_OLD, ATTENUATION_URP);
+                if (fs.includes(COOKIE_DECL_ANCHOR) && fs.includes(COOKIE_SPOT_ANCHOR) && fs.includes(COOKIE_DIRECT_ANCHOR)) {
+                    fs = fs
+                        .replace(COOKIE_DECL_ANCHOR, COOKIE_DECL_PATCH)
+                        .replace(COOKIE_LOOP_ANCHOR, COOKIE_LOOP_PATCH)
+                        .replace(COOKIE_SPOT_ANCHOR, COOKIE_SPOT_PATCH)
+                        .replace(COOKIE_DIRECT_ANCHOR, COOKIE_DIRECT_PATCH);
+                    Object.assign(material.uniforms, this.cookieUniforms);
+                }
+                material.fragmentShader = fs;
                 const previousKey = material.customProgramCacheKey?.call(material) || '';
-                material.customProgramCacheKey = () => `${previousKey}|gakumas-live-urp-lights-v1`;
+                material.customProgramCacheKey = () => `${previousKey}|gakumas-live-urp-lights-v2-cookies`;
                 material.needsUpdate = true;
                 patched += 1;
             }
@@ -217,7 +314,11 @@ export class LiveStageLights {
                 light.path = info.path;
                 light.type = info.type;
                 light.layers = info.layers ?? STAGE_LAYER;
+                light.cookie = Number.isInteger(info.cookie) ? info.cookie : -1;
                 light.position.set(v(0), v(1), v(2));
+                light.forward.set(v(3), v(4), v(5));
+                if (this.channels >= 16) light.up.set(v(13), v(14), v(15));
+                else defaultUpFor(light.forward, light.up);
                 // CampusLight anchored on the idol (VirtualActor_00/Head): position is head-relative.
                 // Anchored on the idol: 1 = head (CampusLight anchor, PositionConstraint on
                 // VirtualActor_00/Head), 2 = hips on the floor plane (VirtualActor_00/Hips-PosXZ).
@@ -230,10 +331,21 @@ export class LiveStageLights {
                     if (!base) continue;
                     light.position.x += base.x;
                     light.position.z += base.z;
+                } else if (info.movingHead) {
+                    const mh = this.rig?.fixturesByPath?.get(info.movingHead);
+                    if (mh?.vDelta) {
+                        light.position.applyMatrix4(mh.vDelta);
+                        light.forward.transformDirection(mh.vDelta);
+                        light.up.transformDirection(mh.vDelta);
+                    }
                 }
-                light.forward.set(v(3), v(4), v(5));
-                if (info.lookAt && head) light.forward.subVectors(head, light.position);
+                if (info.lookAt && head) {
+                    light.forward.subVectors(head, light.position);
+                    defaultUpFor(light.forward, light.up);
+                }
                 light.forward.normalize();
+                if (light.up.lengthSq() < 1e-6) defaultUpFor(light.forward, light.up);
+                else light.up.normalize();
                 light.color[0] = r; light.color[1] = g; light.color[2] = b;
                 light.range = v(9); light.spot = v(10); light.inner = v(11);
                 candidates.push(light);
@@ -257,8 +369,18 @@ export class LiveStageLights {
                 light.path = entry.path;
                 light.type = entry.type;
                 light.layers = entry.layers ?? STAGE_LAYER;
+                light.cookie = Number.isInteger(entry.cookie) ? entry.cookie : -1;
                 light.position.copy(entry.position);
                 light.forward.copy(entry.forward);
+                light.up.copy(entry.up);
+                if (entry.movingHead) {
+                    const mh = this.rig?.fixturesByPath?.get(entry.movingHead);
+                    if (mh?.vDelta) {
+                        light.position.applyMatrix4(mh.vDelta);
+                        light.forward.transformDirection(mh.vDelta);
+                        light.up.transformDirection(mh.vDelta);
+                    }
+                }
                 light.color[0] = r; light.color[1] = g; light.color[2] = b;
                 light.range = entry.range; light.spot = entry.spot; light.inner = entry.inner;
                 candidates.push(light);
@@ -316,6 +438,10 @@ export class LiveStageLights {
             uniforms.gkLightColor.value[index].set(light.color[0] * this.intensity, light.color[1] * this.intensity, light.color[2] * this.intensity);
             const [scale, offset] = isSpot ? spotTerms(light.spot, light.inner) : [0, 1];
             uniforms.gkLightParams.value[index].set(1 / Math.max(light.range * light.range, 1e-6), scale, offset, -1);
+            if (index < this.cookieUniforms.gkLightUp.value.length) {
+                this.cookieUniforms.gkLightUp.value[index].set(light.up.x, light.up.y, light.up.z, isSpot ? light.cookie : -1);
+                this.cookieUniforms.gkLightTanHalf.value[index] = isSpot ? Math.tan(Math.min(THREE.MathUtils.degToRad(light.spot) * 0.5, 1.48)) : 0.5;
+            }
         });
         uniforms.gkLightCount.value = used.length;
         this.active = used;

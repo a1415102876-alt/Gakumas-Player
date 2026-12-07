@@ -291,6 +291,8 @@
   function sanitizeFishTags(value) {
     const source = decodeEntities(value)
       .replace(/<[^>]*>/g, "")
+      .replace(/[（(][^()（）]*[）)]/g, "")
+      .replace(/\*[^*\n]+\*/g, "")
       .replace(/\[([^\]]*)\]/g, (match, rawTag) => {
         const tag = String(rawTag || "").trim().toLowerCase();
         return ALLOWED_TAG_SET.has(tag) ? `[${tag}]` : "";

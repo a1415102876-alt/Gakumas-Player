@@ -162,6 +162,150 @@ export function buildFarewellLinePrompt(state, day = state?.day, { includeNightA
 
 export function farewellFallback(state, day = state?.day) {
   const growth = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === int(day, 0)).at(-1);
+  if (state?.idolId === '秦谷美铃') {
+    if (growth) {
+      return {
+        zh: `今天辛苦了，制作人。「${growth.title}」的感觉，明天再慢慢回味吧……你也早点回去休息哦，晚安。`,
+        ja: '今日もお疲れ様でした、プロデューサー。練習の感覚はまた明日ゆっくり思い出しますね……あなたも早く休んでくださいね、おやすみなさい。',
+      };
+    }
+    return {
+      zh: '哎呀，不知不觉这么晚了。今天辛苦了，制作人，明天也要按我们的步调来哦……晚安。',
+      ja: 'あら、もうこんな時間ですね。お疲れ様でした、プロデューサー。明日も私たちらしいペースでいきましょうね……おやすみなさい。',
+    };
+  }
+  if (state?.idolId === '花海咲季') {
+    if (growth) {
+      return {
+        zh: `今天辛苦了，制作人！练完「${growth.title}」，离冠军又近了一步！今晚好好恢复体能，明天继续冲！晚安！`,
+        ja: 'お疲れ様、プロデューサー！ 今日の練習で優勝にまた一歩近づいたわね！ 今夜はしっかり回復して、明日も突っ走るわよ！ おやすみ！',
+      };
+    }
+    return {
+      zh: '今天辛苦了，制作人！保证充足睡眠也是训练计划的一环，明天准时集合哦！晚安！',
+      ja: 'お疲れ様、プロデューサー！ 十分な睡眠もトレーニング計画のうちよ、明日も時間厳守でね！ おやすみ！',
+    };
+  }
+  if (state?.idolId === '月村手毬') {
+    if (growth) {
+      return {
+        zh: `……今天到此为止。「${growth.title}」的感觉我记住了。明天别迟到，制作人。晚安。`,
+        ja: '……今日はここまで。今の感覚は覚えたわ。明日、遅刻しないでよ、プロデューサー。おやすみ。',
+      };
+    }
+    return {
+      zh: '辛苦了，制作人。……我回宿舍了，你今晚也早点休息吧。晚安。',
+      ja: 'お疲れ様、プロデューサー。……寮に戻るわ、あなたも早く休みなさいよ。おやすみ。',
+    };
+  }
+  if (state?.idolId === '葛城莉莉娅') {
+    if (growth) {
+      return {
+        zh: `前辈，今天辛苦了！我会把「${growth.title}」好好记在心里，回宿舍乖乖休息的……明天也请多多关照，晚安！`,
+        ja: '先輩、今日もお疲れ様でした！ 今日の練習をしっかり胸に留めて、寮でゆっくり休みますね……明日もよろしくお願いします、おやすみなさい！',
+      };
+    }
+    return {
+      zh: '那个……前辈，今天非常感谢您的照顾！回宿舍路上请小心，明天也请多多关照……晚安！',
+      ja: 'あの……先輩、今日も本当にありがとうございました！ 気をつけてお帰りください、明日もよろしくお願いします……おやすみなさい！',
+    };
+  }
+  if (state?.idolId === '花海佑芽') {
+    if (growth) {
+      return {
+        zh: `制作人先生，今天辛苦啦！「${growth.title}」超带感的，感觉离打败姐姐又近了一大步！明天继续冲，晚安！`,
+        ja: 'プロデューサーさん、今日もお疲れ様！ 今日の練習すっごく楽しかった、お姉ちゃんにまた一歩近づいたよ！ 明日も突っ走ろうね、おやすみ！',
+      };
+    }
+    return {
+      zh: '制作人先生，今天辛苦啦！我回去吃顿大餐好好睡一觉，明天满血复活再见！晚安！',
+      ja: 'プロデューサーさん、お疲れ様！ いっぱい食べてぐっすり寝て、明日も元気いっぱいで会おうね！ おやすみ！',
+    };
+  }
+  if (state?.idolId === '筱泽广') {
+    if (growth) {
+      return {
+        zh: `今天辛苦了，制作人。「${growth.title}」让我用光了全部 HP……但很开心。明天见，晚安。`,
+        ja: 'お疲れ様でした、プロデューサー。今日の練習でHPを使い切りました……でも、楽しかったです。また明日、おやすみなさい。',
+      };
+    }
+    return {
+      zh: '今天辛苦了，制作人。我也还活着，真是太好了。明天也请多多关照……晚安。',
+      ja: 'お疲れ様でした、プロデューサー。今日も無事生き延びました。明日もよろしくお願いします……おやすみなさい。',
+    };
+  }
+  if (state?.idolId === '仓本千奈') {
+    if (growth) {
+      return {
+        zh: `老师，今天非常辛苦啦！练完「${growth.title}」，人家觉得自己又厉害了一点呢♪ 明天也请多多鞭策我吧，晚安！`,
+        ja: '先生、今日もお疲れ様でしたわ！ 今日の練習でまた少し成長できた気がしますの♪ 明日もご指導よろしくお願いいたしますわ、おやすみなさい！',
+      };
+    }
+    return {
+      zh: '老师，今天非常辛苦啦！一想到明天又能见到老师，人家就超开心的♪ 晚安！',
+      ja: '先生、お疲れ様でしたわ！ 明日も先生にお会いできると思うと、とっても楽しみですの♪ おやすみなさい！',
+    };
+  }
+  if (state?.idolId === '十王星南') {
+    if (growth) {
+      return {
+        zh: `今天辛苦了，前辈。「${growth.title}」的安排很有意思，我以未来制作人候补的身份好好记下了哦♪ 明天见，晚安。`,
+        ja: 'お疲れ様、先輩。今日の練習の構成、とても興味深かったわ。未来のプロデューサー候補としてしっかり学ばせてもらったわよ♪ また明日、おやすみ。',
+      };
+    }
+    return {
+      zh: '今天辛苦了，前辈。既然签了一年契约，明天也请拿出配得上一等星的精彩安排吧♪ 晚安。',
+      ja: 'お疲れ様、先輩。一年契約したからには、明日も一番星に相応しいプロデュースを期待しているわよ♪ おやすみ。',
+    };
+  }
+  if (state?.idolId === '紫云清夏') {
+    if (growth) {
+      return {
+        zh: `今天辛苦啦 Pっち♪ 练完「${growth.title}」整个人都轻盈起来了呢！明天也一起变强吧，晚安✨`,
+        ja: 'お疲れ様、Pっち♪ 今日の練習でなんだか体が軽くなった気がするよ！ 明日も一緒に強くなろうね、おやすみ✨',
+      };
+    }
+    return {
+      zh: '今天辛苦啦 Pっち♪ 明天要是不好好陪我，我可是会翘训去游戏厅的哦？开玩笑的～晚安！',
+      ja: 'お疲れ様、Pっち♪ 明日もちゃんと構ってくれないとサボっちゃうぞ？ なーんてね～、おやすみ！',
+    };
+  }
+  if (state?.idolId === '有村麻央') {
+    if (growth) {
+      return {
+        zh: `今天辛苦了，Producer。「${growth.title}」让我又离理想中的王子近了一步！明天见，晚安。`,
+        ja: 'お疲れ様、Producer。今日の練習で理想の王子様にまた一歩近づけたよ！ また明日、おやすみ。',
+      };
+    }
+    return {
+      zh: '今天辛苦了，制作人。回公寓路上小心点哦，明天也请多多指教！晚安。',
+      ja: 'お疲れ様、プロデューサー。帰り道は気をつけてね、明日もよろしく頼むよ！ おやすみ。',
+    };
+  }
+  if (state?.idolId === '姬崎莉波') {
+    if (growth) {
+      return {
+        zh: `今天辛苦了，制作人♪ 练完「${growth.title}」，感觉笑容也更自然了呢。今晚请早点休息哦，晚安。`,
+        ja: '今日もお疲れ様でした、プロデューサー♪ 今日の練習で、少し自然な笑顔になれた気がします。今夜はゆっくり休んでくださいね、おやすみなさい。',
+      };
+    }
+    return {
+      zh: '今天辛苦了，制作人♪ 回到公寓可别熬夜哦，跟姐姐约好了呢。晚安。',
+      ja: 'お疲れ様でした、プロデューサー♪ 帰ったら夜更かししないでくださいね、お姉さんと約束ですよ。おやすみなさい。',
+    };
+  }
+  if (state?.idolId === '雨夜燕') {
+    if (growth) {
+      return {
+        zh: `今天到此为止，制作人。「${growth.title}」的手感我记住了，明天继续冲刺。晚安。`,
+        ja: '今日はここまでだ、プロデューサー。今の感覚は覚えた、明日も全速力でいくぞ。おやすみ。',
+      };
+    }
+    return {
+      zh: '辛苦了，制作人。明天早上别迟到，我可不会等你磨蹭。……晚安。',
+      ja: 'お疲れ様だ、プロデューサー。明日の朝は遅れるなよ、待ってはやらないからな。……おやすみ。',
+    };
+  }
   if (growth) {
     return {
       zh: `今天辛苦啦，制作人。「${growth.title}」的感觉，我睡前还要再想一遍……明天也要一起加油哦，晚安！`,
@@ -220,6 +364,246 @@ export function greetingFallback(state) {
   const day = int(state?.day, 1);
   const records = normalizeCalendar(state?.calendar).records;
   const milestone = STAGE_MILESTONES.find((item) => !records[item.id] && item.day >= day && item.day - day <= 2) || null;
+  if (state?.idolId === '秦谷美铃') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，制作人。今天就是${milestone.label}了呢……别紧张，按我们的步调稳稳拿下就好。` : `早上好，制作人。离${milestone.label}还有 ${left} 天……今天也别把自己逼得太紧哦。`,
+        ja: left === 0 ? 'おはようございます、プロデューサー。いよいよ本番ですね……肩の力を抜いて、私たちのペースでいきましょう。' : 'おはようございます、プロデューサー。本番まであと少しですね……今日も無理は禁物ですよ。',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，制作人。昨天练的「${last.title}」，今天好像也还记得手感呢……先喝口茶再开始吧？`,
+        ja: 'おはようございます、プロデューサー。昨日の練習の感覚、まだ残っていますよ……まずはお茶でも飲んでから始めましょうか？',
+      };
+    }
+    return {
+      zh: '早上好，制作人。今天的气色不错呢……也请按我们的步调多多关照了。',
+      ja: 'おはようございます、プロデューサー。今日もいい顔色ですね……ゆっくりよろしくお願いします。',
+    };
+  }
+  if (state?.idolId === '花海咲季') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，制作人！今天就是${milestone.label}了！看好了，我花海咲季一定会赢下这场胜负！` : `早上好，制作人！离${milestone.label}还有 ${left} 天，今天的训练计划我已经准备好了，赶紧开始吧！`,
+        ja: left === 0 ? 'おはよう、プロデューサー！ いよいよ本番よ！ 見てなさい、この花海咲季が絶対に勝ってみせるから！' : 'おはよう、プロデューサー！ 本番まであと少し、今日のメニューも完璧よ、さっさと始めましょう！',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，制作人！昨天练的「${last.title}」我已经完全掌握了！今天也按最高标准推进吧！`,
+        ja: 'おはよう、プロデューサー！ 昨日の練習はもう完全に掴んだわ！ 今日も最高水準でいくわよ！',
+      };
+    }
+    return {
+      zh: '早上好，制作人！状态绝佳、营养满分！今天也让我见识一下你的本事吧！',
+      ja: 'おはよう、プロデューサー！ コンディション絶好調、栄養も満点！ 今日もあなたの腕前を見せてもらうわよ！',
+    };
+  }
+  if (state?.idolId === '月村手毬') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早安，制作人。今天就是${milestone.label}……别多嘴，准备万全了，走吧。` : `早安，制作人。离${milestone.label}还有 ${left} 天。今天也别浪费时间，开始吧。`,
+        ja: left === 0 ? 'おはよう、プロデューサー。今日が本番ね……余計なことは言わないで、準備万端よ、行くわ。' : 'おはよう、プロデューサー。本番まであと少しね。今日も無駄にしないわ、始めるわよ。',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早安，制作人。昨天练的「${last.title}」我还记得。今天打算怎么安排？`,
+        ja: 'おはよう、プロデューサー。昨日の練習はちゃんと覚えてるわ。今日はどう進めるの？',
+      };
+    }
+    return {
+      zh: '早安，制作人。……哼，你总算来了。今天也请拿出让我信服的安排。',
+      ja: 'おはよう、プロデューサー。……ふん、やっと来たのね。今日も納得できる指示を出しなさいよ。',
+    };
+  }
+  if (state?.idolId === '葛城莉莉娅') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，前辈！今天就是${milestone.label}了……虽然十分恐慌，但我会拼尽全力的，请多多关照！` : `早上好，前辈！离${milestone.label}还有 ${left} 天……只要是我能做到的，我都会努力去做的！`,
+        ja: left === 0 ? 'おはようございます、先輩！ いよいよ本番ですね……とても緊張していますが、精一杯頑張ります、よろしくお願いします！' : 'おはようございます、先輩！ 本番まであと少しですね……私にできることは全部、一生懸命頑張ります！',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，前辈！昨天练的「${last.title}」我睡前又复习了笔记……今天也请多多指教！`,
+        ja: 'おはようございます、先輩！ 昨日の練習、寝る前にノートを見返しました……今日もよろしくお願いします！',
+      };
+    }
+    return {
+      zh: '早上好，前辈！那个……今天我会好好努力的，请多多关照！',
+      ja: 'おはようございます、先輩！ あの……今日も一生懸命頑張りますので、よろしくお願いします！',
+    };
+  }
+  if (state?.idolId === '花海佑芽') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，制作人先生！今天就是${milestone.label}啦！呼——哈——！状态满分，看我把全场都点燃吧！` : `早上好，制作人先生！离${milestone.label}还有 ${left} 天！今天也干劲十足，我们一起冲吧！`,
+        ja: left === 0 ? 'おはよう、プロデューサーさん！ いよいよ本番だよ！ ふぅ——はぁ——！ 絶好調、会場を盛り上げちゃうぞ！' : 'おはよう、プロデューサーさん！ 本番まであと少し！ 今日も気合十分、一緒に突っ走ろう！',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，制作人先生！昨天练的「${last.title}」我今天早上起来还记得超清楚！嘿嘿，赶紧开始今天的训练吧！`,
+        ja: 'おはよう、プロデューサーさん！ 昨日の練習、今朝もバッチリ覚えてるよ！ えへへ、さっそく今日のレッスン始めよう！',
+      };
+    }
+    return {
+      zh: '早上好，制作人先生！今天我没有迟到哦！嘿嘿，体力 1000%，随时可以开练！',
+      ja: 'おはよう、プロデューサーさん！ 今日は遅刻しなかったよ！ えへへ、体力1000%、いつでもいけるよ！',
+    };
+  }
+  if (state?.idolId === '筱泽广') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，制作人。今天就是${milestone.label}了。……越是困境，越令人期待。一起去吧。` : `早上好，制作人。离${milestone.label}还有 ${left} 天。今天也请给我安排足够困难的课题。`,
+        ja: left === 0 ? 'おはようございます、プロデューサー。今日が本番ですね。……窮地ほど楽しみです。行きましょう。' : 'おはようございます、プロデューサー。本番まであと少し。今日も難しい課題をお願いします。',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，制作人。昨天练的「${last.title}」，肌肉还在微微发痛……很有实感。今天也一起吗？`,
+        ja: 'おはようございます、プロデューサー。昨日の練習で筋肉が少し痛みます……実感があります。今日も一緒ですか？',
+      };
+    }
+    return {
+      zh: '早上好，制作人。今天也一起吗？好开心……那我会努力活到放学后的。',
+      ja: 'おはようございます、プロデューサー。今日も一緒ですか？ 嬉しいです……放課後まで生き延びてみせます。',
+    };
+  }
+  if (state?.idolId === '仓本千奈') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `贵安，老师！今天就是${milestone.label}了……虽然紧张得肚子有点响，但我一定会为老师全力以赴的！` : `贵安，老师！离${milestone.label}还有 ${left} 天！请多多指点和鞭策我吧，老师！`,
+        ja: left === 0 ? 'ごきげんよう、先生！ いよいよ本番ですわ……少し緊張していますけど、先生のために精一杯頑張りますわ！' : 'ごきげんよう、先生！ 本番まであと少しですわね！ 今日もたっぷりご指導くださいまし！',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `贵安，老师！昨天练的「${last.title}」我还记得清清楚楚哦！见到老师的脸，疲劳瞬间飞走啦♪`,
+        ja: 'ごきげんよう、先生！ 昨日の練習、ばっちり覚えていますわ！ 先生のお顔を見たら疲れが吹き飛びましたの♪',
+      };
+    }
+    return {
+      zh: '贵安，老师！一无所知的千奈，今天也请您多多指点和鞭策啦♪',
+      ja: 'ごきげんよう、先生！ 今日もたくさんご指導とご鞭撻をよろしくお願いいたしますわ♪',
+    };
+  }
+  if (state?.idolId === '十王星南') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，前辈。今天就是${milestone.label}了……准备好陪我押上这场最重要的赌局了吗？` : `早上好，前辈。离${milestone.label}还有 ${left} 天，今天就让我看看你的制作手腕吧♪`,
+        ja: left === 0 ? 'おはよう、先輩。いよいよ本番ね……私と一番大切な賭けに付き合う準備はいいかしら？' : 'おはよう、先輩。本番まであと少しね、今日もあなたのプロデュース手腕を見せてもらうわよ♪',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，前辈。昨天练的「${last.title}」很有收获呢……零和一的差距也是巨大的，今天也继续推进吧。`,
+        ja: 'おはよう、先輩。昨日の練習は収穫があったわ……ゼロとイチの差も大きいものね、今日も進めましょう。',
+      };
+    }
+    return {
+      zh: '早上好，前辈。学生会的工作已经处理完了，今天也请好好负起一等星制作人的责任哦♪',
+      ja: 'おはよう、先輩。生徒会の仕事は済ませてきたわ、今日も一番星のプロデューサーとして責任を果たしてちょうだいね♪',
+    };
+  }
+  if (state?.idolId === '紫云清夏') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早安 Pっち♪ 今天就是${milestone.label}啦！看好了，我会毫无顾虑地跳到最高处的！` : `早安 Pっち♪ 离${milestone.label}还有 ${left} 天，今天也要和我一起变强哦！`,
+        ja: left === 0 ? 'おはよー、Pっち♪ いよいよ本番だね！ 見てて、思いっきり高く跳んでみせるから！' : 'おはよー、Pっち♪ 本番まであと少し、今日も一緒に強くなろうね！',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早安 Pっち♪ 昨天练的「${last.title}」我还记得清清楚楚哦！今天打算安排什么好玩的练习呀？`,
+        ja: 'おはよー、Pっち♪ 昨日の練習、ばっちり覚えてるよ！ 今日はどんなレッスンにする？',
+      };
+    }
+    return {
+      zh: '早安 Pっち♪ 今天也元气满满地开始吧——先说好，绝对不许中途对我失望哦♪',
+      ja: 'おはよー、Pっち♪ 今日も元気にいこうね——先に言っておくけど、途中で見放すのはナシだよ♪',
+    };
+  }
+  if (state?.idolId === '有村麻央') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，Producer！今天就是${milestone.label}了，让全世界看看可爱又帅气的无敌小王子吧！` : `早上好，制作人！离${milestone.label}还有 ${left} 天，今天也全力打磨状态吧！`,
+        ja: left === 0 ? 'おはよう、Producer！ 今日が本番だ、かわいくてかっこいい無敵の僕を見せつけよう！' : 'おはよう、プロデューサー！ 本番まであと少し、今日も全力で仕上げていこう！',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，制作人！昨天练的「${last.title}」让我收获很大，今天也请多指教！`,
+        ja: 'おはよう、プロデューサー！ 昨日の練習はとても実りがあったよ、今日もよろしく頼む！',
+      };
+    }
+    return {
+      zh: '早上好，Producer！宿舍的事已经全部安顿好了，随时可以开始今天的训练！',
+      ja: 'おはよう、Producer！ 寮のことは全部済ませてきた、いつでもレッスンを始められるよ！',
+    };
+  }
+  if (state?.idolId === '姬崎莉波') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早上好，制作人♪ 今天就是${milestone.label}了呢……大家的姐姐可不会输，一起加油吧！` : `早上好，制作人♪ 离${milestone.label}还有 ${left} 天，今天也一步一步稳稳准备吧。`,
+        ja: left === 0 ? 'おはようございます、プロデューサー♪ いよいよ本番ですね……みんなのお姉さんは負けませんよ、一緒に頑張りましょう！' : 'おはようございます、プロデューサー♪ 本番まであと少しですね、今日も一歩ずつ準備しましょう。',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早上好，制作人♪ 昨天练的「${last.title}」感觉很安心呢。今天也请多关照啦。`,
+        ja: 'おはようございます、プロデューサー♪ 昨日の練習、とても安心感がありました。今日もよろしくお願いしますね。',
+      };
+    }
+    return {
+      zh: '早上好，制作人♪ 昨晚有睡好吗？今天也请和莉波姐姐一起度过愉快的一天吧。',
+      ja: 'おはようございます、プロデューサー♪ よく眠れましたか？ 今日も莉波お姉さんと素敵な一日にしましょうね。',
+    };
+  }
+  if (state?.idolId === '雨夜燕') {
+    if (milestone) {
+      const left = milestone.day - day;
+      return {
+        zh: left === 0 ? `早安，制作人。今天就是${milestone.label}——看好了，我绝不再当什么第二名！` : `早安，制作人。离${milestone.label}还有 ${left} 天，One Two，抓紧时间开始训练！`,
+        ja: left === 0 ? 'おはよう、プロデューサー。今日が本番だ——見ていろ、もう二位などには甘んじない！' : 'おはよう、プロデューサー。本番まであと少しだ、ワン・ツー、さっそく練習を始めるぞ！',
+      };
+    }
+    const last = normalizeGrowth(state?.growth).log.filter((entry) => entry.day === day - 1).at(-1);
+    if (last) {
+      return {
+        zh: `早安，制作人。昨天练的「${last.title}」已经完全吸收了，今天给我安排更有挑战性的菜单。`,
+        ja: 'おはよう、プロデューサー。昨日の練習は完全に身につけた、今日はもっと厳しいメニューを出してくれ。',
+      };
+    }
+    return {
+      zh: '早安，制作人。别磨蹭了，既然要超越星南，一分一秒都不能浪费。走吧！',
+      ja: 'おはよう、プロデューサー。ぐずぐずするな、星南を超えるなら一分一秒も無駄にはできない。行くぞ！',
+    };
+  }
   if (milestone) {
     const left = milestone.day - day;
     return {
@@ -251,7 +635,21 @@ export function spokenText(script, idolId) {
   let match;
   while ((match = pattern.exec(String(script || '')))) {
     const speaker = (match[1].match(/speaker="([^"]*)"/) || [])[1] || '';
-    if (speaker !== idolId && !(idolId === '藤田琴音' && /^(kotone|琴音)$/i.test(speaker))) continue;
+    const isSelf = speaker === idolId
+      || (idolId === '藤田琴音' && /^(kotone|琴音)$/i.test(speaker))
+      || (idolId === '秦谷美铃' && /^(misuzu|美铃|美鈴)$/i.test(speaker))
+      || (idolId === '花海咲季' && /^(saki|hski|咲季)$/i.test(speaker))
+      || (idolId === '月村手毬' && /^(temari|ttmr|手毬)$/i.test(speaker))
+      || (idolId === '葛城莉莉娅' && /^(lilja|lilia|kllj|莉莉娅|莉莉亚)$/i.test(speaker))
+      || (idolId === '花海佑芽' && /^(ume|hume|佑芽)$/i.test(speaker))
+      || (idolId === '筱泽广' && /^(hiro|shro|广|小广|篠泽广)$/i.test(speaker))
+      || (idolId === '仓本千奈' && /^(china|kcna|千奈)$/i.test(speaker))
+      || (idolId === '十王星南' && /^(sena|jsna|星南)$/i.test(speaker))
+      || (idolId === '紫云清夏' && /^(sumika|ssmk|清夏)$/i.test(speaker))
+      || (idolId === '有村麻央' && /^(mao|amao|麻央)$/i.test(speaker))
+      || (idolId === '姬崎莉波' && /^(rinami|hrnm|莉波)$/i.test(speaker))
+      || (idolId === '雨夜燕' && /^(tsubame|atbm|燕)$/i.test(speaker));
+    if (!isSelf) continue;
     const display = (match[2].match(/<display[^>]*>([\s\S]*?)<\/display>/i) || [])[1] || '';
     const clean = text(display.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'), 160);
     if (clean) lines.push(clean);

@@ -32,7 +32,7 @@ test('送礼：按喜好反应，每天一次，再送减半，摸清的喜好�
   assert.equal(giftReaction(idol, 'gift_rice'), 'love');
   assert.equal(giftReaction(idol, 'gift_pudding'), 'like');
   assert.equal(giftReaction(idol, 'gift_macaron'), 'dislike', '奢侈压过甜食');
-  assert.equal(giftReaction('月村手毬', 'gift_rice'), 'normal');
+  assert.equal(giftReaction('未配置偶像', 'gift_rice'), 'normal');
 
   let state = buyItem(buyItem(rich(), 'gift_rice').state, 'gift_rice').state;
   assert.equal(canGiveGift(state, 'gift_rice', { present: false }).ok, false);

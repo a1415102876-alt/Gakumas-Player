@@ -1,4 +1,5 @@
 import { beatStageHint } from '../beat-chat.js?v=20261202-sandbox-migrate-v1';
+import { resolveBeatBackgroundAsset } from '../beat-background-assets.js?v=20261205-opening-bg';
 import { buildKotoneBondEpisodePrompt, kotoneBondContext } from './sandbox-kotone-bond.js?v=20261130-rest-hours-v1&presence=20261026-v1';
 import { PRODUCE_IDOL_PRESETS } from './sandbox-produce-stats.js?v=20261116-idol-episodes-v1';
 
@@ -19,6 +20,42 @@ export const PRODUCE_OPENING_SEEDS = Object.freeze({
   雨夜燕: '制作人暗中调查这位『学园No.2』——她严管后辈、私下加练、嘴上永远挂着『超越星南』，却拒绝一切制作人邀约。正式登门时她一口回绝；制作人以『你不过是满足于第二名、从没真正赢过星南』激她，她暴怒之下反被勾起野心，撂下『半吊子方案就等着见血』签下担当。此刻她带着No.2的矜持与戒备进入试用期，既想验证制作人本事，又不肯承认自己需要谁。【钩子：签约当天的别扭、被耍还上钩的不甘、对制作人能力的暗中考察】',
   贺阳燐羽: '占位：本地没有找到贺阳燐羽的原作第一话。制作人第一次正式找到她，提出担任她的制作人；她有些戒备，但同意先试一段时间。',
 });
+
+/** 开场背景必须是播放器能解析的地点。种子里的「礼拜室」「校园」没有对应资源，写进去会停在空舞台。 */
+export const PRODUCE_OPENING_BACKGROUNDS = Object.freeze({
+  月村手毬: Object.freeze({ open: '校外街道-午', allowed: Object.freeze(['校外街道-午', '制作人课室-午']) }),
+  花海咲季: Object.freeze({ open: '学园入口大厅-午', allowed: Object.freeze(['学园入口大厅-午', '班级教室-午']) }),
+  秦谷美铃: Object.freeze({ open: '茶室-午', allowed: Object.freeze(['茶室-午', '制作人课室-午']) }),
+  筱泽广: Object.freeze({ open: '学园走廊-午', allowed: Object.freeze(['学园走廊-午', '医务室-午']) }),
+  十王星南: Object.freeze({ open: '学生会室-午', allowed: Object.freeze(['学生会室-午', '学园入口大厅-午']) }),
+  花海佑芽: Object.freeze({ open: '学园入口大厅-午', allowed: Object.freeze(['学园入口大厅-午', '班级教室-午']) }),
+  仓本千奈: Object.freeze({ open: 'outschool-kcnahouse-kcnaroom-00-noon', allowed: Object.freeze(['outschool-kcnahouse-kcnaroom-00-noon', 'outschool-kcnahouse-corridor-00-noon']) }),
+  葛城莉莉娅: Object.freeze({ open: '学园走廊-午', allowed: Object.freeze(['学园走廊-午', '校园花园-午', '学园入口大厅-午']) }),
+  紫云清夏: Object.freeze({ open: '校外街道-午', allowed: Object.freeze(['校外街道-午', '拱廊商店街-午']) }),
+  有村麻央: Object.freeze({ open: '通学路-午', allowed: Object.freeze(['通学路-午', '校外街道-午']) }),
+  姬崎莉波: Object.freeze({ open: '学园走廊-午', allowed: Object.freeze(['学园走廊-午', '制作人课室-午']) }),
+  雨夜燕: Object.freeze({ open: '学生会室-午', allowed: Object.freeze(['学生会室-午', '制作人课室-午']) }),
+  贺阳燐羽: Object.freeze({ open: '学园走廊-午', allowed: Object.freeze(['学园走廊-午', '制作人课室-午']) }),
+});
+
+export function produceOpeningBackgrounds(idol) {
+  return PRODUCE_OPENING_BACKGROUNDS[String(idol || '').trim()]
+    || { open: '学园走廊-午', allowed: ['学园走廊-午', '制作人课室-午'] };
+}
+
+export function coerceOpeningBackgrounds(script, idol) {
+  const fallback = produceOpeningBackgrounds(idol).open;
+  return String(script || '').replace(/<beat\b([^>]*)>/gi, (_match, attrs) => {
+    const found = String(attrs).match(/\bbackground\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i);
+    const raw = found ? (found[1] ?? found[2] ?? found[3] ?? '') : '';
+    const resolved = raw ? resolveBeatBackgroundAsset(raw) : { matched: false };
+    if (resolved.matched && resolved.name) return `<beat${attrs}>`;
+    const next = /\bbackground\s*=/i.test(attrs)
+      ? attrs.replace(/\bbackground\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+)/i, `background="${fallback}"`)
+      : `${attrs} background="${fallback}"`;
+    return `<beat${next}>`;
+  });
+}
 
 export function listProduceIdols() {
   return Object.keys(PRODUCE_IDOL_PRESETS).filter((name) => PRODUCE_OPENING_SEEDS[name]);
@@ -68,6 +105,7 @@ export function buildProduceOpeningPrompt(state, { locationLabel = '' } = {}) {
   const idol = String(state?.idolId || '藤田琴音');
   if (idol === '藤田琴音') return buildKotoneBondEpisodePrompt(state, { locationLabel });
   const seed = PRODUCE_OPENING_SEEDS[idol] || '制作人选择她成为担当，她确认自己愿意开始育成。';
+  const plan = produceOpeningBackgrounds(idol);
   return [
     '[HATSU_OUTPUT_MODE:BEAT_CHAT]',
     `你正在写${idol}的担当开场第1话，不是日常闲聊。`,
@@ -76,9 +114,9 @@ export function buildProduceOpeningPrompt(state, { locationLabel = '' } = {}) {
     '剧情种子：',
     seed,
     '参考种子只提供矛盾结构，不要复述原句。一次写完，输出 20 个左右的 <beat> 标签，不少于 10 个，一般落在 16 到 24 个。不要输出 JSON、Markdown 或解释。',
-    '开场地点按种子里的场合。background 写成那个地方的中文名加时段，例如校外街道-午。不要把初遇改成已经在上课。',
+    `background 只能使用：${plan.allowed.join('、')}。开场第一段必须是 ${plan.open}。不要写名单以外的地点。`,
     beatStageHint(),
-    `样例：<beat speaker="${idol}" cue="说话" face="高兴" look="camera" position="center" background="校外街道-午" shot="medium" camera="medium"><display lang="zh">中文</display><tts lang="ja">日语</tts></beat>`,
+    `样例：<beat speaker="${idol}" cue="说话" face="高兴" look="camera" position="center" background="${plan.open}" shot="medium" camera="medium"><display lang="zh">中文</display><tts lang="ja">日语</tts></beat>`,
     'cue 只用这些中文：说话、吃惊、询问、疑问、思考、害羞、得意、干劲、点头、摇头、鞠躬。吃惊、害羞、得意、干劲、询问自带表情，不要再写 face。',
     'face 只在 cue="说话" 时使用：高兴、惊讶、害羞、困扰、自然、难过、生气。',
     '中文放在 <display lang="zh">，日语放在 <tts lang="ja">。',

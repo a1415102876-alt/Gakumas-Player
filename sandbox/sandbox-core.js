@@ -13,6 +13,7 @@ import { emptySideStoryBoard, normalizeIdolAffinity, normalizeInventory, normali
 import { emptySlotDay, normalizeSlotDay } from './sandbox-slots.js?v=20261125-calendar-v1';
 import { normalizeOuting } from './sandbox-outing.js?v=20261125-calendar-v1';
 import { defaultPhoneState, normalizePhoneState } from './sandbox-phone.js?v=20261202-save-export-v1';
+import { normalizeSmashProfile } from './sandbox-smash-engine.js?v=20261204-smash-v2';
 
 const DEFAULT_IDOL = '藤田琴音';
 
@@ -185,6 +186,7 @@ export function normalizeSandboxState(raw) {
     slotDay: normalizeSlotDay(source.slotDay, day, clockMinutes),
     outing: normalizeOuting(source.outing, day),
     phone: normalizePhoneState(source.phone, { defaultIdol: String(source.idolId || fallback.idolId) }),
+    smash: normalizeSmashProfile(source.smash),
   };
 }
 

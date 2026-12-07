@@ -151,6 +151,13 @@ def build_actor_props(assets: AssetSet, actors: list[dict], bundles: Path, out_d
 
         entry["restRoot"] = rest(entry["root"])
         entry["restParts"] = [rest(path) for path in entry["parts"]]
+        mesh_rest = {}
+        for obj in prefab.objects(entry["bundle"]):
+            if obj.type.name in ("MeshRenderer", "SkinnedMeshRenderer"):
+                tr = hierarchy.transform_of(obj)
+                if tr is not None:
+                    mesh_rest[prefab.path(obj)] = to_gltf(hierarchy.world(tr))
+        entry["meshRest"] = mesh_rest
         if entry["restRoot"] is None:
             report["issues"].append(f"{entry['bundle']}: {entry['root']} not in the prefab")
 
@@ -192,18 +199,15 @@ def build_actor_props(assets: AssetSet, actors: list[dict], bundles: Path, out_d
                 tq = clip.evaluate(tr, ct)
             else:
                 tq = euler_quat(clip.evaluate(te, ct)) if te is not None else None
-            # The keyed attach rotation has to be applied inverted: checked against the reference
-            # video at ttmr-001 75 s (mic across the mouth in the lower hand) and 111.1 s (upright
-            # in both hands, head at the chin); taken as is, the held mic is upside down / sideways.
             if tq is not None:
-                tq = [-tq[0], -tq[1], -tq[2], tq[3]]
-            if tq is not None:
-                # Then 180 deg about the attach bone's X (glTF): with the inverse alone the held mic
-                # pointed head-down (user report, ttmr-001 1:16.3); with this flip its head (+Y,
-                # the grille) points up and sits 0.16-0.25 m from the head bone at 62 / 75 / 76.3 /
-                # 90 / 111.1 / 130 s, the closest of the four candidates.
-                gx, gy, gz, gw = gltf_rotation(tq)
-                tq_gltf = [gw, gz, -gy, -gx]
+                # LeftHand1_I (ttmr-001 mic) used inverted + 180 deg X; RightHand1_I (atbm-001
+                # megaphone) already matches Unity -> glTF directly without inversion or flip.
+                if entry["target"] == "LeftHand1_I":
+                    inv = [-tq[0], -tq[1], -tq[2], tq[3]]
+                    gx, gy, gz, gw = gltf_rotation(inv)
+                    tq_gltf = [gw, gz, -gy, -gx]
+                else:
+                    tq_gltf = gltf_rotation(tq)
             values += [*(gltf_position(tp) if tp else [float("nan")] * 3), *(tq_gltf if tq is not None else [float("nan")] * 4)]
             for _, (pb, eb, rb) in entry["part_channels"]:
                 pp = clip.evaluate(pb, ct) if pb is not None else None
@@ -226,6 +230,7 @@ def build_actor_props(assets: AssetSet, actors: list[dict], bundles: Path, out_d
             "offset": gltf_position(entry["attach"]["offset"]) if entry["attach"] else None,
             "root": entry["root"], "parts": entry["parts"], "channels": entry["channels"],
             "restRoot": entry["restRoot"], "restParts": entry["restParts"],
+            "meshRest": entry["meshRest"],
             "meshPrefix": entry["bundle"],
         } for entry in props],
     }

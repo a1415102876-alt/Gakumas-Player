@@ -5,7 +5,7 @@ import {
   applyTrainingGrowth, buildTrainingFallbackScene, buildTrainingScenePrompt, extractGrowthNote, growthCardView, growthContextLine,
   growthJournalView, growthStageLine, normalizeGrowth, planTrainingSession, sessionTier, setGrowthNote, trackView, trainingObstacle,
 } from '../sandbox/sandbox-growth.js';
-import { issuePackFor } from '../sandbox/sandbox-idol-issues.js';
+import { IDOL_ISSUE_PACKS, issuePackFor } from '../sandbox/sandbox-idol-issues.js';
 import { refreshIssueUnlocks, revealIssue, unlockIssuesByEvent } from '../sandbox/sandbox-issues.js';
 import { createSandboxState } from '../sandbox/sandbox-core.js';
 import { buildSandboxAiContext } from '../sandbox/sandbox-affinity.js';
@@ -44,7 +44,7 @@ test('成长线目录：每条线 6 个点，字段齐全，模板台词能播',
       }
     }
   }
-  const issueIds = new Set(issuePackFor(idol).map((issue) => issue.id));
+  const issueIds = new Set(Object.values(IDOL_ISSUE_PACKS).flat().map((issue) => issue.id));
   for (const id of Object.keys(ISSUE_TRAINING_LINKS)) assert.ok(issueIds.has(id), `课题 ${id} 不存在`);
   assert.deepEqual(Object.keys(SESSION_TIERS).sort(), ['smooth', 'steady', 'struggle']);
 });

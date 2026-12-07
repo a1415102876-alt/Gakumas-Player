@@ -8,6 +8,7 @@ import {
   appendPhoneMessage,
   buildPhoneLineMessages,
   cleanPhoneReply,
+  phoneWorldbookLore,
   defaultPhoneState,
   phoneMusicUrl,
   readPhoneState,
@@ -25,17 +26,86 @@ test('沙盒手机默认只有琴音，LINE 不推进日程', () => {
   assert.equal(addPhoneFriend(added.phone, '有村麻央').added, false);
   assert.equal(addPhoneFriend(phone, '路人').added, false);
   const prompt = buildPhoneLineMessages({ idol: '藤田琴音', history: phone.messages['藤田琴音'] });
-  assert.match(prompt[0].content, /不要写 Beat/);
+  assert.match(prompt[0].content, /不要写旁白/);
   assert.match(prompt[0].content, /时间标记/);
   assert.match(prompt[0].content, /不推进日程/);
   assert.equal(prompt.at(-1).role, 'user');
   assert.equal(prompt.at(-1).content, '今天辛苦了');
   assert.equal(cleanPhoneReply('好呀。<beat camera="close">看过来</beat>【初星时间标记】30'), '好呀。');
+  assert.match(prompt[0].content, /不要写 think_nya/);
+  assert.equal(
+    cleanPhoneReply('<think_nya>切换到 LINE</think_nya><!--</think>--><game>诶嘿嘿，前辈真的太谦虚了！晚安☆</game>'),
+    '诶嘿嘿，前辈真的太谦虚了！晚安☆',
+  );
+  assert.equal(
+    cleanPhoneReply('<think_nya>先想一下<game>前辈，明天再练吧。</game></think_nya>'),
+    '前辈，明天再练吧。',
+  );
+  assert.equal(cleanPhoneReply('<think_nya>前辈，明天再练吧。</think_nya>'), '');
+  assert.equal(
+    cleanPhoneReply('{"think_nya":"要把秘诀藏起来，还是鼓励他再练。"}'),
+    '',
+  );
+  assert.equal(
+    cleanPhoneReply('{"think_nya":"先想一下","game":"前辈，明天再练吧。"}'),
+    '前辈，明天再练吧。',
+  );
   assert.equal(
     phoneMusicUrl('PlayList/a b.mp3'),
     'https://pub-cfdeb8f85de84d8193695eca002e7880.r2.dev/PlayList/a%20b.mp3',
   );
   assert.deepEqual(SANDBOX_PHONE_APPS.filter((app) => app.ready).map((app) => app.id), ['today', 'line', 'music', 'sns']);
+});
+
+test('LINE 私聊注入当前角色命中的世界书，不带上其他角色', async () => {
+  const entries = [
+    { uid: 1, key: ['初星学园'], content: '学园总纲', constant: true, order: 1 },
+    { uid: 2, key: ['藤田琴音', '琴音'], content: '琴音核心人格：吵闹可爱', constant: false, order: 10 },
+    { uid: 3, key: ['花海咲季'], content: '咲季核心人格', constant: false, order: 10 },
+    {
+      uid: 4,
+      key: ['AFF_KOTONE_0', 'AFF_KOTONE_20'],
+      content: [
+        "<%_ if (aff.includes('AFF_KOTONE_0')) { _%>",
+        '初识人设',
+        "<%_ } else if (aff.includes('AFF_KOTONE_20')) { _%>",
+        '试探人设',
+        '<%_ } _%>',
+      ].join('\n'),
+      order: 20,
+    },
+  ];
+  const scanHint = '当前偶像：藤田琴音\n好感度阶段标签：AFF_KOTONE_20';
+  const prompt = buildPhoneLineMessages({
+    idol: '藤田琴音',
+    history: [{ role: 'user', text: '在吗' }],
+    worldbookEntries: entries,
+    scanHint,
+  });
+  const system = prompt[0].content;
+  assert.match(system, /【世界书】/);
+  assert.match(system, /学园总纲/);
+  assert.match(system, /琴音核心人格/);
+  assert.match(system, /试探人设/);
+  assert.doesNotMatch(system, /咲季核心人格/);
+  assert.ok(system.indexOf('琴音核心人格') < system.lastIndexOf('只输出一到三句口语'));
+  assert.equal(phoneWorldbookLore({ idol: '藤田琴音', history: [], worldbookEntries: [] }), '');
+
+  let sent = null;
+  const reply = await requestPhoneReply({
+    settings: { baseUrl: 'https://api.example.com/v1', apiKey: 'sk-test', model: 'gpt-4o-mini' },
+    idol: '藤田琴音',
+    history: [{ role: 'user', text: '在吗' }],
+    worldbookEntries: entries,
+    scanHint,
+    fetchImpl: async (_url, init) => {
+      sent = JSON.parse(init.body);
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '在的！' } }] }) };
+    },
+  });
+  assert.equal(reply, '在的！');
+  assert.match(sent.messages[0].content, /琴音核心人格/);
+  assert.doesNotMatch(sent.messages[0].content, /咲季核心人格/);
 });
 
 test('手机聊天记录单独保存，没有 API 时不发请求', async () => {

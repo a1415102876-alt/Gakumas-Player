@@ -1,0 +1,188 @@
+/* ---------- 换日转场：撕页日历（sandbox-day-flip.js） ---------- */
+.gk-dayflip {
+  --flip-paper: #fffaf0;
+  --flip-ink: #3a2a20;
+  --flip-red: #e5484d;
+  --flip-blue: #2f7fd8;
+  --flip-orange: #ff7a2f;
+  position: absolute;
+  z-index: 96;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 22px;
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 236, 214, .55), rgba(58, 34, 24, .55) 75%);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  cursor: pointer;
+  color: var(--flip-ink);
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.gk-dayflip[hidden] { display: none; }
+.gk-dayflip-pad {
+  position: relative;
+  width: min(78vw, 300px);
+  aspect-ratio: 5 / 6.2;
+  transform: rotate(-1.2deg);
+}
+/* 底下还没撕的那一沓 */
+.gk-dayflip-stack {
+  position: absolute;
+  inset: 6px -2px -8px 2px;
+  border-radius: 6px 6px 10px 10px;
+  background: #efe3cc;
+  box-shadow: 0 2px 0 #f8f0df, 0 4px 0 #e4d4b8, 0 6px 0 #f3e9d6, 0 18px 34px rgba(60, 30, 15, .38);
+}
+.gk-dayflip-sheets { position: absolute; inset: 0; }
+.gk-dayflip-binding {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  left: 22px;
+  right: 22px;
+  height: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.gk-dayflip-binding::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: 5px;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ff9a3c, #ff5f6d);
+  box-shadow: 0 2px 4px rgba(120, 40, 20, .3);
+}
+.gk-dayflip-binding span {
+  position: relative;
+  width: 8px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #8f8a83, #f2efea 45%, #8f8a83);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, .22);
+}
+.gk-dayflip-page {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  overflow: hidden;
+  border-radius: 6px 6px 10px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 35%),
+    repeating-linear-gradient(0deg, rgba(160, 130, 90, .03) 0 2px, transparent 2px 4px),
+    var(--flip-paper);
+  box-shadow: inset 0 0 0 1px rgba(160, 120, 80, .12);
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.gk-dayflip-page.is-old { z-index: 2; }
+.gk-dayflip-page.is-new { z-index: 1; }
+.gk-dayflip-shade { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(180deg, rgba(40, 20, 10, .5), rgba(40, 20, 10, 0) 70%); opacity: 0; }
+.gk-dayflip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 20px 16px 8px;
+  color: #fff;
+  background: linear-gradient(115deg, #ffb51f 0%, #ff7a2f 46%, #ff4d8a 100%);
+}
+.gk-dayflip-head span { font-family: var(--gk-en, "Bahnschrift", "Arial Narrow", sans-serif); font-size: 12px; font-weight: 700; letter-spacing: .32em; }
+.gk-dayflip-head b { font-size: 12px; font-weight: 800; opacity: .9; }
+.gk-dayflip-head em {
+  margin-left: auto;
+  font-family: var(--gk-en, "Bahnschrift", "Arial Narrow", sans-serif);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.is-sun .gk-dayflip-head { background: linear-gradient(115deg, #ff8a5c, #e5484d); }
+.is-sat .gk-dayflip-head { background: linear-gradient(115deg, #5bc0f0, #2f7fd8); }
+.gk-dayflip-date {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  line-height: 1;
+  padding: 4px 0 2px;
+}
+.gk-dayflip-date strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(72px, 26vw, 112px);
+  font-weight: 900;
+  letter-spacing: -.05em;
+  margin-left: -.05em;
+}
+.gk-dayflip-date span { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 15px; font-weight: 800; letter-spacing: .12em; }
+.gk-dayflip-date small { font-family: var(--gk-en, "Bahnschrift", "Arial Narrow", sans-serif); font-size: 10px; letter-spacing: .24em; opacity: .55; }
+.is-sun .gk-dayflip-date { color: var(--flip-red); }
+.is-sat .gk-dayflip-date { color: var(--flip-blue); }
+.gk-dayflip-plan {
+  margin: 0 14px;
+  padding: 9px 4px 10px;
+  border-top: 2px solid var(--flip-ink);
+  text-align: center;
+}
+.gk-dayflip-plan small {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 2px;
+  color: #fff;
+  background: var(--flip-ink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.gk-dayflip-plan h4 { margin: 5px 0 2px; font-size: 21px; font-weight: 900; letter-spacing: .06em; line-height: 1.2; }
+.gk-dayflip-plan p { margin: 0; font-size: 11.5px; line-height: 1.45; opacity: .78; }
+.gk-dayflip-plan .gk-dayflip-cond { margin-top: 5px; font-weight: 800; opacity: 1; color: #b4561c; }
+.gk-dayflip-cond span { margin-right: 4px; }
+.is-exam .gk-dayflip-plan small { background: var(--flip-orange); }
+.is-exam .gk-dayflip-plan h4 { color: #d3581a; }
+.is-debut .gk-dayflip-plan small { background: #ff4d8a; }
+.is-debut .gk-dayflip-plan h4 { color: #e23b78; }
+.is-rest .gk-dayflip-plan small { background: #22bf9a; }
+.is-rest .gk-dayflip-plan h4 { color: #149274; }
+.gk-dayflip-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 7px 14px 12px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  border-top: 1px dashed rgba(58, 42, 32, .25);
+}
+.gk-dayflip-foot span { opacity: .6; }
+.gk-dayflip-foot b { color: var(--flip-red); }
+.gk-dayflip-skip {
+  color: rgba(255, 255, 255, .82);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+
+/* 宽屏布局下放大一些 */
+.sandbox-home-app.is-desktop-layout .gk-dayflip-pad { width: min(34vw, 340px); }
+.sandbox-home-app.is-desktop-layout .gk-dayflip-date strong { font-size: 120px; }
+
+/* 很矮的横屏：缩小页面，保证整页放得下 */
+@media (max-height: 520px) {
+  .gk-dayflip-pad { width: auto; height: min(78vh, 360px); }
+  .gk-dayflip-date strong { font-size: clamp(56px, 16vh, 96px); }
+  .gk-dayflip-skip { display: none; }
+}
+
+/* 减少动态效果：翻页由 JS 换成淡入淡出；这里只把装饰性的倾斜和模糊去掉 */
+.gk-dayflip.is-reduced { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.gk-dayflip.is-reduced .gk-dayflip-pad { transform: none; }

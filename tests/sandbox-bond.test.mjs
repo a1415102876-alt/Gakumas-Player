@@ -41,7 +41,7 @@ test('好感停在门槛上：只拦往上涨，不扣旧存档', () => {
   assert.equal(capBondTrust({ ...state, stats: { ...state.stats, trust: 18 } }, 20).stats.trust, 18, '往下掉不拦');
   assert.equal(capBondTrust({ ...state, stats: { ...state.stats, trust: 55 } }, 55).stats.trust, 55, '旧存档已经超过的保持原样');
   assert.equal(capBondTrust({ ...state, stats: { ...state.stats, trust: 60 } }, 55).stats.trust, 55, '但也不再往上涨');
-  const other = { ...createSandboxState({ idolId: '月村手毬' }), stats: { ...state.stats, trust: 90 } };
+  const other = { ...createSandboxState({ idolId: '未配置偶像' }), stats: { ...state.stats, trust: 90 } };
   assert.equal(capBondTrust(other, 0).stats.trust, 90, '没有升级剧情数据的偶像不受影响');
   const seen = markBondRankSeen(state, nextBondRank(state));
   assert.equal(capBondTrust({ ...seen, stats: { ...seen.stats, trust: 30 } }, 20).stats.trust, 30, '看完以后可以继续涨');

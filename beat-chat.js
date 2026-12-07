@@ -151,7 +151,7 @@ export function buildChatPrompt({ idolName, userText, background = DEFAULT_BACKG
                 : '只输出 2 到 4 个 <beat>...</beat>，不要输出解释、Markdown 代码围栏或 NIA 结构。',
             '名单里的偶像用她自己的名字做 speaker，写出她本人的台词。制作人用 producer，旁白用 narrator。不要用旁白转述偶像说的话。偶像对制作人说话或面向制作人交流时必须写 look="camera"，不要写 look="producer"。',
             staging ? beatStageHint() : 'position 用 left、center 或 right。shot 用 medium。',
-            '每个偶像的 Beat 都要同时写中文和日语：<display lang="zh">玩家看到的中文</display><tts lang="ja">用于语音的日语</tts>。',
+            '每个偶像的 Beat 都要同时写中文和日语：<display lang="zh">玩家看到的中文</display><tts lang="ja">用于语音的日语</tts>。<tts lang="ja"> 里只写角色真正开口说出的口语台词，不要把括号里的动作、神态、心理或旁白描写写进 <tts>。',
             producerSpeech,
             '没有与担当的互动，relationship_update 写 0。不要写夸奖标记。',
             irodoriCaptionPrompt(irodoriCharacters.filter(character => character.name !== idol)),
@@ -180,8 +180,8 @@ export function buildChatPrompt({ idolName, userText, background = DEFAULT_BACKG
             : '每个 Beat 都使用 cue、face、look、position、background 和 shot 等现有字段；background 固定为当前场景，shot 固定为 medium，position 固定为 center。偶像对制作人说话或面向制作人交流时必须写 look="camera"，不要写 look="producer"。',
         '回复应自然承接玩家的话，保持角色口吻。',
         staging
-            ? '每个偶像的 Beat 都要同时写中文和日语：<display lang="zh">玩家看到的中文</display><tts lang="ja">用于语音的日语</tts>。两句意思对应。'
-            : `每个 ${idol} 的 Beat 都要同时写中文和日语：<display lang="zh">玩家看到的中文</display><tts lang="ja">用于语音的日语</tts>。两句意思对应。`,
+            ? '每个偶像的 Beat 都要同时写中文和日语：<display lang="zh">玩家看到的中文</display><tts lang="ja">用于语音的日语</tts>。两句意思对应；<tts lang="ja"> 里只写角色真正开口说出的口语台词，不要把括号里的动作、神态、心理或旁白描写写进 <tts>。'
+            : `每个 ${idol} 的 Beat 都要同时写中文和日语：<display lang="zh">玩家看到的中文</display><tts lang="ja">用于语音的日语</tts>。两句意思对应；<tts lang="ja"> 里只写角色真正开口说出的口语台词，不要把括号里的动作、神态、心理或旁白描写写进 <tts>。`,
         producerSpeech,
         staging
             ? `样例：<beat speaker="${idol}" cue="说话" face="高兴" look="camera" position="center" background="${background}" shot="medium" camera="close"><display lang="zh">还好呀。</display><tts lang="ja">大丈夫だよ。</tts></beat>\n<beat speaker="有村麻央" cue="说话" face="高兴" look="${idol}" position="left" background="${background}" shot="wide" camera="wide"><display lang="zh">我也在。</display><tts lang="ja">私もいるよ。</tts></beat>`

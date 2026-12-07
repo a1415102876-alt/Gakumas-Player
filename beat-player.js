@@ -256,7 +256,8 @@ export class BeatPlayerApp {
 
         this.elements.stop?.addEventListener('click', () => this.stop());
         this.elements.auto?.addEventListener('change', () => {
-            if (this.state.playing && this.state.current >= 0) this.scheduleNext();
+            if (!this.elements.auto.checked) this.clearTimer();
+            else if (this.state.playing && this.state.current >= 0) this.scheduleNext();
         });
     }
 
@@ -366,8 +367,8 @@ export class BeatPlayerApp {
         const stage = buildStageSlides(parsed.beats, NAME_MAP);
         const preloadPlan = this.buildPreloadPlan(parsed.beats);
         const backgroundPlan = buildBackgroundPlan(parsed.beats).filter(name => !isCustomBackgroundName(name));
-        const reuseStage = this.canReusePreparedStage(preloadPlan, backgroundPlan);
         this.stop({ preserveBeatAudio });
+        const reuseStage = this.canReusePreparedStage(preloadPlan, backgroundPlan);
         this.state.selectedChoice = -1;
         this.needsResourcePreparation = false;
         this.hideChoicePanel();
@@ -797,6 +798,7 @@ export class BeatPlayerApp {
             return false;
         }
         if (index < 0) return false;
+        if (this.needsResourcePreparation && this.compiled.beats.length) this.compile();
         const previousIndex = this.state.current;
         this.state.choosing = false;
         this.state.selectedChoice = -1;
@@ -827,14 +829,13 @@ export class BeatPlayerApp {
             : clockTransition
                 ? this.playClockWipe()
                 : (sceneChanged ? this.playSceneWipe(theme.color === '#978c83' ? '#ff4f9a' : theme.color) : null);
-        if (!wipe) this.renderBeat(beat);
         this.setStatus(`正在准备第 ${index + 1} / ${this.compiled.beats.length} 段…`);
         try {
             if (!await this.preloadPromise) return false;
             if (generation !== this.state.generation) return false;
             if (wipe) await wipe.covered;
             if (generation !== this.state.generation || (wipe && !wipe.active())) return false;
-            if (wipe) this.renderBeat(beat);
+            this.renderBeat(beat);
             let cuePrepared = false;
             const ready = await this.director.sync(this.compiled.slides, slideIndex, {
                 animate: false,
@@ -1434,10 +1435,11 @@ export class BeatPlayerApp {
         const keepStage = reuse && this.resources && !this.resources.disposed;
         // A visual-only editor change can reuse the prepared stage. Keep the
         // barrier and compiled beats in sync, but do not flash the full-screen
-        // loading layer while no new asset is expected. Chat replies are the
-        // same: the classroom is already showing, so the clock must stay hidden.
+        // loading layer while no new asset is expected. Chat replies only stay
+        // quiet when the existing stage is actually reused; a fresh scene/cast
+        // load (such as Episode 1) must still show progress and track loading.
         const chatReply = Boolean(this.chatState?.active && !this.chatState?.introPending);
-        const quietReuse = Boolean(silent && keepStage) || chatReply;
+        const quietReuse = Boolean(keepStage && (silent || chatReply));
         this.resourceLoadingActive = !quietReuse;
         try {
             if (!quietReuse) this.resourceLoading.update({ phase: 'checking' });
@@ -1448,11 +1450,11 @@ export class BeatPlayerApp {
                 preloadFamiliesById: chatIdolId ? { [chatIdolId]: ['kiduku'] } : {},
             });
             const resources = keepStage ? this.resources : (this.resources = new ResourceSession(library, { onProgress: progress => {
-                if (generation === this.resourceGeneration && !chatReply) this.resourceLoading.update(progress);
+                if (generation === this.resourceGeneration && !quietReuse) this.resourceLoading.update(progress);
             }}));
             if (keepStage) {
                 resources.onProgress = progress => {
-                    if (generation === this.resourceGeneration && !silent && !chatReply && progress?.downloadBytes > 0) this.resourceLoading.update(progress);
+                    if (generation === this.resourceGeneration && !quietReuse && progress?.downloadBytes > 0) this.resourceLoading.update(progress);
                 };
             }
             await resources.prepare(selected.keys, { extend: keepStage });

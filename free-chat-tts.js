@@ -1,9 +1,18 @@
 export const FISH_TTS_STORAGE_KEY = 'hatsuProduceTtsPreferences';
+export const REMOTE_FISH_TTS_PROXY = 'https://tts.sawadaz.xyz/api/fish-tts';
+const IS_ST_HOST_URL = (() => {
+    try {
+        return new URLSearchParams(String(globalThis.location?.search || '')).get('host') === 'st';
+    } catch {
+        return false;
+    }
+})();
 export const DEFAULT_FISH_TTS_PROXY = (() => {
     const location = globalThis.location;
+    if (IS_ST_HOST_URL) return REMOTE_FISH_TTS_PROXY;
     return location?.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(location.hostname)
         ? new URL('/api/fish-tts', location.origin).href
-        : 'https://tts.sawadaz.xyz/api/fish-tts';
+        : REMOTE_FISH_TTS_PROXY;
 })();
 export const DEFAULT_FISH_TTS_MODEL = 's2.1-pro-free';
 
@@ -19,7 +28,9 @@ export function readFishTtsPreferences(storage = globalThis.localStorage) {
 export function resolveFishTtsSettings(input = {}, storage = globalThis.localStorage) {
     const saved = readFishTtsPreferences(storage);
     const configuredProxy = String(input.proxyUrl ?? saved.proxyUrl ?? DEFAULT_FISH_TTS_PROXY).replace(/\s+/g, "") || DEFAULT_FISH_TTS_PROXY;
-    const proxyUrl = /^\/api\/fish-tts\/?$/i.test(configuredProxy) ? DEFAULT_FISH_TTS_PROXY : configuredProxy;
+    const isLocalSameOriginProxy = /^\/api\/fish-tts\/?$/i.test(configuredProxy)
+        || (IS_ST_HOST_URL && /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/api\/fish-tts\/?$/i.test(configuredProxy));
+    const proxyUrl = isLocalSameOriginProxy ? DEFAULT_FISH_TTS_PROXY : configuredProxy;
     const model = String(input.model ?? saved.model ?? DEFAULT_FISH_TTS_MODEL).trim() || DEFAULT_FISH_TTS_MODEL;
     const apiKey = String(input.apiKey ?? saved.apiKey ?? '').trim();
     const enabled = input.enabled == null ? Boolean(saved.enabled) : Boolean(input.enabled);

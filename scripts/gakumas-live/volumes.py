@@ -20,13 +20,15 @@ from __future__ import annotations
 
 import math
 
-from timeline import director_name, exposed_references, find_directors
+from timeline import director_name, exposed_references, find_directors, track_bindings
 from unity_assets import AssetSet
 
 VOLUME_TRACK = "Campus.Timeline.CampusVolumeTimelineTrack"
 # Later lives (atbm, hkne) drive the same profiles from this track instead of a Volume
-# component. The clip points straight at a VolumeProfile.
+# component. The clip points straight at a VolumeProfile; the track binds to a
+# CampusLiveVolumeController that carries the real `_priority`.
 PROFILE_TRACK = "Campus.Timeline.CampusVolumeProfileTimelineTrack"
+VOLUME_CONTROLLER = "Campus.live.CampusLiveVolumeController"
 VOLUME_SCRIPT = "UnityEngine.Rendering.Volume"
 
 
@@ -144,6 +146,19 @@ def _clip_entry(clip, volume_id: int) -> dict:
     return entry
 
 
+def _controller_priority(assets: AssetSet, obj) -> float | None:
+    if obj is None:
+        return None
+    ctrl = obj if (obj.type.name == "MonoBehaviour" and assets.script_name(obj) == VOLUME_CONTROLLER) else None
+    if ctrl is None:
+        go = assets.game_object(obj) if obj.type.name != "GameObject" else obj
+        ctrl = assets.component(go, script=VOLUME_CONTROLLER) if go is not None else None
+    if ctrl is None:
+        return None
+    prio = assets.tree(ctrl).get("_priority")
+    return float(prio) if prio is not None else None
+
+
 def build_volumes(assets: AssetSet, bundle: str) -> tuple[dict, dict]:
     report = {"tracks": 0, "clips": 0, "unresolved": 0, "issues": []}
     volumes = {}
@@ -152,6 +167,7 @@ def build_volumes(assets: AssetSet, bundle: str) -> tuple[dict, dict]:
         name = director_name(assets, director)
         timeline = assets.resolve(assets.tree(director).get("m_PlayableAsset"), director)
         refs = exposed_references(assets, director)
+        bindings = track_bindings(assets, director)
         # First track of a priority band is the top one in the timeline, so it wins ties.
         band_seen = {}
 
@@ -165,9 +181,12 @@ def build_volumes(assets: AssetSet, bundle: str) -> tuple[dict, dict]:
                 if script in (VOLUME_TRACK, PROFILE_TRACK) and not tree.get("m_Muted", 0):
                     priority = None
                     if script == PROFILE_TRACK:
-                        base = _profile_priority(tree.get("m_Name", ""))
-                        priority = base - band_seen.get(base, 0)
-                        band_seen[base] = band_seen.get(base, 0) + 1
+                        bound = bindings.get((id(track.assets_file), track.path_id))
+                        priority = _controller_priority(assets, bound)
+                        if priority is None:
+                            base = _profile_priority(tree.get("m_Name", ""))
+                            priority = base - band_seen.get(base, 0)
+                            band_seen[base] = band_seen.get(base, 0) + 1
                     clips = []
                     for clip in tree.get("m_Clips", []):
                         asset = assets.resolve(clip.get("m_Asset"), track)

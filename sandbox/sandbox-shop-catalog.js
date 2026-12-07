@@ -60,6 +60,78 @@ export const GIFT_PREFERENCES = Object.freeze({
     dislike: Object.freeze(['luxury']),
     note: '家里不宽裕，她对能吃、能用、能省钱的东西最没有抵抗力，会想到带回去给弟妹；可爱的东西也喜欢。太贵的东西会让她先心疼钱，甚至想“能不能折现”。',
   }),
+  秦谷美铃: Object.freeze({
+    love: Object.freeze(['sweets', 'practical']),
+    like: Object.freeze(['food', 'luxury']),
+    dislike: Object.freeze(['fitness']),
+    note: '喜欢优雅舒适的午后时光与精致茶点，也偏爱能让日常更舒心、更省力的实用好物或有品位的小礼物；对需要大汗淋漓、勉强自己的运动健身器材兴致缺缺，只会礼貌地笑笑。',
+  }),
+  花海咲季: Object.freeze({
+    love: Object.freeze(['fitness', 'practical']),
+    like: Object.freeze(['food', 'luxury']),
+    dislike: Object.freeze(['sweets']),
+    note: '高度自律的运动系天才，最喜欢能直接提升体能恢复和训练效率的健身护具、实用好物，以及精致有面子的礼物；对高糖甜品会先严肃科普卡路里和血糖管理，虽然嘴硬说不吃但偶尔还是会被诱惑到。',
+  }),
+  月村手毬: Object.freeze({
+    love: Object.freeze(['sweets', 'food']),
+    like: Object.freeze(['practical', 'fitness']),
+    dislike: Object.freeze(['luxury']),
+    note: '嘴上天天喊着要严格控体重、维持冷酷形象，其实对美味食物和甜点毫无抵抗力，收到时会先嘴硬说“会发胖的、真是性格恶劣”，然后偷偷开心吃掉；对过于华丽昂贵的奢侈品反而觉得别扭多疑。',
+  }),
+  葛城莉莉娅: Object.freeze({
+    love: Object.freeze(['sweets', 'practical']),
+    like: Object.freeze(['food', 'fitness']),
+    dislike: Object.freeze(['luxury']),
+    note: '擅长烘焙糕点与料理，喜欢温馨的甜点茶点和能帮上日常练习的小物，收到时会开心得想回赠手作点心；遇到太昂贵的奢侈品反而会十分恐慌地连连推辞“太贵重了我不能收”。',
+  }),
+  花海佑芽: Object.freeze({
+    love: Object.freeze(['food', 'fitness']),
+    like: Object.freeze(['sweets', 'practical']),
+    dislike: Object.freeze(['luxury']),
+    note: '运动量惊人的元气大胃王，看到管饱的美食和体能训练装备会瞬间眼睛发亮、开心得蹦起来；对过于端着架子的昂贵奢侈品则觉得束手束脚，不知道该怎么用。',
+  }),
+  筱泽广: Object.freeze({
+    love: Object.freeze(['practical', 'sweets']),
+    like: Object.freeze(['food', 'fitness']),
+    dislike: Object.freeze(['luxury']),
+    note: '对精致可爱的点心和能帮她撑过日常的实用小物会安静地表示很开心；就连对她而言极难使用的健身器材也会因为“很有挑战性”而产生兴趣；唯独对浮华昂贵的奢侈品兴致缺缺，觉得像过去无聊的履历。',
+  }),
+  仓本千奈: Object.freeze({
+    love: Object.freeze(['sweets', 'luxury']),
+    like: Object.freeze(['food', 'practical']),
+    dislike: Object.freeze(['fitness']),
+    note: '仓本财阀的掌上明珠，偏爱精致甜点与华丽可爱的小礼物，对老师送的平民小吃和实用好物也会满怀惊喜地当宝贝收好；唯独看到跑步或健身器材会立刻委屈大喊“呜幕……又要地狱体能训练了吗！”。',
+  }),
+  十王星南: Object.freeze({
+    love: Object.freeze(['luxury', 'music']),
+    like: Object.freeze(['sweets', 'practical', 'cute']),
+    dislike: Object.freeze(['food']),
+    note: '出身十王家的一等星，欣赏有格调的高级礼品、与音乐和润喉相关的专业小物，对闪闪发亮的星星发夹和精致甜点也会嘴角上扬；唯独收到需要自己处理的大米或油腻小吃会瞬间露出难色——毕竟料理是她舞台外最大的天敌。',
+  }),
+  紫云清夏: Object.freeze({
+    love: Object.freeze(['cute', 'sweets']),
+    like: Object.freeze(['luxury', 'practical']),
+    dislike: Object.freeze(['fitness']),
+    note: '时髦爱美的现充辣妹，对可爱的配饰小物、高颜值甜点和精致好物毫无抵抗力，收到会立刻拍照发初星圈；但看到硬核健身器材会立刻装作嫌累摆手推辞，心里还悄悄在意膝盖旧伤。',
+  }),
+  有村麻央: Object.freeze({
+    love: Object.freeze(['practical', 'fitness']),
+    like: Object.freeze(['music', 'food']),
+    dislike: Object.freeze(['cute']),
+    note: '擅长格斗技与照顾他人的可靠宿舍长，最喜欢能派上用场的实用好物、训练装备以及润喉音乐小物；收到太粉嫩可爱的配饰时会先耳尖发红嘴硬拒绝“我是王子型偶像才不用这个”，尽管心里其实并不真讨厌。',
+  }),
+  姬崎莉波: Object.freeze({
+    love: Object.freeze(['sweets', 'luxury']),
+    like: Object.freeze(['practical', 'cute']),
+    dislike: Object.freeze(['fitness']),
+    note: '喜欢逛咖啡店与收集化妆品的温柔大姐姐，收到精致甜点、高级香氛礼盒或可爱的日常实用小物会露出最治愈的笑容；对硬核运动健身器材则有些无所适从，只会温和地苦笑。',
+  }),
+  雨夜燕: Object.freeze({
+    love: Object.freeze(['practical', 'music']),
+    like: Object.freeze(['fitness', 'food']),
+    dislike: Object.freeze(['cute']),
+    note: '严苛自律的学生会副会长，偏爱实用、有助于发声与训练的专业好物；对过于甜美可爱的星星发夹等小物会立刻板着脸嫌弃“太不合副会长体统”，哪怕私下其实悄悄喜欢精美小挂件。',
+  }),
 });
 
 /** 送礼的好感与减压：按反应分档。同一样东西再送，好感减半。 */
@@ -91,5 +163,17 @@ export const CONSOLE_GAME = Object.freeze({
   // 偶像的打法：落后时更爱进攻（按偶像写；没写的偶像三种一样多）。
   styles: Object.freeze({
     藤田琴音: Object.freeze({ behind: 'attack', note: '输不起，一落后就疯狂按进攻键；赢了会得意忘形地要求再来。' }),
+    秦谷美铃: Object.freeze({ behind: 'guard', note: '慢悠悠观察制作人的习惯、笑着防守反击；赢了会温柔摸头安慰，输了也只是笑吟吟地说“制作人真不客气呢”。' }),
+    花海咲季: Object.freeze({ behind: 'attack', note: '胜负欲爆棚，一开局就全力抢攻压制，落后时会立刻认真分析出招并猛烈反扑；赢了会叉腰大笑炫耀，输了绝对要求立刻打回一场。' }),
+    月村手毬: Object.freeze({ behind: 'throw', note: '平时装作冷静克制，一旦落后就会瞬间上头、赌气狂按投技想强行翻盘；输了会板着脸嘴硬“手柄有问题”，赢了则偷偷得意。' }),
+    葛城莉莉娅: Object.freeze({ behind: 'guard', note: '平时怯生生很温柔，一拿起游戏手柄就瞬间变成隐藏高手，冷静防守反击打出华丽连段；赢了之后又会立刻脸红道歉“对不起前辈我太认真了”。' }),
+    花海佑芽: Object.freeze({ behind: 'attack', note: '从头到尾大喊着直球猛攻，就算落后也越打越兴奋、绝不认输；输了会立刻喊“才怪呢！再来一局！”，赢了就开心地和制作人击掌。' }),
+    筱泽广: Object.freeze({ behind: 'guard', note: '脑内一秒算出全部胜率却常常因为手速跟不上而失误，反而觉得“事与愿违真有趣”而安静微笑；赢了会平静点头，输了更开心。' }),
+    仓本千奈: Object.freeze({ behind: 'attack', note: '一落后就会“哈哇哇～”慌张地连按进攻键，打中一招就开心地大喊“哦吼吼！”，输了会眼泪汪汪向老师撒娇要求再来一局。' }),
+    十王星南: Object.freeze({ behind: 'attack', note: '平时在台上无所不能，一拿起游戏手柄就暴露“游戏苦手”本性；落后时会手忙脚乱地连按进攻键，输到眼眶发红还要端着学生会长的架子嘴硬“刚才只是战略性试探！再来一局，前辈不许放水！”。' }),
+    紫云清夏: Object.freeze({ behind: 'throw', note: '常逛游戏厅的反应达人，边玩边笑嘻嘻地用心理战调侃Pっち，落后时会出其不意用投技翻盘；赢了会得意地要求请喝奶茶，输了就撒娇赖着再来一局。' }),
+    有村麻央: Object.freeze({ behind: 'attack', note: '格斗技特长的正统派强攻打法，落后时依然堂堂正正正面抢攻、绝不耍小聪明；赢了会帅气地伸手拉制作人起身，输了则会认真复盘招式要求再战。' }),
+    姬崎莉波: Object.freeze({ behind: 'guard', note: '温柔稳健的防守反击型，一边关切地问制作人手累不累一边精准挡下连招；赢了会笑着摸摸头安慰“下次姐姐让你一局哦”，输了也只是温柔拍手称赞。' }),
+    雨夜燕: Object.freeze({ behind: 'throw', note: '胜负欲极强，一落后就眉头紧锁、绝不接受“第二名”，会抓住破绽果断投技反杀；输了会板着脸嘴硬“再来一局，我绝不会连输两次！”，赢了则难掩得意地哼一声。' }),
   }),
 });

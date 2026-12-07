@@ -282,7 +282,7 @@ def main() -> int:
         write_json(args.out / "equipment.json", equipment)
     # Real-time stage lights: equipment reallight-* (evaluated by the player from equipment.json)
     # and the Light / Gobo directors' RealLight spots, baked to lights.bin.
-    lights_meta, lights_blob, lights_report = build_lights(assets, main_name, camera["duration"], equipment)
+    lights_meta, lights_blob, lights_report = build_lights(assets, main_name, camera["duration"], equipment, out_dir=args.out)
     write_json(args.out / "lights.json", lights_meta)
     (args.out / lights_meta["file"]).write_bytes(lights_blob)
     report["lights"] = {k: v for k, v in lights_report.items() if k != "lights"}

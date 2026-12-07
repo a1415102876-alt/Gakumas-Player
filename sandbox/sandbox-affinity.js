@@ -11,11 +11,25 @@ import { incidentPromptLine } from './sandbox-incidents.js?v=20261202-calendar-t
 import { growthContextLine } from './sandbox-growth.js?v=20261129-bond-v1';
 import { bondContextLine } from './sandbox-bond.js?v=20261129-bond-v2';
 import { shopContextLine } from './sandbox-shop.js?v=20261202-force-costume-v1';
-import { snsPromptLine } from './sandbox-sns.js?v=20261202-calendar-time-v1';
-import { issuePackFor } from './sandbox-idol-issues.js?v=20261128-issues-v1';
+import { buildSmashPromptContext } from './sandbox-smash-engine.js?v=20261204-smash-v2';
+import { snsPromptLine } from './sandbox-sns.js?v=20261203-misuzu-v1';
+import { issuePackFor } from './sandbox-idol-issues.js?v=20261203-misuzu-v1';
+import { misuzuWeatherPromptLine } from './sandbox-misuzu-mechanics.js?v=20261203-misuzu-v1';
 
 const AFFINITY_CODES = Object.freeze({
   藤田琴音: 'KOTONE',
+  秦谷美铃: 'MISUZU',
+  花海咲季: 'SAKI',
+  月村手毬: 'TEMARI',
+  有村麻央: 'MAO',
+  姬崎莉波: 'RINAMI',
+  花海佑芽: 'UME',
+  仓本千奈: 'CHINA',
+  紫云清夏: 'SUMIKA',
+  葛城莉莉娅: 'LILIA',
+  筱泽广: 'HIRO',
+  十王星南: 'SENA',
+  雨夜燕: 'TSUBAME',
 });
 
 const STAGE_LABELS = Object.freeze({
@@ -100,7 +114,8 @@ function formatClockLabel(minutes) {
 
 function stressMoodLine(idolId, stress) {
   const value = Math.max(0, Math.round(Number(stress) || 0));
-  const idol = String(idolId || '') === '藤田琴音' ? '琴音' : (idolId || '担当');
+  const raw = String(idolId || '');
+  const idol = raw === '藤田琴音' ? '琴音' : raw === '秦谷美铃' ? '美铃' : raw === '花海咲季' ? '咲季' : raw === '月村手毬' ? '手毬' : raw === '葛城莉莉娅' ? '莉莉娅' : raw === '花海佑芽' ? '佑芽' : raw === '筱泽广' ? '广' : raw === '仓本千奈' ? '千奈' : (raw || '担当');
   if (value >= 60) return `【当前压力偏高（${value}/100）】${idol}精神很紧绷、显出疲态，容易烦躁、走神、自我怀疑或嘴硬强撑，很需要休息或放松；不要在台词里说出压力数字。`;
   if (value >= 30) return `【当前略感疲惫（压力 ${value}/100）】${idol}连续运转有些累了，语气里偶尔会露出一丝倦意或急躁，但仍在坚持；不要说出压力数字。`;
   return '';
@@ -146,10 +161,12 @@ export function buildSandboxAiContext(state, { locationLabel = '', soloAction = 
     issueMode ? buildIssuePrompt(normalized, { present: !soloAction }) : '',
     rest ? restDayPromptLine(normalized) : describeSlotForPrompt(normalized.slotDay),
     calendarPromptLine(normalized),
+    misuzuWeatherPromptLine(normalized),
     incidentPromptLine(normalized),
     growthContextLine(normalized),
     bondContextLine(normalized),
     shopContextLine(normalized),
+    buildSmashPromptContext(normalized.smash, { idolId: normalized.idolId, day: normalized.day }),
     snsPromptLine(normalized),
     dayMemoryContext(normalized),
     buildStoryWitnessPrompt(normalized),

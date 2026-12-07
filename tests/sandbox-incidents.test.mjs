@@ -7,7 +7,7 @@ import {
   duePhoneMessage, incidentAttachLine, incidentLegality, incidentLog, incidentPromptLine, incidentView, inviteForSlot, normalizeIncidents,
   planIncidentDay, rollAttachIncident,
 } from '../sandbox/sandbox-incidents.js';
-import { issuePackFor } from '../sandbox/sandbox-idol-issues.js';
+import { IDOL_ISSUE_PACKS } from '../sandbox/sandbox-idol-issues.js';
 import { normalizeIssues, refreshIssueUnlocks, revealIssue, unlockIssuesByEvent } from '../sandbox/sandbox-issues.js';
 import { SANDBOX_LOCATIONS } from '../sandbox/sandbox-world.js';
 import { createSandboxState } from '../sandbox/sandbox-core.js';
@@ -30,7 +30,7 @@ function seedFor(state, predicate, tries = 400) {
 
 test('事件目录：字段齐全，地点、现场变量和课题都存在，模板戏能播', () => {
   const locationIds = new Set(SANDBOX_LOCATIONS.map((location) => location.id));
-  const issueIds = new Set(issuePackFor(idol).map((issue) => issue.id));
+  const issueIds = new Set(Object.values(IDOL_ISSUE_PACKS).flat().map((issue) => issue.id));
   const ids = new Set();
   const state = fresh(3);
   for (const item of INCIDENTS) {

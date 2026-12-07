@@ -51,7 +51,7 @@ export function buildKotoneBondEpisodePrompt(state, { locationLabel = '' } = {})
     '样例：<beat speaker="藤田琴音" cue="说话" face="高兴" look="camera" position="center" background="校外街道-午" shot="medium" camera="medium"><display lang="zh">中文</display><tts lang="ja">日语</tts></beat>',
     'cue 只用这些中文：说话、吃惊、询问、疑问、思考、害羞、得意、干劲、点头、摇头、鞠躬。吃惊、害羞、得意、干劲、询问自带表情，不要再写 face。',
     'face 只在 cue="说话" 时使用：高兴、惊讶、害羞、困扰、自然、难过、生气。',
-    '中文放在 <display lang="zh">，日语放在 <tts lang="ja">。',
+    '中文放在 <display lang="zh">，日语放在 <tts lang="ja">（<tts> 里只写角色开口说出的口语台词，不要把括号内的动作、神态、心理或旁白描写写进 tts）。',
     '不要写选项，不要在台词里改时间、Vo、Da、Vi、体力或压力。经过的时间只写在段落后的时间标记里。',
   ].filter(Boolean).join('\n');
 }

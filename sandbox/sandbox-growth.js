@@ -12,7 +12,8 @@
  */
 import {
   ATTRIBUTE_LABELS, GROWTH_TRACKS, IDOL_TRACK_NOTES, ISSUE_TRAINING_LINKS, LESSON_TEACHERS, PRACTICE_METHODS, SESSION_TIERS,
-} from './sandbox-growth-catalog.js?v=20261129-growth-v1';
+  allGrowthPointsFor, growthTracksFor,
+} from './sandbox-growth-catalog.js?v=20261203-misuzu-v1';
 import { issuePackFor } from './sandbox-idol-issues.js?v=20261128-issues-v1';
 import { issueStage, normalizeIssues } from './sandbox-issues.js?v=20261128-incidents-v1';
 import { conditionView, stableHash } from './sandbox-incidents.js?v=20261202-invite-buff-v1';
@@ -44,7 +45,20 @@ function escapeBeat(value) {
 
 function shortName(idolId) {
   const name = text(idolId, 20);
-  return name === '藤田琴音' ? '琴音' : name || '担当';
+  if (name === '藤田琴音') return '琴音';
+  if (name === '秦谷美铃') return '美铃';
+  if (name === '花海咲季') return '咲季';
+  if (name === '月村手毬') return '手毬';
+  if (name === '葛城莉莉娅') return '莉莉娅';
+  if (name === '花海佑芽') return '佑芽';
+  if (name === '筱泽广') return '广';
+  if (name === '仓本千奈') return '千奈';
+  if (name === '十王星南') return '星南';
+  if (name === '紫云清夏') return '清夏';
+  if (name === '有村麻央') return '麻央';
+  if (name === '姬崎莉波') return '莉波';
+  if (name === '雨夜燕') return '燕';
+  return name || '担当';
 }
 
 function fill(value, idol) {
@@ -59,8 +73,13 @@ function attributeOf(value) {
   return GROWTH_ATTRIBUTES.includes(value) ? value : 'Vo';
 }
 
-function pointOf(attribute, id) {
-  return GROWTH_TRACKS[attributeOf(attribute)].find((point) => point.id === id) || null;
+function pointOf(attribute, id, idolId = '') {
+  const attr = attributeOf(attribute);
+  if (idolId) {
+    const scoped = growthTracksFor(idolId, attr).find((point) => point.id === id);
+    if (scoped) return scoped;
+  }
+  return allGrowthPointsFor(attr).find((point) => point.id === id) || null;
 }
 
 function kindLabel(kind, attribute) {
@@ -96,7 +115,7 @@ export function normalizeGrowth(raw) {
   for (const attribute of GROWTH_ATTRIBUTES) {
     const row = {};
     const saved = source.tracks?.[attribute] || {};
-    for (const point of GROWTH_TRACKS[attribute]) {
+    for (const point of allGrowthPointsFor(attribute)) {
       if (saved[point.id] === 'learned' || saved[point.id] === 'mastered') row[point.id] = saved[point.id];
     }
     tracks[attribute] = row;
@@ -110,7 +129,7 @@ export function normalizeGrowth(raw) {
 export function trackView(state, attribute) {
   const key = attributeOf(attribute);
   const growth = normalizeGrowth(state?.growth);
-  return GROWTH_TRACKS[key].map((point) => {
+  return growthTracksFor(state?.idolId, key).map((point) => {
     const status = growth.tracks[key][point.id] || 'locked';
     const last = [...growth.log].reverse().find((entry) => entry.pointId === point.id);
     return { id: point.id, title: point.title, sign: point.sign, status, note: last?.note || '' };
@@ -119,8 +138,8 @@ export function trackView(state, attribute) {
 
 // ---------- 这一次练什么 ----------
 
-function pickStep(growth, attribute, kind) {
-  const points = GROWTH_TRACKS[attribute];
+function pickStep(growth, attribute, kind, idolId = '') {
+  const points = growthTracksFor(idolId, attribute);
   const status = growth.tracks[attribute];
   const next = points.find((point) => !status[point.id]);
   const learned = points.find((point) => status[point.id] === 'learned');
@@ -184,7 +203,7 @@ export function planTrainingSession(state, { kind = 'training', attribute = 'Vo'
   const spActive = !lesson && Boolean(sp);
   const growth = normalizeGrowth(state?.growth);
   const key = `${seed}|${int(state?.day, 1)}|${slotIndex}|${kind}|${attr}|${growth.seq}`;
-  const { step, point } = pickStep(growth, attr, lesson ? 'lesson' : 'training');
+  const { step, point } = pickStep(growth, attr, lesson ? 'lesson' : 'training', state?.idolId);
   const history = growth.log.filter((entry) => entry.attribute === attr);
   const callback = history.at(-1) || null;
   return {
@@ -223,7 +242,7 @@ export function applyTrainingGrowth(state, session, { day = state?.day, slotInde
   const growth = normalizeGrowth(state?.growth);
   const attribute = attributeOf(session?.attribute);
   const tracks = { ...growth.tracks, [attribute]: { ...growth.tracks[attribute] } };
-  if (session?.pointId && pointOf(attribute, session.pointId)) {
+  if (session?.pointId && pointOf(attribute, session.pointId, state?.idolId)) {
     if (session.step === 'learn' || session.step === 'self_learn') {
       if (tracks[attribute][session.pointId] !== 'mastered') tracks[attribute][session.pointId] = 'learned';
     } else if (session.step === 'master') {
@@ -388,7 +407,7 @@ export function growthStageLine(state) {
   const mastered = [];
   const learned = [];
   for (const attribute of GROWTH_ATTRIBUTES) {
-    for (const point of GROWTH_TRACKS[attribute]) {
+    for (const point of growthTracksFor(state?.idolId, attribute)) {
       const status = growth.tracks[attribute][point.id];
       const note = [...growth.log].reverse().find((entry) => entry.pointId === point.id)?.note || point.sign;
       if (status === 'mastered') mastered.push(`${attribute}「${point.title}」（${note}）`);

@@ -111,12 +111,14 @@ async function proxySpeech(request, response, fetchImpl) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] || '')) return jsonError(response, 415, 'Expected application/json.');
   const body = await readProxyBody(request, response, 1024 * 1024, 'Speech request exceeds 1 MiB.');
   if (!body) return;
+  let parsedBody;
   try {
-    const data = JSON.parse(body.toString('utf8'));
-    if (!data || Array.isArray(data) || typeof data !== 'object' || typeof data.text !== 'string' || !data.text.trim()) throw new Error();
+    parsedBody = JSON.parse(body.toString('utf8'));
+    if (!parsedBody || Array.isArray(parsedBody) || typeof parsedBody !== 'object' || typeof parsedBody.text !== 'string' || !parsedBody.text.trim()) throw new Error();
   } catch {
     return jsonError(response, 400, 'Expected a JSON object with nonempty text.');
   }
+  const requestedModel = String(request.headers.model || parsedBody.model || '').trim();
   try {
     const upstream = await fetchImpl('https://api.fish.audio/v1/tts', {
       method: 'POST',
@@ -124,7 +126,7 @@ async function proxySpeech(request, response, fetchImpl) {
         Authorization: authorization,
         'Content-Type': 'application/json',
         Accept: request.headers.accept || 'audio/mpeg',
-        ...(request.headers.model ? { model: request.headers.model } : {}),
+        ...(requestedModel ? { model: requestedModel } : {}),
       },
       body,
       redirect: 'error',

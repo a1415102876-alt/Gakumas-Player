@@ -79,10 +79,11 @@ export class LiveActorProps {
                 const partRelative = candidate.path.split('/').slice(1).join('/');
                 if (relative.startsWith(`${partRelative}/`) && (part < 0 || candidate.path.length > entry.parts[part].path.length)) part = index;
             });
-            // The exporter keeps each mesh node's prefab world matrix (vertices are node-local), so
-            // the placement is prop x part(t) x restPart^-1 x this node matrix.
+            // Prefer the prefab's true MeshRenderer world matrix from actor-props.json (the GLB
+            // exporter drops root-level local offsets such as Geo_Atbmspeaker's (0, 0.037, 0.071)).
             mesh.updateWorldMatrix(true, false);
-            const meshRest = mesh.matrixWorld.clone();
+            const prefabRest = info.meshRest?.[unityPath];
+            const meshRest = prefabRest ? new THREE.Matrix4().fromArray(prefabRest) : mesh.matrixWorld.clone();
             mesh.removeFromParent();
             mesh.matrixAutoUpdate = false;
             mesh.frustumCulled = false;

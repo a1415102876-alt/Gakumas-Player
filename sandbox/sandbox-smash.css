@@ -1,0 +1,445 @@
+/* 初星大乱斗（Hatsuboshi Smash）内置主机小游戏样式 */
+.smash-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #f8fafc;
+  font-family: 'Noto Sans SC', 'PingFang SC', system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.smash-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(22, 27, 52, 0.94), rgba(38, 22, 62, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.smash-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+
+.smash-title small {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff5e9c, #ff9944);
+  color: #fff;
+}
+
+.smash-rank-pill {
+  font-size: 12px;
+  color: #fde68a;
+  background: rgba(255, 209, 71, 0.14);
+  border: 1px solid rgba(255, 209, 71, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+/* 选人/选图界面 */
+.smash-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 0%, rgba(72, 46, 128, 0.45), rgba(15, 20, 40, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.smash-setup-intro {
+  margin: 0;
+  font-size: 13px;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 3px solid #ff6ca8;
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+}
+
+.smash-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.smash-fighter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.smash-fighter-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px 8px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.smash-fighter-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.smash-fighter-card.is-selected {
+  border-color: #ffbe2e;
+  background: rgba(255, 190, 46, 0.16);
+  box-shadow: 0 0 0 2px rgba(255, 190, 46, 0.25);
+}
+
+.smash-fighter-preview {
+  width: 72px;
+  height: 54px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.smash-fighter-card strong {
+  font-size: 13px;
+}
+
+.smash-fighter-card small {
+  font-size: 10px;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.smash-stage-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.smash-stage-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+}
+
+.smash-stage-btn.is-selected {
+  border-color: #ff6ca8;
+  background: rgba(255, 108, 168, 0.16);
+}
+
+.smash-stage-btn strong {
+  font-size: 13px;
+}
+
+.smash-stage-btn small {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.smash-setup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.smash-key-legend {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.smash-key-legend kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: #fff;
+}
+
+.smash-primary-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ff5e9c, #ff9c3b);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255, 94, 156, 0.35);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.smash-primary-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.smash-secondary-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* 舞台画布 */
+.smash-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0d1226;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.smash-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* 赛后结果浮层 */
+.smash-result-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(10, 14, 30, 0.72);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+  text-align: center;
+}
+
+.smash-result-overlay[hidden] {
+  display: none;
+}
+
+.smash-result-overlay h3 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #ffe047, #ff6ca8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.smash-result-overlay p {
+  margin: 0;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.smash-result-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* 底部触控/鼠标按键栏（移动端及鼠标用户也可直接操作） */
+.smash-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px 2px;
+  flex-wrap: wrap;
+}
+
+.smash-pad {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.smash-btn {
+  min-width: 44px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.smash-btn:active,
+.smash-btn.is-down {
+  background: rgba(255, 190, 46, 0.32);
+  border-color: #ffbe2e;
+  transform: scale(0.95);
+}
+
+.smash-btn.is-attack {
+  background: rgba(255, 94, 156, 0.24);
+  border-color: rgba(255, 94, 156, 0.6);
+}
+
+.smash-btn.is-special {
+  background: rgba(168, 85, 247, 0.26);
+  border-color: rgba(192, 132, 252, 0.65);
+}
+
+/* 嵌入 sandbox-home.html 的 dialog 尺寸适配 */
+dialog#sandboxGameDialog.is-smash-dialog {
+  width: min(920px, 96vw);
+  max-width: 96vw;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(160deg, #10152b, #1b1332);
+  color: #f8fafc;
+}
+
+dialog#sandboxGameDialog.is-smash-dialog::backdrop {
+  background: rgba(6, 9, 20, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+@media (max-width: 640px) {
+  .smash-fighter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* 排位赛 / 好友对战模式切换与段位卡 */
+.smash-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.smash-mode-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+}
+
+.smash-mode-tab.is-active {
+  border-color: #ffbe2e;
+  background: linear-gradient(135deg, rgba(255, 190, 46, 0.2), rgba(255, 94, 156, 0.16));
+}
+
+.smash-mode-tab strong {
+  font-size: 13px;
+}
+
+.smash-mode-tab small {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.smash-rank-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 209, 71, 0.35);
+}
+
+.smash-rank-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.smash-rank-card-head strong {
+  font-size: 14px;
+  color: #fde68a;
+}
+
+.smash-rank-card-head span {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.smash-rank-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.smash-rank-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffbe2e, #ff5e9c);
+}
+
+.smash-rank-meta {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.smash-promo-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe047, #ff8a2a);
+  color: #1e1b4b;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.smash-match-notice {
+  margin: 0;
+  font-size: 12px;
+  color: #fde68a;
+  background: rgba(255, 209, 71, 0.12);
+  border: 1px solid rgba(255, 209, 71, 0.3);
+  border-radius: 10px;
+  padding: 6px 10px;
+}

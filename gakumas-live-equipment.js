@@ -321,9 +321,11 @@ export class LiveEquipmentRig {
         cylinder.rotateX(Math.PI / 2);
         cylinder.translate(0, 0, 0.5);
         const disc = new THREE.CircleGeometry(1, 24);
+        this.fixturesByPath = new Map();
         this.data.fixtures.forEach((fixture, index) => {
             if ((fixture.type !== 'light' && fixture.type !== 'laser') || !fixture.joints?.horizontal) return;
-            const entry = { index, fixture, parts: [], spot: fixture.beam?.spotAngle ?? 30, range: fixture.beam?.fallOffEnd ?? 8, fresnel: fixture.beam?.fresnelPow ?? 8 };
+            const entry = { index, fixture, parts: [], vDelta: new THREE.Matrix4(), spot: fixture.beam?.spotAngle ?? 30, range: fixture.beam?.fallOffEnd ?? 8, fresnel: fixture.beam?.fresnelPow ?? 8 };
+            if (fixture.path) this.fixturesByPath.set(fixture.path, entry);
             for (const name of ['horizontal', 'vertical']) {
                 const joint = fixture.joints[name];
                 if (!joint) continue;
@@ -765,6 +767,7 @@ export class LiveEquipmentRig {
                 v.compose(V.position, tiltQ, V.scale).premultiply(parentNow);
                 vDelta = new THREE.Matrix4().multiplyMatrices(v, V.restInverse);
             }
+            entry.vDelta.copy(vDelta);
             for (const part of entry.parts) {
                 part.object.matrix.multiplyMatrices(part.joint === 'vertical' ? vDelta : hDelta, part.rest);
                 part.object.matrixWorldNeedsUpdate = true;

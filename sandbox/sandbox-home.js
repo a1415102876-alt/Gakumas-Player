@@ -18,28 +18,30 @@ import {
 import { applySandboxSaveImport, clearSandboxSave, exportSandboxSaveBundle, formatSaveFilename, readSandboxSave, writeSandboxSave as writeSaveRaw } from './sandbox-save.js?v=20261202-save-export-v1';
 import { createLocalChatBridge, normalizeChatReply } from '../beat-chat.js?v=20261202-sandbox-migrate-v1';
 import { TAVERN_SOURCES, TRUNCATED_REPLY_MESSAGE, chatTransport, normalizeChatTransport, normalizeTavernProxy, normalizeTavernSource } from '../chat-transport.js?v=20261121-st-port-v4';
-import { loadTavernWorldbook } from '../worldbook-scan.js?v=20261024-worldbook-v1';
+import { importTavernWorldbook, loadTavernWorldbook } from '../worldbook-scan.js?v=20261205-line-worldbook';
 import { applyFishTtsSettings, fishTtsStatus, resolveFishTtsSettings } from '../free-chat-tts.js?v=20261107-tts-domain-v1';
 import { SANDBOX_CHAT_SETTINGS_KEY, buildSandboxChatSettings, mergeStoredChatSettings, readStoredFreeChatSettings } from './sandbox-chat.js?v=20261121-st-port-v4';
-import { addPhoneFriend, appendPhoneMessage, defaultPhoneState, mountSandboxPhone, normalizePhoneState } from './sandbox-phone.js?v=20261202-phone-retry-v1';
+import { addPhoneFriend, appendPhoneMessage, buildPhoneLineMessages, cleanPhoneReply, defaultPhoneState, mountSandboxPhone, normalizePhoneState, PHONE_LINE_FORMAT } from './sandbox-phone.js?v=20261205-line-lore';
+import { createSandboxStBridge, isSillyTavernHost } from './sandbox-st-bridge.js?v=20261205-line-spoken';
 import {
   acceptInvite, applyConditionToTraining, attachedIncidentFor, buildIncidentFallbackScene, buildIncidentScenePrompt, conditionBlocksLocation,
   conditionCommissionBonus, conditionOnDay, conditionOutingTrust, conditionView, declineInvite, deliverPhoneMessage, duePhoneMessage,
   incidentAttachLine, incidentLog, incidentPromptLine, inviteForSlot, normalizeIncidents, planIncidentDay, rollAttachIncident,
-} from './sandbox-incidents.js?v=20261202-calendar-time-v1';
+} from './sandbox-incidents.js?v=20261203-misuzu-line-v1';
 import {
   applyTrainingGrowth, buildTrainingFallbackScene, buildTrainingIntroBeat, buildTrainingScenePrompt, extractGrowthNote, gainsText,
   growthCardView, growthJournalView, growthStageLine, planTrainingSession, setGrowthNote,
-} from './sandbox-growth.js?v=20261202-sp-training-v1';
+} from './sandbox-growth.js?v=20261203-misuzu-v1';
 import {
   bookendFallbackScene, buildFarewellLinePrompt, buildFarewellPrompt, buildGreetingLinePrompt, buildGreetingPrompt, cleanLineText,
   farewellDone, farewellFallback, greetingFallback, greetingPending, markFarewell, markGreeted, markGreetingPending, spokenText,
-} from './sandbox-day-bookends.js?v=20261202-calendar-time-v1';
+} from './sandbox-day-bookends.js?v=20261203-misuzu-v1';
 import {
   REACTION_LABELS, applyGameResult, buildGameScenePrompt, buildGiftScenePrompt, buildOutfitScenePrompt, buyItem, canGiveGift, equipOutfit, gameFallbackLine, gameMove, gameScore,
   giftFallbackLine, giveGift, injectCostume, noteGameSaid, noteGiftSaid, outfitFallbackLine, ownsUnlock, playGameRound, setLocalOutfitsAvailable, shopContextLine, shopItem, shopView, wearingCostume,
 } from './sandbox-shop.js?v=20261202-force-costume-v1';
-import { CONSOLE_GAME, SHOP_ITEMS } from './sandbox-shop-catalog.js?v=20261202-game-buff-v1';
+import { CONSOLE_GAME, SHOP_ITEMS } from './sandbox-shop-catalog.js?v=20261203-misuzu-v1';
+import { createDayFlip, dayFlipPage } from './sandbox-day-flip.js?v=20261205-day-flip-v1';
 import { applyRestHour, restDayEndMinutes, restDayMorning, restHourPrompt, restHourView } from './sandbox-rest-day.js?v=20261130-rest-hours-v2';
 import {
   bondContextLine, bondHookView, bondJournalView, bondLevel, bondPerkValue, bondRankStatus, bondRankUpView, bondTrustCap, bondTrustCapped, buildBondEpisodePrompt, capBondTrust, extractBondMemory, markBondRankSeen,
@@ -47,12 +49,17 @@ import {
 import {
   appendCommissionBuzz, applyNightActivityToMorning, buildNightActivityPrompt, extractCommissionBuzz, extractNightActivityTag, hasNightActivityForDay,
   markSnsSeen, morningNightObservation, parseNightActivityReply, planNightlyIdolPost, recordNightActivity, snsFeedKeys, snsPhonePosts, toggleSnsLike,
-} from './sandbox-sns.js?v=20261202-calendar-time-v1';
+} from './sandbox-sns.js?v=20261203-misuzu-v1';
 import { createAiQueue } from './sandbox-ai-queue.js?v=20261125-ai-queue-v1';
 import { describeGenerationFailure, shouldAutoRetry } from './sandbox-retry.js?v=20261125-retry-v1';
 import { confineScriptToScenes, describeWhereabouts, sameSceneGroup, sceneChoices, sceneGroupFor } from './sandbox-scenes.js?v=20261125-scenes-v2';
 import { applySceneCastPatch, buildSandboxContactPrompt, canonicalCastIdol, extractSceneCastPatch, latestPendingContact } from './sandbox-cast.js?v=20261125-scenes-v2';
-import { affinityStageLabel, affinityStageTag, applyAffinityDelta, buildSandboxAiContext, parseAffinityDelta } from './sandbox-affinity.js?v=20261202-calendar-time-v1';
+import { affinityStageLabel, affinityStageTag, applyAffinityDelta, buildSandboxAiContext, parseAffinityDelta } from './sandbox-affinity.js?v=20261203-misuzu-v1';
+import {
+  MISUZU_SKIP_CHOICES, applyMisuzuIntrusionRewards, buildMisuzuIntrusionFallback, buildMisuzuIntrusionPrompt,
+  buildMisuzuSkipChoiceFallback, buildMisuzuSkipChoicePrompt, buildMisuzuSkipFoundFallback, buildMisuzuSkipFoundPrompt,
+  isMisuzu, misuzuWeatherOnDay, rollMisuzuSkipClass, shouldTriggerMisuzuIntrusion, skipChoiceById,
+} from './sandbox-misuzu-mechanics.js?v=20261203-misuzu-v1';
 import {
   appendEventArchive,
   applyDailyEventPatch,
@@ -79,12 +86,14 @@ import {
 import { sceneIdolId } from '../scene-protocol.js?v=20261111-hkne-motions-v1';
 import {
   buildProduceOpeningPrompt,
+  coerceOpeningBackgrounds,
   listProduceIdols,
   markProduceOpeningSeen,
   produceOpeningContext,
   produceRunStarted,
-} from './sandbox-opening.js?v=20261129-bookends-v1';
-import { idolEpisode, loadIdolEpisodeScript } from './sandbox-idol-episodes.js?v=20261116-idol-episodes-v1';
+} from './sandbox-opening.js?v=20261205-opening-bg';
+import { mountSmashGame } from './sandbox-smash.js?v=20261204-smash-v2';
+import { buildSmashPromptContext, smashRankForPoints } from './sandbox-smash-engine.js?v=20261204-smash-v2';
 import {
   activeCommissionAt,
   buildCommissionPlanPrompt,
@@ -108,15 +117,16 @@ import {
 import { closeSideStoryDay, combineRewards, settleSideStory, sideStoryAt, triggerSideStory, refreshSideStoryClock } from './sandbox-side-story.js?v=20261125-calendar-v1';
 import {
   OUTING_TONES, applyOutingRewards, buildOutingEndingPrompt, buildOutingFallbackScene, buildOutingOpeningPrompt, buildOutingTurnPrompt,
-  computeOutingRewards, createOuting, formatOutingReward, parseOutingChoices, parseOutingSummary, pickOutingChoice, recordOutingScene, summarizeBeats,
+  computeOutingRewards, createOuting, formatOutingReward, parseOutingChoices, parseOutingSummary, pickOutingChoice, pickOutingCustomChoice, recordOutingScene, summarizeBeats,
 } from './sandbox-outing.js?v=20261125-calendar-v1';
 import { applySideStoryClueText, buildSideStoryCluePrompt, buildSideStorySceneFallback, buildSideStoryScenePrompt, formatSideStoryReward, planSideStoryBoard, sideStoryCompanionBonus, sideStoryFeedKeys, sideStoryPhoneFeed } from './sandbox-side-story-plan.js?v=20261125-calendar-v1';
 import { buildSandboxFirstLivePrompt, buildSandboxPlanPrompt, normalizeSandboxFirstLiveReply, normalizeSandboxPlanReply } from './sandbox-ai.js?v=20261125-calendar-v1';
 import { buildDayMemoryPrompt, sanitizeDayMemory, settleSandboxDay } from './sandbox-day.js?v=20261202-calendar-time-v1';
 import { STORY_IDOLS, appendStoryLog, buildStoryGuidePrompt, emptyStoryGuide, normalizeStoryGuide, normalizeStoryLog, parseStoryGuide } from './sandbox-story-guide.js?v=20261202-calendar-time-v1';
+import { buildDailyBundlePrompt, parseDailyBundle } from './sandbox-daily-bundle.js?v=20261204-bundle-v1';
 import { buildDayActionLog } from './sandbox-journal.js?v=20261202-calendar-time-v1';
 import { FRONT_GATE_MENU, OUTING_MENU, canLocationHostAction, getSandboxLocation, listSandboxLocations, locationAreaFor, locationAreaPlaces, migrateSandboxLocationBackground, sandboxCameraLocked, sandboxLocationBackground, sandboxLocationCameraOptions, syncSandboxLocationBackground } from './sandbox-world.js?v=20261202-night-bg-v1';
-import { buildArrivalPrompt, buildIdolOrderPrompt, describeIdolOrder, fallbackOrderScript, idolVisible, normalizeIdolOrder, orderCommandFromChoice, planIdolOrder, presenceOpening, resolveArrival, withoutIdolCast } from './sandbox-orders.js?v=20261125-scenes-v2';
+import { buildArrivalPrompt, buildIdolOrderPrompt, describeIdolOrder, fallbackOrderScript, idolVisible, normalizeIdolOrder, orderCommandFromChoice, planIdolOrder, presenceOpening, resolveArrival, withoutIdolCast } from './sandbox-orders.js?v=20261203-orders-idol-v1';
 import { CITY_MAP_VIEW, renderSandboxMap } from './sandbox-map.js?v=20261028-field-garden-v1';
 import { produceActionSettlement, produceMeters, rankSpriteStyle, rollProduceSpCandidates } from './sandbox-produce-stats.js?v=20261202-sp-training-v1';
 import { SANDBOX_PICTURE_KEY, applyPictureTaaToggle, normalizeSandboxPicture } from './sandbox-picture.js?v=20261105-floor-ssr-v1';
@@ -135,11 +145,34 @@ const MINI_ICONS = Object.freeze({ Vo: 'Vo_Mini.png', Da: 'Da_Mini.png', Vi: 'Vi
 const BACKGROUND = '3d-adv-classroom-00-00-noon';
 // 所有 AI 请求一次只发一个：玩家在等的排前面，后台生成的排后面。
 const aiQueue = createAiQueue();
+// 在 SillyTavern (st.html) 内嵌运行时激活酒馆伪同层桥接；独立打开时为 null。
+const stBridge = isSillyTavernHost()
+  ? createSandboxStBridge({
+      onRemoteState(remoteState) {
+        if (!remoteState || typeof remoteState !== 'object') return;
+        const applied = applySandboxSaveImport(remoteState);
+        if (!applied?.ok || !applied.state) return;
+        state = writeSaveRaw(applied.state);
+        localBridge.restore(state.chatHistory);
+        sandboxPhone?.refresh?.();
+        render();
+        renderStartScreen();
+      },
+      onTtsConfig(config) {
+        if (!config || typeof config !== 'object') return;
+        applyFishTtsSettings(config, {
+          persist: true,
+          onError: (message) => app.setChatStatus(String(message || '角色语音播放失败'), 'error'),
+        });
+      },
+    })
+  : null;
 // 每日事件先停用：一天由四个时段、支线和委托推动。
 const DAILY_EVENT_ENABLED = false;
 let slotBusy = false;
 const field = (id) => document.getElementById(id);
 let tavernBook = [];
+let worldbookLoad = Promise.resolve(tavernBook);
 
 function collectChatSettings() {
   return buildSandboxChatSettings(readStoredFreeChatSettings(), {
@@ -163,13 +196,109 @@ const localBridge = createLocalChatBridge({
     state = writeSandboxSave({ ...state, chatHistory: history });
   },
 });
+function extractReplySummaryForMemory(rawText) {
+  const source = String(rawText || '')
+    .replace(/<tts\b[^>]*>[\s\S]*?<\/tts>/gi, '')
+    .replace(/<relationship_update>[\s\S]*?<\/relationship_update>/gi, '')
+    .replace(/<scene_cast>[\s\S]*?<\/scene_cast>/gi, '')
+    .replace(/<choice>[\s\S]*?<\/choice>/gi, '')
+    .replace(/<outing_summary>[\s\S]*?<\/outing_summary>/gi, '');
+  const parts = [];
+  const re = /<beat\b[^>]*>([\s\S]*?)<\/beat>/gi;
+  let m;
+  while ((m = re.exec(source))) {
+    const clean = m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if (clean) parts.push(clean);
+  }
+  const text = (parts.length ? parts.join(' ') : source.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+  return text.slice(0, 240);
+}
+
+function rememberStDialogue(userText, rawReply) {
+  if (!stBridge || !state) return;
+  const replyText = extractReplySummaryForMemory(rawReply);
+  const userLine = String(userText || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  if (!replyText && !userLine) return;
+  const additions = [];
+  if (userLine) {
+    additions.push({
+      day: state.day,
+      idolId: state.idolId,
+      role: 'user',
+      text: userLine,
+      content: userLine,
+      label: '制作人',
+    });
+  }
+  if (replyText) {
+    additions.push({
+      day: state.day,
+      idolId: state.idolId,
+      role: 'assistant',
+      text: replyText,
+      content: replyText,
+      label: producedShortLabel(),
+    });
+  }
+  state = writeSandboxSave({
+    ...state,
+    chatHistory: [...(state.chatHistory || []), ...additions].slice(-120),
+  });
+}
+
+function recentDayMemoriesText(limit = 7) {
+  return (state?.dayMemories || [])
+    .filter((item) => item?.text && Number(item.day) < Number(state?.day || 9999))
+    .slice(-limit)
+    .map((item) => `第${item.day}日：${item.text}`)
+    .join('；');
+}
+
+function buildStUserSummary(prompt, label = '') {
+  const day = Math.max(1, Number(state?.day) || 1);
+  const place = getSandboxLocation(state?.currentLocationId || 'idol_classroom')?.label || '学园';
+  const slot = slotRunActive() ? slotAt(slotDayNow().slotIndex).label : formatTimeLabel(state?.time?.clockMinutes || 0);
+  const spoken = playerLineFrom(prompt);
+  if (spoken) return `【第${day}日 · ${slot} · ${place}】制作人：${spoken}`;
+  const cleanLabel = String(label || '').trim();
+  if (cleanLabel) return `【第${day}日 · ${slot} · ${place}】${cleanLabel}（担当：${state?.idolId || '藤田琴音'}）`;
+  return `【第${day}日 · ${slot} · ${place}】继续推进与${state?.idolId || '藤田琴音'}的互动`;
+}
+
 const bridge = {
   requestContext: (...args) => localBridge.requestContext(...args),
   historyFor: (idolName) => localBridge.historyFor(idolName),
   clear: (idolName) => localBridge.clear(idolName),
   dispose: () => localBridge.dispose(),
   async send(prompt, options) {
-    const payload = await aiQueue.run(() => localBridge.send(prompt, options), { foreground: true, label: '对话' });
+    // 休息日的对话推进每小时日程，属于正式剧情（写楼层、结算好感与时间）；
+    // 仅普通工作日主页未选行动时的闲聊走静默通道（不计入楼层）。
+    const isQuietHomeChat = options?.quiet === true
+      || (String(options?.requestId || '').startsWith('beat-chat-') && !restHoursActive());
+    const payload = await aiQueue.run(
+      async () => {
+        if (stBridge && isQuietHomeChat) {
+          const text = await stBridge.sendQuietPrompt(prompt, {
+            system: options?.systemPrompt || options?.system || '',
+            timeoutMs: options?.timeoutMs,
+          });
+          return { ok: true, requestId: options?.requestId || '', text, rawText: text };
+        }
+        if (stBridge) {
+          const userSummary = options?.userSummary || buildStUserSummary(prompt, options?.label || '剧情互动');
+          const res = await stBridge.sendPrimaryPrompt(prompt, {
+            ...options,
+            userSummary,
+            system: options?.systemPrompt || options?.system || '',
+          });
+          rememberStDialogue(userSummary, res?.rawText || res?.text || '');
+          return { ...res, requestId: options?.requestId || res?.requestId || '' };
+        }
+        return localBridge.send(prompt, options);
+      },
+      { foreground: true, label: options?.label || (isQuietHomeChat ? '主页闲聊' : '对话') },
+    );
+    if (isQuietHomeChat) return payload;
     const raw = payload?.rawText || payload?.text || '';
     const idolHere = idolVisible(state?.idolOrder, state?.currentLocationId);
     let next = idolHere ? applyAffinityDelta(state, parseAffinityDelta(raw, state?.idolId || '藤田琴音')).state : state;
@@ -270,10 +399,27 @@ function applyStageCamera(mode, locationId = state?.currentLocationId) {
   app.fixedPresentation = app.baseFixedPresentation;
   app.fixedCameraOptions = sandboxLocationCameraOptions(locationId);
 }
+const rawSetChatControlsDisabled = app.setChatControlsDisabled.bind(app);
+app.setChatControlsDisabled = (disabled) => {
+  rawSetChatControlsDisabled(disabled);
+  if (!disabled) syncHomeChatLock();
+};
+const rawSendChatMessage = app.sendChatMessage.bind(app);
+app.sendChatMessage = (value, options) => {
+  if (isOutingChoiceActive()) {
+    const customText = String(value || '').trim();
+    if (!customText) return Promise.resolve(false);
+    if (app.elements?.chatInput) app.elements.chatInput.value = '';
+    void chooseOutingOption(customText);
+    return Promise.resolve(true);
+  }
+  if (!isHomeFreeChatAllowed()) return Promise.resolve(false);
+  return rawSendChatMessage(value, options);
+};
 app.prepareInlineChatStage = () => applyStageCamera('chat');
 app.idolPresent = () => idolVisible(state?.idolOrder, state?.currentLocationId);
 app.companyPresent = () => sandboxPeopleHere(state).some((person) => !person.isProducedIdol);
-app.rewriteAbsentScript = (script) => withoutIdolCast(script);
+app.rewriteAbsentScript = (script) => withoutIdolCast(script, state?.idolId);
 applyFishTtsSettings(resolveFishTtsSettings(), {
   onError: message => app.setChatStatus(String(message || '角色语音播放失败'), 'error'),
 });
@@ -282,7 +428,9 @@ let state = readSandboxSave();
 
 /** 存档都走这里：好感停在下一话羁绊剧情的门槛上，看完才能继续涨（sandbox-bond.js）。 */
 function writeSandboxSave(next, storage) {
-  return writeSaveRaw(capBondTrust(next, Number(state?.stats?.trust) || 0), storage);
+  const saved = writeSaveRaw(capBondTrust(next, Number(state?.stats?.trust) || 0), storage);
+  if (stBridge && !storage) stBridge.saveHostState(saved);
+  return saved;
 }
 
 // 导出的游戏服装（outfit:<key>）：优先读取 gakumas-player 的 outfit-manifest.json（支持 R2 与本地镜像），再回退探测本地目录。
@@ -350,6 +498,13 @@ function requestSandboxCompletion(prompt, { system, foreground = false, label = 
 }
 
 async function requestSandboxCompletionNow(prompt, { system } = {}) {
+  if (stBridge) {
+    const text = await stBridge.sendQuietPrompt(prompt, {
+      system: system || '你是初星学园沙盒的行动规划器。严格遵守用户提示的输出格式。',
+    });
+    if (!text) throw new Error('AI 没有返回内容');
+    return text;
+  }
   let settings = {};
   try { settings = JSON.parse(localStorage.getItem('hatsuFreeChatSettings') || '{}') || {}; } catch { settings = {}; }
   const transport = chatTransport(settings);
@@ -434,15 +589,28 @@ async function dispatchIdolToCurrentLocation({ idolId } = {}) {
   state = writeSandboxSave(draft);
   render();
   try {
-    const raw = await requestSandboxCompletionForeground(buildSandboxContactPrompt({
-      idolId: canonicalId,
-      requestId,
-      destinationLocationId: location.id,
-      destinationLabel: location.label,
-      context: buildSandboxAiContext(state, { locationLabel: location.label, soloAction: !idolVisible(state.idolOrder, state.currentLocationId) }),
-    }));
-    const parsed = extractSceneCastPatch(raw);
-    if (!parsed.ok) throw new Error('AI 没有返回可确认的联络结果。');
+    let parsed = null;
+    let lastError = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const raw = await requestSandboxCompletionForeground(buildSandboxContactPrompt({
+          idolId: canonicalId,
+          requestId,
+          destinationLocationId: location.id,
+          destinationLabel: location.label,
+          context: buildSandboxAiContext(state, { locationLabel: location.label, soloAction: !idolVisible(state.idolOrder, state.currentLocationId) }),
+        }));
+        const nextParsed = extractSceneCastPatch(raw);
+        if (!nextParsed.ok) throw new Error('AI 没有返回可确认的联络结果。');
+        parsed = nextParsed;
+        break;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 0 && (shouldAutoRetry(error, attempt) || /联络结果/.test(String(error?.message || '')))) continue;
+        throw error;
+      }
+    }
+    if (!parsed) throw lastError || new Error('AI 没有返回可确认的联络结果。');
     const result = applySceneCastPatch(state, parsed.patch);
     const request = result.state.contactRequests.find((item) => item.id === requestId);
     if (!request || !['accepted', 'delayed', 'rejected'].includes(request.status)) {
@@ -515,10 +683,10 @@ function confirmCustomTime() {
   if (state.day !== beforeDay) {
     localBridge.restore(state.chatHistory);
     void ensureDailyEvent();
-    void ensureDailyCommissions();
-    void ensureDailySideStories();
+    void ensureDailyBundle();
   }
   render();
+  if (state.day !== beforeDay) playDayFlip(beforeDay);
   const message = `时间从第 ${beforeDay} 日 ${formatTimeLabel(beforeClock)} 调到第 ${state.day} 日 ${formatTimeLabel(state.time.clockMinutes)}。`;
   if (status) status.textContent = message;
   app.setChatStatus(message);
@@ -552,7 +720,7 @@ let eventPlanRequest = null;
 let eventPlanMessage = '';
 
 function eventPlanContext(current) {
-  const memories = (current.dayMemories || []).slice(-3).map((item) => `第${item.day}日：${item.text}`);
+  const memories = (current.dayMemories || []).slice(-7).map((item) => `第${item.day}日：${item.text}`);
   const quests = getQuestStatusSummary(current).map((quest) => `${quest.title} ${quest.progress}/${quest.target}`);
   const places = listSandboxLocations().map((location) => ({
     id: location.id,
@@ -755,7 +923,7 @@ async function ensureDailyEvent() {
     renderEventRetry();
     if (state.day !== day) {
       void ensureDailyEvent();
-      void ensureDailyCommissions();
+      void ensureDailyBundle();
     }
   });
   const request = eventPlanRequest;
@@ -765,34 +933,133 @@ async function ensureDailyEvent() {
 
 let commissionRequest = null;
 let commissionSceneRequest = null;
+let dailyBundleRequest = null;
 
-async function ensureDailyCommissions() {
-  if (!produceRunStarted(state)) return;
+/** 把每日「故事指导 + 支线手机线索 + 对外商业委托」合并成同一次 AI 请求，避免多条提示词同时发出。 */
+async function ensureDailyBundle({ forceStories = false } = {}) {
+  if (!produceRunStarted(state)) return undefined;
   const day = state.day;
-  if (!commissionsNeedPlan(state.commissions, day)) return;
-  if (commissionRequest) return commissionRequest;
-  const idolName = state.idolId;
-  const fame = Number(state.wallet?.fame) || 0;
-  commissionRequest = (async () => {
-    let board = null;
-    try {
-      const text = await requestSandboxCompletion(buildCommissionPlanPrompt({ idolName, day, fame }), {
-        label: '委托',
-        system: '你是初星学园的委托登记员。只输出要求的 JSON，不要解释。',
-        maxTokens: 900,
-      });
-      board = parseCommissionBoard(text, { day, idolName, fame });
-    } catch {
-      board = null;
+  if (dayMemoryRequest) {
+    if (state.flags?.sideStoryPlannedDay !== day) setSideStoryStatus(day, { state: 'waiting' });
+    return dayMemoryRequest;
+  }
+  const needCommissions = commissionsNeedPlan(state.commissions, day);
+  const needStories = Boolean(forceStories) || state.flags?.sideStoryPlannedDay !== day;
+  if (!needCommissions && !needStories) return undefined;
+  if (dailyBundleRequest) return dailyBundleRequest;
+
+  dailyBundleRequest = (async () => {
+    const idolName = state.idolId;
+    const fame = Number(state.wallet?.fame) || 0;
+    const existingGuide = normalizeStoryGuide(state.storyGuide, day);
+    const hasGuide = !forceStories && existingGuide.day === day && existingGuide.stories.length > 0;
+    const requestStories = needStories && !hasGuide;
+
+    if (needStories) setSideStoryStatus(day, { state: 'pending' });
+
+    // 如果故事指导已存在（例如旧存档），且不需要请求 AI 写故事指导，只补委托或直接排支线
+    if (!requestStories && !needCommissions) {
+      const board = planSideStoryBoard(existingGuide, { day, now: state.time.clockMinutes, producedIdolId: idolName });
+      state = writeSandboxSave({ ...state, sideStories: board, flags: { ...state.flags, sideStoryPlannedDay: day } });
+      setSideStoryStatus(day, board.items.length
+        ? { state: 'ready', count: board.items.length, clues: 'template' }
+        : { state: 'empty', message: '故事指导里的小事都已经过了时段，或者都和担当有关' });
+      render();
+      return;
     }
-    if (!board) board = commissionBoardFromPool({ day, idolName, fame });
+
+    hideRetryBar('daily_bundle');
+    let bundle = null;
+    let errorMsg = '';
+    const prompt = buildDailyBundlePrompt({
+      state,
+      includeMemory: false,
+      includeMissedFarewell: false,
+      includeStories: requestStories,
+      includeCommissions: needCommissions,
+      restDayLine: restDayPromptLine(state),
+    });
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const reply = await requestSandboxCompletion(prompt, {
+          label: '每日规划',
+          system: '你是初星学园沙盒的每日规划器。严格按要求只输出一个 JSON 对象，不要解释。',
+          maxTokens: 2600,
+        });
+        if (state.day !== day) return;
+        const parsed = parseDailyBundle(reply, {
+          day,
+          now: state.time.clockMinutes,
+          producedIdolId: idolName,
+          fame,
+          includeMemory: false,
+          includeMissedFarewell: false,
+          includeStories: requestStories,
+          includeCommissions: needCommissions,
+        });
+        if (!parsed.ok || (requestStories && !parsed.storyGuide?.stories?.length)) {
+          throw new Error('AI 回复里没有能用的故事指导（格式不对或地点、时段不合规）');
+        }
+        bundle = parsed;
+        errorMsg = '';
+        break;
+      } catch (error) {
+        errorMsg = describeGenerationFailure(error) || String(error?.message || error);
+        console.info('[sandbox] 每日合并规划失败', error);
+        if (attempt === 0 && (shouldAutoRetry(error, attempt) || /JSON|故事指导|格式/i.test(String(error?.message || '')))) {
+          app.setChatStatus('每日规划没写成，自动重试一次…', 'busy');
+          continue;
+        }
+        break;
+      }
+    }
     if (state.day !== day) return;
-    state = writeSandboxSave({ ...state, commissions: board });
+
+    const patch = {};
+    if (needCommissions) {
+      patch.commissions = bundle?.commissions || commissionBoardFromPool({ day, idolName, fame });
+    }
+    if (needStories) {
+      const guide = requestStories ? (bundle?.storyGuide || emptyStoryGuide(day)) : existingGuide;
+      const board = requestStories
+        ? (bundle?.sideStories || planSideStoryBoard(guide, { day, now: state.time.clockMinutes, producedIdolId: idolName }))
+        : planSideStoryBoard(guide, { day, now: state.time.clockMinutes, producedIdolId: idolName });
+      patch.storyGuide = guide;
+      patch.sideStories = board;
+      patch.flags = { ...state.flags, sideStoryPlannedDay: day };
+      state = writeSandboxSave({ ...state, ...patch });
+      if (board.items.length) {
+        setSideStoryStatus(day, { state: 'ready', count: board.items.length, clues: bundle?.cluesApplied ? 'ai' : 'template' });
+        app.setChatStatus(`小手机上有 ${board.items.length} 件今天的事，看看 Hatsuboshi Today 和初星圈。`);
+      } else if (!guide.stories.length) {
+        setSideStoryStatus(day, { state: 'failed', message: errorMsg || '今天没有故事指导' });
+        const retryMsg = `每日规划没写成：${errorMsg || '今天没有故事指导'}`;
+        app.setChatStatus(retryMsg, 'error');
+        showRetryBar({
+          scope: 'daily_bundle',
+          message: retryMsg,
+          retry: () => { void ensureDailyBundle({ forceStories: true }); },
+          locationId: state.currentLocationId,
+        });
+      } else {
+        setSideStoryStatus(day, { state: 'empty', message: '故事指导里的小事都已经过了时段，或者都和担当有关' });
+      }
+    } else if (Object.keys(patch).length) {
+      state = writeSandboxSave({ ...state, ...patch });
+    }
     render();
   })().finally(() => {
+    dailyBundleRequest = null;
     commissionRequest = null;
+    sideStoryRequest = null;
   });
-  return commissionRequest;
+  commissionRequest = dailyBundleRequest;
+  sideStoryRequest = dailyBundleRequest;
+  return dailyBundleRequest;
+}
+
+async function ensureDailyCommissions() {
+  return ensureDailyBundle();
 }
 
 const COMMISSION_SYSTEM = '你在写初星学园沙盒的外部商业委托演出。担当偶像是 {{idol}}。人物要点：{{core}}。严格按用户消息里的要求输出 <beat> 与指定标签，不要输出解释。';
@@ -1015,79 +1282,9 @@ function syncSideStoryClock() {
   state = writeSandboxSave({ ...state, sideStories: result.board });
 }
 
-/** 每天一次：从故事指导挑出支线，先用模板文案上线，再让 AI 改写线索。 */
+/** 每天一次：复用每日合并规划，一次请求同时生成故事指导、支线手机线索与委托。 */
 async function ensureDailySideStories() {
-  if (!produceRunStarted(state)) return undefined;
-  const day = state.day;
-  if (state.flags?.sideStoryPlannedDay === day) return undefined;
-  if (sideStoryRequest) return sideStoryRequest;
-  sideStoryRequest = (async () => {
-    setSideStoryStatus(day, { state: 'pending' });
-    let guide = normalizeStoryGuide(state.storyGuide, day);
-    let guideError = '';
-    // 第一天或故事指导没写成时，补写一份当天的故事指导。跨日时由 beginNextDay 负责写。
-    if ((guide.day !== day || !guide.stories.length) && !dayMemoryRequest && sideGuideRequestedDay !== day) {
-      sideGuideRequestedDay = day;
-      try {
-        const reply = await requestSandboxCompletion(buildStoryGuidePrompt(state, ''), {
-          label: '故事指导',
-          system: '你是初星学园的故事指导。只输出 JSON，不要解释。',
-          maxTokens: 1800,
-        });
-        const parsed = parseStoryGuide(reply, { day, producedIdolId: state.idolId });
-        if (state.day !== day) return;
-        if (parsed.stories.length) {
-          state = writeSandboxSave({ ...state, storyGuide: parsed });
-          guide = parsed;
-        } else {
-          guideError = 'AI 回复里没有能用的故事指导（格式不对或地点、时段不合规）';
-        }
-      } catch (error) {
-        guideError = String(error?.message || error);
-        console.info('[sandbox] 今天的故事指导没有写成，暂时没有支线', error);
-        app.setChatStatus(`今天的故事指导没有写成，暂时没有支线：${String(error?.message || error)}`, 'error');
-      }
-    }
-    if (state.day !== day) return;
-    if (dayMemoryRequest) {
-      // 跨日还在写记忆和故事指导，写完后 beginNextDay 会再调用这里。
-      setSideStoryStatus(day, { state: 'waiting' });
-      return;
-    }
-    const board = planSideStoryBoard(guide, { day, now: state.time.clockMinutes, producedIdolId: state.idolId });
-    state = writeSandboxSave({ ...state, sideStories: board, flags: { ...state.flags, sideStoryPlannedDay: day } });
-    if (board.items.length) {
-      setSideStoryStatus(day, { state: 'ready', count: board.items.length, clues: 'template' });
-    } else if (!guide.stories.length) {
-      setSideStoryStatus(day, { state: 'failed', message: guideError || '今天没有故事指导' });
-    } else {
-      setSideStoryStatus(day, { state: 'empty', message: '故事指导里的小事都已经过了时段，或者都和担当有关' });
-    }
-    render();
-    if (!board.items.length) return;
-    app.setChatStatus(`小手机上有 ${board.items.length} 件今天的事，看看 Hatsuboshi Today 和初星圈。`);
-    try {
-      const reply = await requestSandboxCompletion(buildSideStoryCluePrompt(board, { producedIdolId: state.idolId }), {
-        label: '支线线索',
-        system: '你是初星学园的社交媒体编辑。只输出 JSON，不要解释。',
-        maxTokens: 1200,
-      });
-      if (state.day !== day) return;
-      const dressed = applySideStoryClueText(state.sideStories, reply);
-      if (dressed.changed) {
-        state = writeSandboxSave({ ...state, sideStories: dressed.board });
-      }
-      setSideStoryStatus(day, { state: 'ready', count: board.items.length, clues: dressed.changed ? 'ai' : 'template', message: dressed.changed ? '' : 'AI 改写的线索没法用，保留模板文案' });
-      render();
-    } catch (error) {
-      console.info('[sandbox] 支线线索保留模板文案', error);
-      setSideStoryStatus(day, { state: 'ready', count: board.items.length, clues: 'template', message: `线索没改写成：${String(error?.message || error)}` });
-      render();
-    }
-  })().finally(() => {
-    sideStoryRequest = null;
-  });
-  return sideStoryRequest;
+  return ensureDailyBundle();
 }
 
 function setSideStoryStatus(day, status) {
@@ -1095,9 +1292,9 @@ function setSideStoryStatus(day, status) {
   state = writeSandboxSave({ ...state, flags: { ...state.flags, sideStoryStatus: next } });
 }
 
-/** 今天的支线没生成出来时重新来一次：换一份故事指导，再挑支线、改写线索。 */
+/** 今天的支线没生成出来时重新来一次：单次请求生成故事指导与线索。 */
 async function regenerateSideStories() {
-  if (sideStoryRequest || !produceRunStarted(state)) return;
+  if (sideStoryRequest || dailyBundleRequest || !produceRunStarted(state)) return;
   if (state.sideStories?.day === state.day && state.sideStories.items?.length) return;
   sideGuideRequestedDay = 0;
   state = writeSandboxSave({
@@ -1108,7 +1305,7 @@ async function regenerateSideStories() {
   setSideStoryStatus(state.day, { state: 'pending' });
   render();
   app.setChatStatus('正在重新生成今天的支线…', 'busy');
-  await ensureDailySideStories();
+  await ensureDailyBundle({ forceStories: true });
   const status = state.flags?.sideStoryStatus;
   if (status?.state === 'ready') app.setChatStatus(`今天有 ${status.count} 条支线了，看看小手机。`);
   else if (status?.message) app.setChatStatus(`支线还是没生成：${status.message}`, 'error');
@@ -1132,7 +1329,7 @@ function sideStoryJournalMarkup(dayNumber, current) {
     head = `今天生成了 ${board.length} 条支线 · ${clues}${status?.message ? `<br>${escapeHtml(status.message)}` : ''}`;
   } else if (sideStoryRequest || status?.state === 'pending') {
     const queue = aiQueue.snapshot();
-    const ours = ['故事指导', '支线线索'];
+    const ours = ['故事指导', '支线线索', '每日规划', '跨日规划'];
     const where = queue.running && !ours.includes(queue.running) ? '排队中，前面还有别的请求' : '正在生成';
     head = `今天的支线${where}…`;
   } else if (status?.state === 'waiting' || dayMemoryRequest) {
@@ -1418,7 +1615,12 @@ async function returnToNightHome() {
   preload?.then((ready) => {
     if (ready && app.preloadPromise === preload) return app.goTo(0, { autoplay: false });
     return undefined;
-  }).catch(() => {}).finally(() => render());
+  }).catch(() => {}).finally(() => {
+    render();
+    if (shouldTriggerMisuzuIntrusion(state)) {
+      void playMisuzuIntrusionEvent();
+    }
+  });
 }
 
 function moveToSpot(locationId) {
@@ -1531,7 +1733,17 @@ async function requestSceneBeat(prompt, {
       const options = { system };
       if (Number(maxTokens) > 0) options.maxTokens = Number(maxTokens);
       if (label) options.label = label;
-      const reply = await requestSandboxCompletionForeground(prompt, options);
+      const stUserSummary = stBridge ? buildStUserSummary(prompt, label || '场景演出') : '';
+      const reply = stBridge
+        ? (await aiQueue.run(
+            () => stBridge.sendPrimaryPrompt(prompt, {
+              system,
+              userSummary: stUserSummary,
+            }),
+            { foreground: true, label: label || '演出' },
+          ))?.rawText || ''
+        : await requestSandboxCompletionForeground(prompt, options);
+      if (stBridge && reply) rememberStDialogue(stUserSummary, reply);
       const extracted = typeof extract === 'function' ? extract(reply) : null;
       const rawScript = extracted && typeof extracted === 'object' && 'script' in extracted ? extracted.script : reply;
       const normalized = normalizeChatReply(rawScript, { preserveBackground: true, preserveStaging: true });
@@ -1926,8 +2138,10 @@ function prepareGreeting({ retry = false, fallback = false } = {}) {
   });
 }
 
+let openingPlaybackBusy = false;
+
 function stageBusy() {
-  return Boolean(app.chatState?.pending || slotBusy || sideSceneBusy || commissionSceneRequest || orderBusy || outingBusy || milestoneBusy || debutFlow?.phase === 'live_playing' || issueSceneBusy || farewellBusy || bondBusy || shopBusy);
+  return Boolean(app.chatState?.pending || openingPlaybackBusy || slotBusy || sideSceneBusy || commissionSceneRequest || orderBusy || outingBusy || milestoneBusy || debutFlow?.phase === 'live_playing' || issueSceneBusy || farewellBusy || bondBusy || shopBusy);
 }
 
 /** 早上的问候写好了：等玩家回到主页、没有别的演出时再播；失败则显示重试条。 */
@@ -2015,7 +2229,8 @@ function renderShopPanel() {
     } else if (!item.owned) {
       actions.push(`<button type="button" data-shop-buy="${item.id}" ${item.canBuy ? '' : 'disabled'} title="${escapeHtml(item.buyReason)}">购买</button>`);
     } else if (shopItem(item.id)?.unlock === 'console') {
-      actions.push(`<button type="button" class="is-primary" data-shop-game="play" ${consoleGamePlayable() ? '' : 'disabled'}>去公寓打游戏</button>`);
+      const nightFree = slotRunActive() && slotDayNow().slotIndex >= NIGHT_INDEX;
+      actions.push(`<button type="button" class="is-primary" data-shop-game="play" ${(consoleGamePlayable() || nightFree) ? '' : 'disabled'}>${nightFree ? '玩初星大乱斗（自由游玩）' : '去公寓打游戏'}</button>`);
     }
     return `
       <article class="sandbox-shop-item${item.owned ? ' is-owned' : ''}${item.hint ? ` is-${item.hint}` : ''}">
@@ -2142,7 +2357,8 @@ async function wearShopOutfit(id) {
     app.setChatStatus(`${producedShortLabel()}之后会穿着「${result.item.name}」出现${trustNote}。${present ? '' : '（她不在身边，下次见面就能看到）'}`);
     if (present && app.elements.script?.value) {
       app.compile({ silent: true });
-      app.preloadPromise?.then((ready) => (ready ? app.goTo(Math.max(0, app.state.current), { autoplay: false }) : undefined)).catch(() => {});
+      const preload = app.preloadPromise;
+      preload?.then((ready) => (ready && app.preloadPromise === preload ? app.goTo(Math.max(0, app.state.current), { autoplay: false }) : undefined)).catch(() => {});
     }
     render();
     renderShopPanel();
@@ -2163,51 +2379,99 @@ async function wearShopOutfit(id) {
   });
 }
 
-/** 公寓对战的小游戏：每回合选一招，先赢两局。返回 rounds。 */
+/** 公寓对战的小游戏：初星大乱斗（2-Stock 平台格斗），返回与 CONSOLE_GAME 兼容的 rounds。 */
 function runConsoleGame() {
   const dialog = field('sandboxGameDialog');
   const idol = producedShortLabel();
-  const seed = `${state.idolId}|${state.day}|${slotRunActive() ? slotDayNow().slotIndex : state.time.clockMinutes}`;
-  let rounds = [];
   return new Promise((resolve) => {
-    const draw = () => {
-      const score = gameScore(rounds);
-      const last = rounds.at(-1);
-      const lastText = last
-        ? `你出了${gameMove(last.player).label}，${idol}出了${gameMove(last.idol).label}——${last.result === 'win' ? '你赢了这回合！' : last.result === 'lose' ? `${idol}赢了这回合！` : '平手！'}`
-        : `${idol}握着手柄跃跃欲试：「这次绝对不会输给制作人！」`;
-      const final = score.done ? (score.result === 'win' ? '你赢了这场对战！' : score.result === 'lose' ? `${idol}赢了这场对战！` : '这场打平了！') : '';
-      dialog.innerHTML = `
-        <header><small>${escapeHtml(CONSOLE_GAME.title)}</small><h2 id="sandboxGameTitle">先赢 ${CONSOLE_GAME.winsNeeded} 局</h2></header>
-        <div class="sandbox-game-score"><span><small>制作人</small><b>${score.playerWins}</b></span><i>VS</i><span><small>${escapeHtml(idol)}</small><b>${score.idolWins}</b></span></div>
-        <p class="sandbox-game-log${last ? ` is-${last.result}` : ''}">${escapeHtml(lastText)}</p>
-        ${final ? `<p class="sandbox-game-final">${escapeHtml(final)}</p><button type="button" class="sandbox-game-done" data-game-done>结束对战</button>`
-          : `<div class="sandbox-game-moves">${CONSOLE_GAME.moves.map((move) => `<button type="button" data-game-move="${move.id}"><strong>${escapeHtml(move.label)}</strong><small>${escapeHtml(move.hint)}</small></button>`).join('')}</div>
-             <p class="sandbox-game-tip">进攻克投技，投技克防守，防守克进攻。第 ${rounds.length + 1} 回合 / 最多 ${CONSOLE_GAME.maxRounds} 回合</p>`}`;
-    };
-    const onClick = (event) => {
-      const button = event.target.closest('button');
-      if (!button) return;
-      if (button.dataset.gameMove) {
-        rounds = playGameRound(rounds, button.dataset.gameMove, state.idolId, seed);
-        draw();
-      } else if (button.dataset.gameDone !== undefined) {
-        dialog.removeEventListener('click', onClick);
-        dialog.removeEventListener('cancel', onCancel);
-        dialog.close();
-        resolve(rounds);
-      }
-    };
+    dialog.classList.add('is-smash-dialog');
+    dialog.innerHTML = '<div id="sandboxSmashMount"></div>';
+    const mountEl = dialog.querySelector('#sandboxSmashMount');
     const onCancel = (event) => event.preventDefault();
-    dialog.addEventListener('click', onClick);
     dialog.addEventListener('cancel', onCancel);
-    draw();
+    pauseSandboxStageForLive();
+    const instance = mountSmashGame(mountEl, {
+      idolId: state.idolId,
+      idolLabel: idol,
+      day: state.day,
+      stocks: CONSOLE_GAME.winsNeeded || 2,
+      assetBase: './assets/smash/',
+      allowIdolSelect: false,
+      freePlay: false,
+      initialMode: 'friend',
+      smashProfile: state.smash,
+      onMatchComplete: ({ profile }) => {
+        state = writeSandboxSave({ ...state, smash: profile });
+      },
+      onFinish: (rounds) => {
+        instance?.destroy?.();
+        dialog.removeEventListener('cancel', onCancel);
+        dialog.classList.remove('is-smash-dialog');
+        dialog.close();
+        resumeSandboxStageAfterLive();
+        resolve(rounds);
+      },
+    });
     dialog.showModal();
   });
 }
 
+/** 夜晚公寓自由游玩初星大乱斗（排位赛升段 + 好友对战，不消耗时段，战绩自动写入存档与下次对话）。 */
+function openNightSmashFreePlay() {
+  if (!ownsUnlock(state, 'console')) {
+    app.setChatStatus('先在初星商店买下游戏机，就能在夜晚公寓自由打初星大乱斗了。', 'error');
+    return;
+  }
+  const dialog = field('sandboxGameDialog');
+  const idol = producedShortLabel();
+  showPanel('home');
+  dialog.classList.add('is-smash-dialog');
+  dialog.innerHTML = '<div id="sandboxSmashMount"></div>';
+  const mountEl = dialog.querySelector('#sandboxSmashMount');
+  const closeDialog = () => {
+    instance?.destroy?.();
+    dialog.removeEventListener('cancel', onCancel);
+    dialog.classList.remove('is-smash-dialog');
+    if (dialog.open) dialog.close();
+    resumeSandboxStageAfterLive();
+    render();
+  };
+  const onCancel = (event) => {
+    event.preventDefault();
+    closeDialog();
+  };
+  dialog.addEventListener('cancel', onCancel);
+  pauseSandboxStageForLive();
+  const instance = mountSmashGame(mountEl, {
+    idolId: state.idolId,
+    idolLabel: idol,
+    day: state.day,
+    stocks: CONSOLE_GAME.winsNeeded || 2,
+    assetBase: './assets/smash/',
+    allowIdolSelect: false,
+    freePlay: true,
+    initialMode: 'ranked',
+    smashProfile: state.smash,
+    onMatchComplete: ({ profile, entry, promoted, rankAfter }) => {
+      state = writeSandboxSave({ ...state, smash: profile });
+      const msg = promoted
+        ? `初星大乱斗晋级到「${rankAfter.name}」！`
+        : entry.mode === 'friend'
+          ? `和${idol}的好友对战结束（${entry.score}），已记入战绩。`
+          : `初星大乱斗排位结束（${entry.score}，当前 ${rankAfter.name}）。`;
+      app.setChatStatus(msg);
+    },
+    onClose: closeDialog,
+  });
+  dialog.showModal();
+}
+
 async function playConsoleGame() {
   if (shopBusy || stageBusy()) return;
+  if (ownsUnlock(state, 'console') && slotRunActive() && slotDayNow().slotIndex >= NIGHT_INDEX) {
+    openNightSmashFreePlay();
+    return;
+  }
   if (!consoleGamePlayable()) {
     app.setChatStatus(ownsUnlock(state, 'console') ? '放学后或傍晚、和她一起行动时，在时段开头才能去公寓打游戏。' : '先在商店买游戏机。', 'error');
     return;
@@ -2638,13 +2902,251 @@ function openPhone() {
 
 function renderConditionChip() {
   const chip = field('sandboxConditionChip');
-  if (!chip) return;
-  const condition = produceRunStarted(state) ? conditionView(state) : null;
-  chip.hidden = !condition;
-  if (!condition) return;
-  const html = `<b>${escapeHtml(condition.icon)}</b><span>${escapeHtml(condition.title)}</span>`;
-  if (chip.innerHTML !== html) chip.innerHTML = html;
-  chip.title = condition.text;
+  if (chip) {
+    const condition = produceRunStarted(state) ? conditionView(state) : null;
+    chip.hidden = !condition;
+    if (condition) {
+      const html = `<b>${escapeHtml(condition.icon)}</b><span>${escapeHtml(condition.title)}</span>`;
+      if (chip.innerHTML !== html) chip.innerHTML = html;
+      chip.title = condition.text;
+    }
+  }
+  const weatherChip = field('sandboxWeatherChip');
+  if (weatherChip) {
+    const showWeather = produceRunStarted(state) && isMisuzu(state?.idolId);
+    weatherChip.hidden = !showWeather;
+    if (showWeather) {
+      const w = misuzuWeatherOnDay(state.day, normalizeIncidents(state.incidents).seed || '');
+      const html = `<b>${escapeHtml(w.icon)}</b><span>${escapeHtml(w.label)}</span>`;
+      if (weatherChip.innerHTML !== html) weatherChip.innerHTML = html;
+      weatherChip.title = w.hudHint;
+    }
+  }
+}
+
+// ---------- 秦谷美铃专属机制：非雨天翘课打盹 & 高好感闯入公寓 ----------
+
+let activeMisuzuSkip = null;
+let misuzuEventBusy = false;
+let misuzuSkipCardKey = '';
+
+function renderMisuzuSkipCard(busy, homeView) {
+  const card = field('sandboxMisuzuSkipCard');
+  if (!card) return;
+  const show = Boolean(activeMisuzuSkip && activeMisuzuSkip.phase === 'choose' && homeView && !busy && !misuzuEventBusy);
+  card.hidden = !show;
+  if (!show) {
+    misuzuSkipCardKey = '';
+    return;
+  }
+  const key = `${activeMisuzuSkip.skipInfo.spotId}|${activeMisuzuSkip.label}|${activeMisuzuSkip.skipInfo.weather.id}`;
+  if (misuzuSkipCardKey === key) return;
+  misuzuSkipCardKey = key;
+  const { skipInfo, label } = activeMisuzuSkip;
+  card.innerHTML = [
+    `<div class="sandbox-slot-chooser-head"><strong>${escapeHtml(skipInfo.weather.icon)} ${escapeHtml(skipInfo.spotLabel)} · 美铃翘课了</strong><span>原定：${escapeHtml(label)}</span></div>`,
+    '<div class="sandbox-slot-choices">',
+    ...MISUZU_SKIP_CHOICES.map((choice) => (
+      `<button type="button" class="sandbox-slot-choice" data-misuzu-skip-choice="${escapeHtml(choice.id)}"><strong>${escapeHtml(choice.label)}</strong><small>${escapeHtml(choice.desc)}</small></button>`
+    )),
+    '</div>',
+  ].join('');
+}
+
+async function startMisuzuSkipEvent(payload) {
+  if (misuzuEventBusy || app.chatState.pending) return;
+  activeMisuzuSkip = { ...payload, phase: 'found' };
+  misuzuSkipCardKey = '';
+  moveToSpot(payload.skipInfo.spotId);
+  showPanel('home');
+  await playMisuzuSkipFoundScene();
+}
+
+async function playMisuzuSkipFoundScene({ fallback = false } = {}) {
+  if (!activeMisuzuSkip || misuzuEventBusy || app.chatState.pending) return;
+  misuzuEventBusy = true;
+  hideRetryBar('misuzu-skip');
+  render();
+  try {
+    const { skipInfo } = activeMisuzuSkip;
+    const minutes = state.time?.clockMinutes;
+    const group = sceneGroupFor(state.currentLocationId);
+    const scenes = sceneChoices(group, minutes);
+    const memory = recentDayMemoriesText(7);
+    const written = fallback
+      ? { ok: true, script: buildMisuzuSkipFoundFallback(state, skipInfo, { background: state.currentBackground }) }
+      : await writeOutingScene(buildMisuzuSkipFoundPrompt(state, skipInfo, {
+        background: state.currentBackground,
+        scenes,
+        memory,
+      }), `${skipInfo.spotLabel} · 抓到美铃打盹…`);
+    if (!written.ok) {
+      app.setChatStatus(`翘课剧情没写成：${describeGenerationFailure(written.error)}`, 'error');
+      showRetryBar({
+        scope: 'misuzu-skip',
+        message: '在茶室/中庭抓到美铃打盹的剧情没写成。',
+        retry: () => playMisuzuSkipFoundScene(),
+        fallback: () => playMisuzuSkipFoundScene({ fallback: true }),
+      });
+      return;
+    }
+    const confined = confineScriptToScenes(written.script, group, { minutes, startId: state.currentLocationId });
+    await playReplyScript(confined.script);
+    if (activeMisuzuSkip) {
+      activeMisuzuSkip.phase = 'choose';
+      app.setChatStatus(`${skipInfo.weather.icon} 在${skipInfo.spotLabel}找到了打盹的美铃，决定怎么处理吧。`);
+    }
+  } finally {
+    misuzuEventBusy = false;
+    render();
+  }
+}
+
+async function resolveMisuzuSkipChoice(choiceId, { fallback = false } = {}) {
+  if (!activeMisuzuSkip || misuzuEventBusy || app.chatState.pending) return;
+  const choice = skipChoiceById(choiceId);
+  misuzuEventBusy = true;
+  hideRetryBar('misuzu-skip');
+  if (!activeMisuzuSkip.settled) {
+    const { kind, attribute, spActive, settlement, label, skipInfo } = activeMisuzuSkip;
+    const scale = Number(choice.growthScale) || 1;
+    const scaledRewards = {};
+    for (const [k, v] of Object.entries(settlement.rewards || {})) {
+      scaledRewards[k] = typeof v === 'number' ? Math.max(1, Math.round(v * scale)) : v;
+    }
+    const result = runSandboxAction({
+      kind,
+      attribute,
+      label: `${label}（翘课小插曲）`,
+      locationId: state.currentLocationId,
+      background: state.currentBackground,
+      costs: settlement.costs,
+      rewards: scaledRewards,
+    }, { state });
+    if (result.ok) {
+      storeActionResult(result);
+    }
+    const nextStress = Math.max(0, Math.min(100, (Number(state.stats?.stress) || 0) + (choice.stressDelta || 0)));
+    const nextTrust = Math.max(0, Math.min(100, (Number(state.stats?.trust) || 0) + (choice.trustDelta || 0)));
+    const signaled = applyIssueSignal({
+      ...state,
+      stats: { ...state.stats, stress: nextStress, trust: nextTrust },
+    }, 'misuzu_skip', { day: state.day });
+    state = writeSandboxSave(signaled.state);
+    const slotIndex = slotRunActive() ? slotDayNow().slotIndex : -1;
+    const session = planTrainingSession(state, {
+      kind,
+      attribute,
+      sp: spActive,
+      seed: normalizeIncidents(state.incidents).seed || state.idolId,
+      slotIndex,
+      staminaAfter: state.stats?.stamina,
+      tierBonus: bondPerkValue(state, 'tier'),
+    });
+    const grown = applyTrainingGrowth(state, session, { slotIndex, gains: gainsText(scaledRewards) });
+    state = writeSandboxSave(grown.state);
+    const card = growthCardView(session, grown.entry, scaledRewards);
+    showGrowthCard(card);
+    if (slotRunActive()) {
+      completeSlot({ label: `${label} · ${skipInfo.spotLabel}`, locationId: state.currentLocationId });
+    }
+    activeMisuzuSkip.settled = { choice, scaledRewards, gainsLabel: gainsText(scaledRewards), session, card };
+  }
+  activeMisuzuSkip.phase = 'resolving';
+  activeMisuzuSkip.choiceId = choice.id;
+  render();
+  try {
+    const { skipInfo, settled } = activeMisuzuSkip;
+    const minutes = state.time?.clockMinutes;
+    const group = sceneGroupFor(state.currentLocationId);
+    const scenes = sceneChoices(group, minutes);
+    const memory = recentDayMemoriesText(7);
+    const written = fallback
+      ? { ok: true, script: buildMisuzuSkipChoiceFallback(state, skipInfo, choice.id, { background: state.currentBackground }) }
+      : await writeOutingScene(buildMisuzuSkipChoicePrompt(state, skipInfo, choice.id, {
+        background: state.currentBackground,
+        scenes,
+        memory,
+        gainsText: settled?.gainsLabel || '',
+      }), '美铃翘课后续…');
+    if (!written.ok) {
+      app.setChatStatus(`后续剧情没写成：${describeGenerationFailure(written.error)}`, 'error');
+      showRetryBar({
+        scope: 'misuzu-skip',
+        message: '翘课后续剧情没写成（训练与好感结算已保存）。',
+        retry: () => resolveMisuzuSkipChoice(choice.id),
+        fallback: () => resolveMisuzuSkipChoice(choice.id, { fallback: true }),
+      });
+      return;
+    }
+    const confined = confineScriptToScenes(written.script, group, { minutes, startId: state.currentLocationId });
+    await playReplyScript(confined.script);
+    const deltaText = [
+      choice.stressDelta ? `压力 ${choice.stressDelta > 0 ? '+' : ''}${choice.stressDelta}` : '',
+      choice.trustDelta ? `好感 +${choice.trustDelta}` : '',
+      settled?.gainsLabel || '',
+    ].filter(Boolean).join(' · ');
+    activeMisuzuSkip = null;
+    misuzuSkipCardKey = '';
+    app.setChatStatus(`和美铃完成了这次小插曲：${deltaText}。`);
+  } finally {
+    misuzuEventBusy = false;
+    render();
+  }
+}
+
+async function playMisuzuIntrusionEvent({ fallback = false } = {}) {
+  if (misuzuEventBusy || app.chatState.pending) return;
+  if (!fallback && !shouldTriggerMisuzuIntrusion(state)) return;
+  misuzuEventBusy = true;
+  hideRetryBar('misuzu-intrusion');
+  // 临时把美铃放到制作人公寓里，让立绘/3D 模型能正常出现在夜归场景中
+  state = writeSandboxSave({
+    ...state,
+    idolOrder: { mode: 'stay', locationId: NIGHT_LOCATION_ID },
+  });
+  syncInlineChat();
+  render();
+  try {
+    const group = sceneGroupFor(NIGHT_LOCATION_ID);
+    const scenes = sceneChoices(group, 21 * 60);
+    const memory = recentDayMemoriesText(7);
+    const written = fallback
+      ? { ok: true, script: buildMisuzuIntrusionFallback(state, { background: state.currentBackground }) }
+      : await writeOutingScene(buildMisuzuIntrusionPrompt(state, {
+        background: state.currentBackground,
+        scenes,
+        memory,
+      }), '公寓里似乎有人在等你…');
+    if (!written.ok) {
+      app.setChatStatus(`夜归剧情没写成：${describeGenerationFailure(written.error)}`, 'error');
+      showRetryBar({
+        scope: 'misuzu-intrusion',
+        message: '公寓夜归的专属剧情没写成。',
+        retry: () => playMisuzuIntrusionEvent(),
+        fallback: () => playMisuzuIntrusionEvent({ fallback: true }),
+      });
+      return;
+    }
+    const confined = confineScriptToScenes(written.script, group, { minutes: 21 * 60, startId: NIGHT_LOCATION_ID });
+    await playReplyScript(confined.script);
+    const rewarded = applyMisuzuIntrusionRewards(state);
+    const signaled = applyIssueSignal({
+      ...rewarded.state,
+      idolOrder: { mode: 'stay', locationId: 'dorm_terrace' },
+    }, 'misuzu_intrusion', { day: state.day });
+    state = writeSandboxSave(signaled.state);
+    syncInlineChat();
+    const parts = [
+      rewarded.staminaDelta ? `体力 +${rewarded.staminaDelta}` : '',
+      rewarded.stressDelta ? `压力 ${rewarded.stressDelta}` : '',
+      rewarded.trustDelta ? `好感 +${rewarded.trustDelta}` : '',
+    ].filter(Boolean).join(' · ');
+    app.setChatStatus(`美铃已经在公寓里等你回来${parts ? `（${parts}）` : ''}。`);
+  } finally {
+    misuzuEventBusy = false;
+    render();
+  }
 }
 
 function incidentJournalMarkup(dayNumber, current) {
@@ -3451,9 +3953,13 @@ function fillSlotChooser(chooser, day) {
         ? `已经和${name}道别回到公寓。手机亮了一下——初星圈或 LINE 有新动静。`
         : `已经和${name}道别回到公寓。可以刷刷小手机、逛逛初星商店，然后休息进入明天。`;
     }
+    const nightSmashRank = smashRankForPoints(state.smash?.points);
     options = (nightlyActivityError && nightMissing
       ? slotOptionButton('data-slot-night="retry"', '重新推演今晚动向', '再次请求 AI 生成她今晚的活动与动态')
       : '')
+      + (ownsUnlock(state, 'console')
+        ? slotOptionButton('class="is-game" data-slot-night="smash"', '玩初星大乱斗（自由游玩）', `排位赛升段（当前：${nightSmashRank.name}）· 或拉${name}好友对战 · 不消耗时段`)
+        : '')
       + slotOptionButton('data-slot-night="phone"', hasUnread ? '打开小手机（有新动态）' : '打开小手机', '查看初星圈动态、LINE 与今日播报')
       + slotOptionButton('data-slot-night="shop"', '逛初星商店（网购）', '为她挑礼物、演出服或公寓小物件')
       + slotOptionButton('data-slot-night="end"', '休息，进入明天', '整理今天的记忆，恢复体力与压力');
@@ -3552,6 +4058,112 @@ function renderSlotUi() {
   }
   renderOutingCard(busy, homeView);
   renderDebutCard(busy, homeView);
+  renderMisuzuSkipCard(busy, homeView);
+  syncHomeChatLock();
+}
+
+function isHomeFreeChatAllowed() {
+  if (!state || !produceRunStarted(state)) return false;
+  const homeView = panelKind === 'home' || panelKind === 'chat';
+  if (!homeView) return false;
+  const busy = Boolean(
+    app.chatState?.pending
+    || app.state?.playing
+    || app.resourceLoadingActive
+    || slotBusy
+    || sideSceneBusy
+    || commissionSceneRequest
+    || orderBusy
+    || outingBusy
+    || milestoneBusy
+    || issueSceneBusy
+    || farewellBusy
+    || bondBusy
+    || shopBusy,
+  );
+  if (busy) return false;
+  // 休息日（10:00–20:00 每轮对话推进 1 小时）：移动到任意地点都开放自由对话与选项。
+  if (restHoursActive()) return true;
+  const hereId = getSandboxLocation(state.currentLocationId).id;
+  if (hereId !== HUB_LOCATION_ID) return false;
+  if (slotRunActive()) {
+    const day = slotDayNow();
+    if (day.slotIndex >= NIGHT_INDEX || day.phase !== 'choose') return false;
+  }
+  return idolVisible(state?.idolOrder, state?.currentLocationId);
+}
+
+function isOutingChoiceActive() {
+  const outing = state?.outing;
+  if (!outing || !slotRunActive()) return false;
+  const waiting = (outing.stage === 'choice1' || outing.stage === 'choice2') && outing.options.length === 3;
+  const here = sameSceneGroup(state.currentLocationId, outing.locationId);
+  const homeView = panelKind === 'home' || panelKind === 'chat';
+  if (!waiting || !here || !homeView) return false;
+  const busy = Boolean(
+    app.chatState?.pending
+    || app.state?.playing
+    || app.resourceLoadingActive
+    || slotBusy
+    || sideSceneBusy
+    || commissionSceneRequest
+    || orderBusy
+    || outingBusy
+    || milestoneBusy
+    || issueSceneBusy
+    || farewellBusy
+    || bondBusy
+    || shopBusy,
+  );
+  return !busy;
+}
+
+function syncHomeChatLock() {
+  const input = field('chatInput');
+  const sendBtn = field('sendChatBtn');
+  const suggestBtn = field('sandboxSuggestBtn');
+  const suggestPanel = field('sandboxSuggestPanel');
+  const allowed = isHomeFreeChatAllowed();
+  const outingChoiceActive = isOutingChoiceActive();
+  const inputAllowed = allowed || outingChoiceActive;
+  const hasCommissionChoices = Boolean(
+    state?.commissions?.pending
+    && Array.isArray(state.commissions.pending.options)
+    && state.commissions.pending.options.length > 0
+    && !commissionSceneRequest,
+  );
+  const suggestAllowed = allowed || hasCommissionChoices;
+  if (input) {
+    input.disabled = !inputAllowed;
+    if (outingChoiceActive) {
+      input.placeholder = '也可以直接写下你的自定义行动，按发送推进剧情…';
+      input.setAttribute('aria-label', '自定义选项行动');
+    } else if (allowed) {
+      if (restHoursActive()) {
+        const idolHere = idolVisible(state?.idolOrder, state?.currentLocationId);
+        input.placeholder = idolHere
+          ? `休息日 · 和${state?.idolId || '担当'}说点什么（每轮推进 1 小时）`
+          : '休息日 · 写下你想做的事（每轮推进 1 小时）';
+        input.setAttribute('aria-label', '休息日自由对话');
+      } else {
+        input.placeholder = `和${state?.idolId || '担当'}聊聊天（不计入楼层）`;
+        input.setAttribute('aria-label', '在主页和担当闲聊');
+      }
+    } else {
+      input.placeholder = app.chatState?.pending
+        ? `${producedShortLabel()}正在回复…`
+        : hasCommissionChoices
+          ? '请点击右侧「选项」选择本次委托的现场处理'
+          : '仅在主页未选择行动时可和担当闲聊';
+      input.setAttribute('aria-label', '输入框已锁定');
+    }
+  }
+  if (sendBtn) sendBtn.disabled = !inputAllowed;
+  if (suggestBtn) suggestBtn.disabled = !suggestAllowed;
+  if (!suggestAllowed && suggestPanel && !suggestPanel.hidden) {
+    suggestPanel.hidden = true;
+    suggestBtn?.setAttribute('aria-expanded', 'false');
+  }
 }
 
 function slotNavMessage(day) {
@@ -3620,7 +4232,7 @@ function renderRetryBar() {
   const busy = Boolean(
     app.chatState?.pending || outingBusy || commissionSceneRequest || nightlyActivityRequest
     || issueSceneBusy || farewellBusy || bondBusy || shopBusy || sideSceneBusy || orderBusy
-    || milestoneBusy || slotBusy || eventOpeningRequest,
+    || milestoneBusy || slotBusy || eventOpeningRequest || misuzuEventBusy,
   );
   bar.hidden = !retryBar || busy;
   if (!retryBar) return;
@@ -3683,7 +4295,7 @@ function outingContext(outing) {
   return {
     background: state.currentBackground,
     slotLabel: slotAt(outing.slotIndex).label,
-    memory: (state.dayMemories || []).at(-1)?.text || '',
+    memory: recentDayMemoriesText(7),
     scenes,
     whereabouts,
     goal: [
@@ -3932,10 +4544,12 @@ async function playOutingScene(kind) {
   if (state.outing?.locationId === outing.locationId) moveWithinScenes(confined.lastLocationId);
 }
 
-/** 玩家选了一项。第二次选择后马上结算奖励，再让 AI 写结局。 */
-async function chooseOutingOption(index) {
+/** 玩家选了一项（或通过下方输入框自定义行动）。第二次选择后马上结算奖励，再让 AI 写结局。 */
+async function chooseOutingOption(choiceOrIndex) {
   if (outingBusy || app.chatState.pending) return;
-  const result = pickOutingChoice(state.outing, index);
+  const result = typeof choiceOrIndex === 'string'
+    ? pickOutingCustomChoice(state.outing, choiceOrIndex)
+    : pickOutingChoice(state.outing, choiceOrIndex);
   if (!result.ok) return;
   let next = { ...state, outing: result.outing };
   if (result.next === 'ending') {
@@ -4032,7 +4646,7 @@ function renderOutingCard(busy, homeView) {
   const key = [eyebrow, title, buttons].join('|');
   if (key === outingCardKey) return;
   outingCardKey = key;
-  card.innerHTML = `<header><small>${escapeHtml(eyebrow)}</small><h3>${escapeHtml(title)}</h3></header><div class="sandbox-slot-options">${buttons}</div>`;
+  card.innerHTML = `<header><small>${escapeHtml(eyebrow)}</small><h3>${escapeHtml(title)}</h3></header><div class="sandbox-slot-options">${buttons}</div><p class="sandbox-outing-custom-hint" style="margin:6px 2px 0;font-size:12px;color:rgba(74,56,42,.74);">也可以直接在下方输入框写下自定义行动并发送</p>`;
 }
 
 let dayMemoryRequest = null;
@@ -4072,52 +4686,139 @@ async function beginNextDay(endingState, extraMinutes = 0) {
     sideStoryArchive: sideClosed.sideStoryArchive,
     inventory: sideClosed.inventory,
   });
-  sendMissedFarewell(endingState, endingDay);
+  const needMissedFarewell = !farewellDone(endingState, endingDay);
+  const fallbackFarewell = needMissedFarewell ? farewellFallback(endingState, endingDay).zh : '';
+  if (needMissedFarewell) state = writeSandboxSave(markFarewell(state, endingDay));
   state = writeSandboxSave(markGreetingPending(restDayMorning(state), state.day));
   greetingRequest = null;
   greetingWaitsForMemory = state.day;
   localBridge.restore(state.chatHistory);
   closePassDialog();
   render();
+  playDayFlip(endingDay);
   void returnToHub();
   const endedAtMidnight = Number(endingState?.time?.clockMinutes) >= Number(endingState?.time?.endMinutes);
   app.setChatStatus(endedAtMidnight
-    ? `第 ${endingDay} 日到 24:00 了，正在把这一天整理成记忆，并写下一份故事指导…`
-    : `第 ${endingDay} 日结束了，正在把这一天整理成记忆，并写下一份故事指导…`);
+    ? `第 ${endingDay} 日到 24:00 了，正在一次性整理昨日记忆与今日规划…`
+    : `第 ${endingDay} 日结束了，正在一次性整理昨日记忆与今日规划…`);
   if (dayMemoryRequest) return result;
   const guideDay = state.day;
-  dayMemoryRequest = requestSandboxCompletion(buildDayMemoryPrompt(endingState), {
-    label: '当天记忆',
-    system: '你是初星学园的记录员。只输出一段记忆正文，不要解释、标题或标签。',
-    maxTokens: 500,
-  }).then((text) => sanitizeDayMemory(text) || fallback).catch(() => fallback).then((memory) => {
-    state = writeSandboxSave({
-      ...state,
-      dayMemories: withDayMemory(state.dayMemories, endingDay, memory),
+  const fame = Number(state.wallet?.fame) || 0;
+  const idolName = state.idolId;
+  const runCrossDayBundle = (isManualRetry = false) => {
+    hideRetryBar('cross_day');
+    setSideStoryStatus(guideDay, { state: 'waiting' });
+    const bundlePrompt = buildDailyBundlePrompt({
+      state,
+      endingState,
+      includeMemory: true,
+      includeMissedFarewell: needMissedFarewell && !isManualRetry,
+      includeStories: true,
+      includeCommissions: true,
+      restDayLine: restDayPromptLine(state),
     });
-    greetingWaitsForMemory = 0;
-    prepareGreeting();
-    return requestSandboxCompletion([buildStoryGuidePrompt(state, memory), restDayPromptLine(state)].filter(Boolean).join('\n'), {
-      label: '故事指导',
-      system: '你是初星学园的故事指导。只输出 JSON，不要解释。',
-      maxTokens: 1800,
+    dayMemoryRequest = (async () => {
+      let bundle = null;
+      let lastError = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const raw = await requestSandboxCompletion(bundlePrompt, {
+            label: '跨日规划',
+            system: '你是初星学园沙盒的跨日汇总与规划器。严格按要求只输出一个 JSON 对象，不要解释。',
+            maxTokens: 3200,
+          });
+          const parsed = parseDailyBundle(raw, {
+            day: guideDay,
+            now: state.time.clockMinutes,
+            producedIdolId: idolName,
+            fame,
+            includeMemory: true,
+            includeMissedFarewell: needMissedFarewell && !isManualRetry,
+            includeStories: true,
+            includeCommissions: true,
+            fallbackMemory: fallback,
+            fallbackFarewell,
+          });
+          if (!parsed.ok) throw new Error('跨日规划回复不是有效的 JSON 格式。');
+          bundle = parsed;
+          break;
+        } catch (error) {
+          lastError = error;
+          if (attempt === 0 && (shouldAutoRetry(error, attempt) || /JSON/i.test(String(error?.message || '')))) {
+            app.setChatStatus('跨日规划没写成，自动重试一次…', 'busy');
+            continue;
+          }
+          throw error;
+        }
+      }
+      if (!bundle) throw lastError || new Error('跨日规划没有返回内容');
+      const memory = bundle.memory || fallback;
+      const guide = bundle.storyGuide || emptyStoryGuide(guideDay);
+      const board = bundle.sideStories || planSideStoryBoard(guide, { day: guideDay, now: state.time.clockMinutes, producedIdolId: idolName });
+      const commissions = bundle.commissions || commissionBoardFromPool({ day: guideDay, idolName, fame });
+      let nextState = {
+        ...state,
+        dayMemories: withDayMemory(state.dayMemories, endingDay, memory),
+        storyGuide: guide,
+        sideStories: board,
+        commissions,
+        flags: { ...state.flags, sideStoryPlannedDay: guideDay },
+      };
+      if (needMissedFarewell && !isManualRetry) {
+        const msg = bundle.missedFarewell || fallbackFarewell;
+        nextState = markFarewell(nextState, endingDay, msg);
+        state = writeSandboxSave(nextState);
+        pushLineMessage(msg);
+      } else {
+        state = writeSandboxSave(nextState);
+      }
+      if (board.items.length) {
+        setSideStoryStatus(guideDay, { state: 'ready', count: board.items.length, clues: bundle.cluesApplied ? 'ai' : 'template' });
+      } else if (!guide.stories.length) {
+        setSideStoryStatus(guideDay, { state: 'failed', message: '故事指导这次没有写成' });
+      } else {
+        setSideStoryStatus(guideDay, { state: 'empty', message: '故事指导里的小事都已经过了时段，或者都和担当有关' });
+      }
+      render();
+      app.setChatStatus(`第 ${endingDay} 日的记忆已记下。第 ${guideDay} 日安排了 ${guide.stories.length} 件偶像之间的故事。${restDayNote(guideDay)}`);
+    })().catch((error) => {
+      const errText = describeGenerationFailure(error) || String(error?.message || error);
+      let nextState = {
+        ...state,
+        dayMemories: withDayMemory(state.dayMemories, endingDay, fallback),
+        storyGuide: emptyStoryGuide(guideDay),
+        commissions: commissionBoardFromPool({ day: guideDay, idolName, fame }),
+        flags: { ...state.flags, sideStoryPlannedDay: guideDay },
+      };
+      if (needMissedFarewell && !isManualRetry) {
+        nextState = markFarewell(nextState, endingDay, fallbackFarewell);
+        state = writeSandboxSave(nextState);
+        pushLineMessage(fallbackFarewell);
+      } else {
+        state = writeSandboxSave(nextState);
+      }
+      setSideStoryStatus(guideDay, { state: 'failed', message: errText });
+      render();
+      const message = `跨日规划没写成：${errText}`;
+      app.setChatStatus(`已经进入第 ${state.day} 日。${message}${restDayNote(state.day) ? ` ${restDayNote(state.day)}` : ''}`, 'error');
+      showRetryBar({
+        scope: 'cross_day',
+        message,
+        retry: () => { void runCrossDayBundle(true); },
+        locationId: state.currentLocationId,
+      });
+    }).finally(() => {
+      dayMemoryRequest = null;
+      greetingWaitsForMemory = 0;
+      // 跨日汇总落盘后再串行触发早安问候，绝不和后台请求同时发送。
+      if (!isManualRetry) {
+        prepareGreeting();
+        void ensureDailyEvent();
+      }
     });
-  }).then((text) => {
-    const guide = parseStoryGuide(text, { day: guideDay, producedIdolId: state.idolId });
-    state = writeSandboxSave({ ...state, storyGuide: guide });
-    render();
-    app.setChatStatus(`第 ${endingDay} 日的记忆已记下。第 ${guideDay} 日安排了 ${guide.stories.length} 件偶像之间的故事。${restDayNote(guideDay) || '正在想今天的事件…'}`);
-  }).catch((error) => {
-    state = writeSandboxSave({ ...state, storyGuide: emptyStoryGuide(guideDay) });
-    render();
-    app.setChatStatus(`已经进入第 ${state.day} 日。故事指导这次没有写成：${String(error?.message || error)}${restDayNote(state.day) ? ` ${restDayNote(state.day)}` : ''}`);
-  }).finally(() => {
-    dayMemoryRequest = null;
-    greetingWaitsForMemory = 0;
-    void ensureDailyEvent();
-    void ensureDailyCommissions();
-    void ensureDailySideStories();
-  });
+    return dayMemoryRequest;
+  };
+  runCrossDayBundle(false);
   return result;
 }
 
@@ -4212,9 +4913,27 @@ function noteSlotCutIn(started, day) {
   cutInKey = key;
   // 刚打开页面时只记下当前时段，不放横幅。
   if (!key || !previous || previous === key) return;
+  // 换日由日历翻页转场（playDayFlip）负责，这里只放同一天里的时段横幅。
   const newDay = previous.split('|')[0] !== String(state.day);
-  if (newDay) playCutIn(`DAY ${state.day}`, `第 ${state.day} 日 · ${slot.label}`);
-  else playCutIn(slot.label, SLOT_CUT_IN_EN[slot.label] || 'NEXT');
+  if (!newDay) playCutIn(slot.label, SLOT_CUT_IN_EN[slot.label] || 'NEXT');
+}
+
+// ---------- 换日转场：撕页日历 ----------
+let dayFlip = null;
+
+/** 从 fromDay 那一页翻到今天。纯视觉，不等它放完；点一下可以跳过，连续换日会接着翻。 */
+function playDayFlip(fromDay) {
+  if (!produceRunStarted(state)) return;
+  const toDay = Number(state.day);
+  if (!Number.isFinite(Number(fromDay)) || Number(fromDay) === toDay) return;
+  if (!dayFlip) {
+    const host = field('sandboxCutIn')?.parentElement;
+    if (!host) return;
+    dayFlip = createDayFlip(host);
+  }
+  const fromPage = dayFlipPage(state, fromDay, { condition: conditionOnDay(state, fromDay) });
+  const toPage = dayFlipPage(state, toDay, { condition: conditionView(state) });
+  void dayFlip.play(fromPage, toPage);
 }
 
 function mapActiveLocationId() {
@@ -4230,7 +4949,7 @@ function followLocationClock() {
   state = writeSandboxSave(next);
   syncInlineChat();
   const script = app.elements?.script?.value || '';
-  if (previous && script.includes(previous) && !app.chatState?.pending) {
+  if (previous && script.includes(previous) && !app.chatState?.pending && !openingPlaybackBusy && !app.state?.playing && !app.resourceLoadingActive) {
     app.elements.script.value = script.split(previous).join(state.currentBackground);
     app.compile();
   }
@@ -4355,15 +5074,9 @@ function render() {
     button.classList.toggle('is-disabled', growth);
   });
   if (!field('sandboxProduceBoard')?.hidden) renderProduceBoard();
-  const composer = field('chatInput');
-  const idolHere = idolVisible(state?.idolOrder, state?.currentLocationId);
-  if (composer && !app.chatState?.pending) {
-    composer.disabled = false;
-    composer.placeholder = idolHere ? `和${snapshot.idolId}说点什么` : '写下自己的行动';
-    composer.setAttribute('aria-label', idolHere ? '对偶像说' : '自己的行动');
-  }
   renderSuggestedActions();
   renderSlotUi();
+  syncHomeChatLock();
   renderRetryBar();
   renderIssueBanner();
   if (panelKind === 'journal') renderJournalPanel();
@@ -4934,7 +5647,15 @@ function producedChatKey() {
 
 function producedShortLabel() {
   const name = String(state?.idolId || '藤田琴音');
-  return name === '藤田琴音' ? '琴音' : name;
+  if (name === '藤田琴音') return '琴音';
+  if (name === '秦谷美铃') return '美铃';
+  if (name === '花海咲季') return '咲季';
+  if (name === '月村手毬') return '手毬';
+  if (name === '葛城莉莉娅') return '莉莉娅';
+  if (name === '花海佑芽') return '佑芽';
+  if (name === '筱泽广') return '广';
+  if (name === '仓本千奈') return '千奈';
+  return name;
 }
 
 function producedActorId() {
@@ -4995,13 +5716,33 @@ async function playIdolExit() {
 
 function waitUntilPlaybackSettles() {
   return new Promise((resolve) => {
-    const start = Date.now();
+    let phaseStart = Date.now();
     let sawPlaying = false;
+    const preload = app.preloadPromise;
+    let preloadDone = !preload;
+    let preloadReady = !preload;
+    if (preload) {
+      preload.then((ready) => {
+        preloadDone = true;
+        preloadReady = Boolean(ready);
+        phaseStart = Date.now();
+      }).catch(() => {
+        preloadDone = true;
+        preloadReady = false;
+      });
+    }
     const tick = () => {
-      if (app.state.playing) sawPlaying = true;
-      const elapsed = Date.now() - start;
+      if (app.state.playing && !sawPlaying) {
+        sawPlaying = true;
+        phaseStart = Date.now();
+      }
       if (sawPlaying && !app.state.playing) return resolve();
-      if (elapsed > 90000) return resolve();
+      if (preloadDone && !preloadReady && !app.resourceLoadingActive) return resolve();
+      // 玩家手动逐句阅读（未开自动播放）时不设硬超时，避免第一话或长剧情中途被强行打断回教室。
+      // 仅在预加载已结束但始终没能进入播放态时兜底退出，防止死等。
+      if (!sawPlaying && preloadDone && !app.resourceLoadingActive && Date.now() - phaseStart > 15000) {
+        return resolve();
+      }
       setTimeout(tick, 200);
     };
     setTimeout(tick, 200);
@@ -5009,8 +5750,6 @@ function waitUntilPlaybackSettles() {
 }
 
 async function playReplyScript(script) {
-  const previousAuto = app.elements.auto?.checked;
-  if (app.elements.auto) app.elements.auto.checked = true;
   applyStageCamera('chat');
   app.stop();
   app.chatState.active = true;
@@ -5020,11 +5759,7 @@ async function playReplyScript(script) {
   showPanel('home');
   document.querySelector('.sandbox-story-chrome')?.classList.add('is-visible');
   app.compile();
-  try {
-    await waitUntilPlaybackSettles();
-  } finally {
-    if (app.elements.auto) app.elements.auto.checked = previousAuto !== false;
-  }
+  await waitUntilPlaybackSettles();
 }
 
 async function playArrivalTalk(location, arrival, { fallback = false } = {}) {
@@ -5333,7 +6068,7 @@ async function playIdolOrderReply(context, { fallback = false } = {}) {
         return false;
       }
     }
-    if (!plan.presentForReply && !plan.revealAfter) script = withoutIdolCast(script);
+    if (!plan.presentForReply && !plan.revealAfter) script = withoutIdolCast(script, state?.idolId);
     await playReplyScript(script);
     if (plan.shouldExit && state.currentLocationId === hereId) await playIdolExit();
     if (!plan.revealAfter) state = writeSandboxSave({ ...state, idolOrder: plan.nextOrder });
@@ -5598,7 +6333,9 @@ function syncInlineChat() {
   app.chatContext = () => [
     buildSandboxAiContext(state, { locationLabel: location?.label || '', soloAction: !idolHere }),
     idolHere ? produceOpeningContext(state) : '',
-    restHoursActive() ? restHourPrompt(state, { present: idolHere || sandboxPeopleHere(state).some((person) => !person.isProducedIdol) }) : '',
+    restHoursActive()
+      ? restHourPrompt(state, { present: idolHere || sandboxPeopleHere(state).some((person) => !person.isProducedIdol) })
+      : '【主页闲聊】现在在主页等待选择行动，和制作人轻松聊 1 到 3 句 <beat> 即可。不要推进时间、不要换场景、不要让其他偶像出场，也不要输出任何标记。',
   ].filter(Boolean).join('\n\n');
 }
 
@@ -5617,9 +6354,8 @@ function renderStartScreen() {
       button.type = 'button';
       button.dataset.idol = name;
       button.textContent = name;
-      const episode = idolEpisode(name);
       const tag = document.createElement('small');
-      tag.textContent = episode?.kind === 'original' ? '原作第一话' : (episode ? '第一话占位' : 'AI 第一话');
+      tag.textContent = 'AI 第一话';
       button.append(tag);
       list.append(button);
     }
@@ -5655,11 +6391,9 @@ async function beginProduce() {
   renderStartScreen();
   render();
   syncInlineChat();
-  const opening = playProduceOpening();
+  await playProduceOpening();
   void ensureDailyEvent();
-  void ensureDailyCommissions();
-  void ensureDailySideStories();
-  await opening;
+  void ensureDailyBundle();
   if (slotRunActive() && state.day === 1 && slotDayNow().slotIndex === 2 && !slotDayNow().log.length) {
     await returnToHub();
     app.setChatStatus(`第一天下午报到完成！今天先体验 2 个行动时段，傍晚道别后回公寓看看小手机。`);
@@ -5672,6 +6406,7 @@ async function playProduceOpening() {
   hideRetryBar('opening');
   rememberSuggestedActions([]);
   deferEventOpening = true;
+  openingPlaybackBusy = true;
   if (button) button.disabled = true;
   app.stop();
   app.chatState.pending = true;
@@ -5680,30 +6415,19 @@ async function playProduceOpening() {
   let played = false;
   try {
     const location = getSandboxLocation(state.currentLocationId);
-    // Idols other than Kotone play their converted 原作第一话 script; Kotone and
-    // any idol whose script cannot be read keep the AI-written opening.
+    // 每个担当的开场都和琴音一样交给 AI。嵌在酒馆里时 bridge.send 会变成 sandboxStoryPrompt。
     let normalized = null;
-    if (idolEpisode(state.idolId)) {
+    let lastError = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
-        const episodeScript = await loadIdolEpisodeScript(state.idolId);
-        if (episodeScript) normalized = normalizeChatReply(episodeScript, { preserveBackground: true, preserveStaging: true });
+        const payload = await bridge.send(buildProduceOpeningPrompt(state, { locationLabel: location.label }), { maxTokens: 12000, timeoutMs: 240000 });
+        normalized = normalizeChatReply(absorbEventPatch(payload?.rawText || payload?.text || '', `bond-${state.day}-${state.idolId}`), { preserveBackground: true, preserveStaging: true });
+        if (!normalized.ok) throw new Error(normalized.error || '第一话没有写成可播放的 Beat。');
+        break;
       } catch (error) {
-        console.info('[sandbox] 原作第一话读取失败，改用 AI 生成', error);
-      }
-    }
-    if (!normalized?.ok) {
-      let lastError = null;
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        try {
-          const payload = await bridge.send(buildProduceOpeningPrompt(state, { locationLabel: location.label }), { maxTokens: 12000, timeoutMs: 240000 });
-          normalized = normalizeChatReply(absorbEventPatch(payload?.rawText || payload?.text || '', `bond-${state.day}-${state.idolId}`), { preserveBackground: true, preserveStaging: true });
-          if (!normalized.ok) throw new Error(normalized.error || '第一话没有写成可播放的 Beat。');
-          break;
-        } catch (error) {
-          lastError = error;
-          if (attempt === 0 && shouldAutoRetry(error, attempt)) continue;
-          throw lastError;
-        }
+        lastError = error;
+        if (attempt === 0 && shouldAutoRetry(error, attempt)) continue;
+        throw lastError;
       }
     }
     if (!normalized?.ok) throw new Error(normalized?.error || '第一话没有写成可播放的 Beat。');
@@ -5712,8 +6436,9 @@ async function playProduceOpening() {
     app.chatState.active = true;
     app.chatState.introPending = false;
     app.chatState.idolKey = producedChatKey();
-    app.elements.script.value = normalized.script;
+    app.elements.script.value = coerceOpeningBackgrounds(normalized.script, state.idolId);
     showPanel('home');
+    document.querySelector('.sandbox-story-chrome')?.classList.add('is-visible');
     applyStageCamera('story');
     app.compile();
     await waitUntilPlaybackSettles();
@@ -5730,18 +6455,25 @@ async function playProduceOpening() {
     app.chatState.pending = false;
     app.setChatControlsDisabled(false);
     if (button) button.disabled = false;
+    openingPlaybackBusy = false;
     deferEventOpening = false;
     renderRetryBar();
   }
   if (played) await playPendingEventOpening();
 }
 
-async function loadSandboxWorldbook() {
-  try {
-    tavernBook = await loadTavernWorldbook('初星学园');
-  } catch {
-    tavernBook = [];
-  }
+function loadSandboxWorldbook() {
+  worldbookLoad = (async () => {
+    try {
+      const loaded = await loadTavernWorldbook('初星学园');
+      tavernBook = Array.isArray(loaded) ? loaded : [];
+    } catch (error) {
+      tavernBook = [];
+      console.warn('[sandbox] 初星学园世界书没有读到', error);
+    }
+    return tavernBook;
+  })();
+  return worldbookLoad;
 }
 
 function describePlanPreview(preview) {
@@ -5773,17 +6505,41 @@ field('sandboxAiPlanBtn')?.addEventListener('click', async () => {
     if (status) status.textContent = '先写下你想安排的时间段。';
     return;
   }
+  hideRetryBar('plan');
   button.disabled = true;
   if (status) status.textContent = '正在让 AI 整理安排…';
   try {
-    const normalized = normalizeSandboxPlanReply(await requestSandboxCompletionForeground(buildSandboxPlanPrompt(state, input.value)));
-    if (!normalized.ok) throw new Error(normalized.errors?.[0]?.message || 'AI 计划无法解析');
+    let normalized = null;
+    let lastError = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const res = normalizeSandboxPlanReply(await requestSandboxCompletionForeground(buildSandboxPlanPrompt(state, input.value)));
+        if (!res.ok) throw new Error(res.errors?.[0]?.message || 'AI 计划无法解析');
+        normalized = res;
+        break;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 0 && (shouldAutoRetry(error, attempt) || /无法解析/.test(String(error?.message || '')))) {
+          if (status) status.textContent = 'AI 整理安排失败，正在自动重试一次…';
+          continue;
+        }
+        throw error;
+      }
+    }
+    if (!normalized) throw lastError || new Error('AI 计划无法解析');
     const validation = validateLongPlan(normalized.plan, state);
     pendingLongPlan = validation.ok ? normalized.plan : null;
     field('sandboxCommitPlanBtn').disabled = !validation.ok;
     if (status) status.textContent = validation.ok ? describePlanPreview(validation.preview) : (validation.errors?.[0]?.message || 'AI 计划无法执行。');
   } catch (error) {
-    if (status) status.textContent = `AI 暂不可用，已保留手动预览：${String(error?.message || error)}`;
+    const errText = describeGenerationFailure(error) || String(error?.message || error);
+    if (status) status.textContent = `AI 暂不可用，已保留手动预览：${errText}`;
+    showRetryBar({
+      scope: 'plan',
+      message: `AI 整理安排失败：${errText}`,
+      retry: () => { field('sandboxAiPlanBtn')?.click(); },
+      locationId: state.currentLocationId,
+    });
   } finally {
     button.disabled = false;
   }
@@ -5840,7 +6596,7 @@ function storeActionResult(result) {
 async function playActionBeat(result) {
   applyStageCamera('chat');
   let script = result.beatScript || buildActionBeat(result.action, result.state);
-  if (!idolVisible(state.idolOrder, state.currentLocationId)) script = withoutIdolCast(script);
+  if (!idolVisible(state.idolOrder, state.currentLocationId)) script = withoutIdolCast(script, state?.idolId);
   app.elements.script.value = script;
   document.querySelector('.sandbox-story-chrome')?.classList.add('is-visible');
   app.compile();
@@ -5887,6 +6643,21 @@ async function runProduceAction(kind, attribute) {
     return;
   }
   const label = spActive ? `${attribute} SP训练` : `${attribute}${kind === 'lesson' ? '公开课' : '训练'}`;
+  // 秦谷美铃专属机制：非雨天上课/训练可能翘课溜去茶室/中庭/天台打盹
+  if (isMisuzu(state.idolId)) {
+    const slotIndex = slotRunActive() ? slotDayNow().slotIndex : -1;
+    const skipInfo = rollMisuzuSkipClass(state, {
+      kind,
+      attribute,
+      slotIndex,
+      seed: normalizeIncidents(state.incidents).seed || state.idolId,
+    });
+    if (skipInfo.skipped) {
+      if (status) status.textContent = '';
+      await startMisuzuSkipEvent({ kind, attribute, spActive, conditioned, settlement, label, skipInfo });
+      return;
+    }
+  }
   const result = runSandboxAction({
     kind,
     attribute,
@@ -6020,6 +6791,28 @@ field('sandboxShopView')?.addEventListener('click', (event) => {
   else if (button.dataset.shopWear) void wearShopOutfit(button.dataset.shopWear);
   else if (button.dataset.shopGame) void playConsoleGame();
 });
+function phoneWorldbookEntries() {
+  const text = String(readStoredFreeChatSettings().worldbook || '').trim();
+  let pasted = [];
+  if (text.startsWith('{') || text.startsWith('[')) {
+    try { pasted = importTavernWorldbook(JSON.parse(text)); } catch { pasted = []; }
+  }
+  return [...(Array.isArray(tavernBook) ? tavernBook : []), ...pasted];
+}
+
+function phoneWorldbookScanHint(idol) {
+  const name = String(idol || state?.idolId || '').trim();
+  const score = name && name === state?.idolId
+    ? Number(state?.stats?.trust) || 0
+    : Number(state?.idolAffinity?.[name]) || 0;
+  const tag = affinityStageTag(name, score);
+  return [
+    name ? `当前偶像：${name}` : '',
+    `当前担当：${state?.idolId || name}`,
+    tag ? `好感度阶段标签：${tag}` : '',
+  ].filter(Boolean).join('\n');
+}
+
 const sandboxPhone = mountSandboxPhone({
   getClockLabel: () => (slotRunActive() ? slotAt(slotDayNow().slotIndex).label : formatTimeLabel(state?.time?.clockMinutes || 0)),
   getDayLabel: () => `第${state?.day || 1}日`,
@@ -6033,6 +6826,45 @@ const sandboxPhone = mountSandboxPhone({
     state = writeSandboxSave({ ...state, phone: normalizePhoneState(nextPhone, { defaultIdol: state?.idolId }) });
   },
   runAi: (task) => aiQueue.run(task, { foreground: true, label: 'LINE' }),
+  getExtraContext: (targetIdol) => buildSmashPromptContext(state?.smash, { idolId: targetIdol || state?.idolId, day: state?.day || 1 }),
+  getWorldbookEntries: async () => {
+    await worldbookLoad;
+    return phoneWorldbookEntries();
+  },
+  getWorldbookScanHint: (targetIdol) => phoneWorldbookScanHint(targetIdol),
+  requestReply: stBridge
+    ?       async ({ idol, history, extraContext, scanHint }) => {
+        await worldbookLoad;
+        const messages = buildPhoneLineMessages({
+          idol,
+          history,
+          extraContext,
+          worldbookEntries: phoneWorldbookEntries(),
+          scanHint: scanHint || phoneWorldbookScanHint(idol),
+        });
+        const sys = messages[0]?.content || '';
+        const convo = messages.slice(1).map((m) => `${m.role === 'assistant' ? idol : '制作人'}：${m.content}`).join('\n');
+        const lastUser = [...history].reverse().find((item) => item?.role !== 'assistant');
+        const spoken = String(lastUser?.text || '').trim() || '（一条消息）';
+        const prompt = `${convo}\n请以${idol}的口吻回复制作人最后一条 LINE。${PHONE_LINE_FORMAT}`;
+        let lastError = null;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            // 静默生成：不走对话补全预设，世界书已写在 system 里。
+            const raw = await stBridge.sendQuietPrompt(prompt, { system: sys, allowPresetFallback: false });
+            const reply = cleanPhoneReply(raw);
+            if (!reply) throw new Error('没有收到回复。');
+            rememberStDialogue(`【LINE · ${idol}】制作人：${spoken}`, reply);
+            return reply;
+          } catch (error) {
+            lastError = error;
+            if (attempt === 0 && (shouldAutoRetry(error, attempt) || /没有收到回复/.test(String(error?.message || '')))) continue;
+            throw error;
+          }
+        }
+        throw lastError || new Error('没有收到回复。');
+      }
+    : null,
 });
 field('sandboxPhoneBtn')?.addEventListener('click', () => openPhone());
 field('sandboxPhoneCorner')?.addEventListener('click', () => openPhone());
@@ -6349,7 +7181,8 @@ function importSavePayload(input) {
   app.elements.script.value = reopened.script;
   document.querySelector('.sandbox-story-chrome')?.classList.add('is-visible');
   app.compile();
-  app.preloadPromise?.then((ready) => (ready ? app.goTo(0, { autoplay: false }) : undefined)).catch(() => {});
+  const reopenPreload = app.preloadPromise;
+  reopenPreload?.then((ready) => (ready && app.preloadPromise === reopenPreload ? app.goTo(0, { autoplay: false }) : undefined)).catch(() => {});
   const pendingOptions = state.commissions?.pending?.options;
   rememberSuggestedActions(pendingOptions?.length === 4 ? pendingOptions : state.suggestedActions);
   showPanel('home');
@@ -6357,8 +7190,7 @@ function importSavePayload(input) {
   renderStartScreen();
   if (produceRunStarted(state)) {
     void ensureDailyEvent();
-    void ensureDailyCommissions();
-    void ensureDailySideStories();
+    void ensureDailyBundle();
     if (state.outing && state.outing.stage !== 'done' && sameSceneGroup(state.currentLocationId, state.outing.locationId)) {
       void continueOuting();
     }
@@ -6425,6 +7257,7 @@ field('sandboxSlotChooser')?.addEventListener('click', (event) => {
   else if (button.dataset.slotInvite === 'accept') void playInvite();
   else if (button.dataset.slotInvite === 'decline') declineSlotInvite();
   else if (button.dataset.slotNight === 'retry') deliverNightlySns({ retry: true });
+  else if (button.dataset.slotNight === 'smash') openNightSmashFreePlay();
   else if (button.dataset.slotNight === 'phone') openPhone();
   else if (button.dataset.slotNight === 'shop') showPanel('shop');
   else if (button.dataset.slotNight === 'end') void endSlotDay();
@@ -6462,6 +7295,10 @@ field('sandboxDebutCard')?.addEventListener('submit', (event) => {
   const line = String(input?.value || '').trim() || DEBUT_CHEER_CHOICES[0];
   void advanceDebutToWaitingRoom(line);
 });
+field('sandboxMisuzuSkipCard')?.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-misuzu-skip-choice]');
+  if (btn && !btn.disabled) void resolveMisuzuSkipChoice(btn.dataset.misuzuSkipChoice);
+});
 field('sandboxLiveRetryBtn')?.addEventListener('click', () => {
   launchDebutLiveStage();
 });
@@ -6498,18 +7335,19 @@ if (opening.order.mode !== savedOrder.mode || opening.order.locationId !== saved
 }
 app.elements.script.value = opening.script;
 app.compile();
-app.preloadPromise?.then((ready) => {
-  if (ready) return app.goTo(0, { autoplay: false });
+const initialPreload = app.preloadPromise;
+initialPreload?.then((ready) => {
+  if (ready && app.preloadPromise === initialPreload) return app.goTo(0, { autoplay: false });
   return undefined;
 }).catch(() => {});
 render();
 renderStartScreen();
 showPanel(panelKind);
+if (stBridge) stBridge.requestHostState();
 loadSandboxWorldbook();
 if (produceRunStarted(state)) {
   void ensureDailyEvent();
-  void ensureDailyCommissions();
-  void ensureDailySideStories();
+  void ensureDailyBundle();
   if (slotRunActive() && slotDayNow().phase === 'choose') {
     const hereId = getSandboxLocation(state.currentLocationId).id;
     if (slotDayNow().slotIndex >= NIGHT_INDEX && hereId !== NIGHT_LOCATION_ID) void returnToNightHome();

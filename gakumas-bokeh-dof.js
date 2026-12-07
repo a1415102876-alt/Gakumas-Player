@@ -89,26 +89,42 @@ const BLUR_FRAGMENT = `
 uniform sampler2D gkSource;
 uniform vec4 gkKernel[${SAMPLE_COUNT}]; // x, y (height units), length, x * rcpAspect
 uniform float gkPixel;
+uniform float gkRcpAspect;
 varying vec2 vUv;
+float max3(vec3 c) { return max(c.r, max(c.g, c.b)); }
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main() {
     vec4 samp0 = texture2D(gkSource, vUv);
     vec4 bgAcc = vec4(0.0);
     vec4 fgAcc = vec4(0.0);
+    float fgCoverage = 0.0;
     float margin = gkPixel * 2.0;
+    // Per-pixel IGN rotation + radial jitter turns the 5 discrete rings into a smooth disc,
+    // eliminating concentric ghost outlines around bright foreground rim highlights.
+    float n1 = ign(gl_FragCoord.xy);
+    float n2 = ign(gl_FragCoord.xy + vec2(17.3, 31.7));
+    float angle = n1 * (6.2831853 / 7.0);
+    float ca = cos(angle), sa = sin(angle);
+    float rJitter = 1.0 + (n2 - 0.5) * (0.9 / float(${RINGS}));
     for (int si = 0; si < ${SAMPLE_COUNT}; si++) {
         vec4 k = gkKernel[si];
-        vec4 samp = texture2D(gkSource, vUv + vec2(k.w, k.y));
+        vec2 rot = vec2(k.x * ca - k.y * sa, k.x * sa + k.y * ca) * rJitter;
+        float kLen = k.z * rJitter;
+        vec4 samp = texture2D(gkSource, vUv + vec2(rot.x * gkRcpAspect, rot.y));
         float bgCoC = max(min(samp0.a, samp.a), 0.0);
-        float bgWeight = clamp((bgCoC - k.z + margin) / margin, 0.0, 1.0);
-        float fgWeight = clamp((-samp.a - k.z + margin) / margin, 0.0, 1.0);
+        float bgWeight = clamp((bgCoC - kLen + margin) / margin, 0.0, 1.0);
+        float fgWeight = clamp((-samp.a - kLen + margin) / margin, 0.0, 1.0);
         fgWeight *= step(gkPixel, -samp.a);
+        // Karis-like luma weighting prevents single-pixel HDR rim highlights from stamping
+        // glowing ghost silhouettes across the foreground bokeh disc.
+        float lumaW = 1.0 / (1.0 + 0.5 * max3(samp.rgb));
         bgAcc += vec4(samp.rgb, 1.0) * bgWeight;
-        fgAcc += vec4(samp.rgb, 1.0) * fgWeight;
+        fgAcc += vec4(samp.rgb, 1.0) * (fgWeight * lumaW);
+        fgCoverage += fgWeight;
     }
     bgAcc.rgb /= bgAcc.a + (bgAcc.a == 0.0 ? 1.0 : 0.0);
     fgAcc.rgb /= fgAcc.a + (fgAcc.a == 0.0 ? 1.0 : 0.0);
-    fgAcc.a *= 3.14159265 / float(${SAMPLE_COUNT});
-    float alpha = clamp(fgAcc.a, 0.0, 1.0);
+    float alpha = clamp(fgCoverage * (3.14159265 / float(${SAMPLE_COUNT})), 0.0, 1.0);
     gl_FragColor = vec4(mix(bgAcc.rgb, fgAcc.rgb, alpha), alpha);
 }
 `;
@@ -118,9 +134,14 @@ uniform sampler2D gkSource;
 uniform vec2 gkTexel;
 varying vec2 vUv;
 void main() {
-    vec2 d = gkTexel * 0.5;
-    gl_FragColor = (texture2D(gkSource, vUv + vec2(-d.x, -d.y)) + texture2D(gkSource, vUv + vec2(d.x, -d.y))
-        + texture2D(gkSource, vUv + vec2(-d.x, d.y)) + texture2D(gkSource, vUv + vec2(d.x, d.y))) * 0.25;
+    // 9-tap tent filter smooths the per-pixel IGN bokeh jitter into clean discs.
+    vec2 d = gkTexel;
+    vec4 c = texture2D(gkSource, vUv) * 4.0;
+    c += (texture2D(gkSource, vUv + vec2(-d.x, 0.0)) + texture2D(gkSource, vUv + vec2(d.x, 0.0))
+        + texture2D(gkSource, vUv + vec2(0.0, -d.y)) + texture2D(gkSource, vUv + vec2(0.0, d.y))) * 2.0;
+    c += texture2D(gkSource, vUv + vec2(-d.x, -d.y)) + texture2D(gkSource, vUv + vec2(d.x, -d.y))
+        + texture2D(gkSource, vUv + vec2(-d.x, d.y)) + texture2D(gkSource, vUv + vec2(d.x, d.y));
+    gl_FragColor = c * (1.0 / 16.0);
 }
 `;
 
@@ -245,7 +266,7 @@ export class BokehDepthOfField {
         });
         this.blurMaterial = material(BLUR_FRAGMENT, {
             gkSource: { value: null }, gkKernel: { value: Array.from({ length: SAMPLE_COUNT }, () => new THREE.Vector4()) },
-            gkPixel: { value: 1 / REFERENCE_HEIGHT },
+            gkPixel: { value: 1 / REFERENCE_HEIGHT }, gkRcpAspect: { value: 1 },
         });
         this.postMaterial = material(POST_FILTER_FRAGMENT, { gkSource: { value: null }, gkTexel: { value: new THREE.Vector2() } });
         this.compositeMaterial = material(COMPOSITE_FRAGMENT, {
@@ -290,6 +311,7 @@ export class BokehDepthOfField {
         p.gkMaxRadius.value = settings.maxRadius;
         post.blit(this.prefilterMaterial, this.prefiltered);
         this.blurMaterial.uniforms.gkSource.value = this.prefiltered.texture;
+        this.blurMaterial.uniforms.gkRcpAspect.value = rcpAspect;
         post.blit(this.blurMaterial, this.blurred);
         this.postMaterial.uniforms.gkSource.value = this.blurred.texture;
         this.postMaterial.uniforms.gkTexel.value.set(1 / halfW, 1 / halfH);

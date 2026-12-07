@@ -21,8 +21,8 @@ test('课题数据：每个课题都有解锁条件、四档状态和模板戏',
     assert.ok(issue.fallbackScene.length >= 2, issue.id);
     assert.ok(issue.target >= 2);
   }
-  assert.deepEqual(issuePackFor('花海咲季'), []);
-  assert.equal(Object.keys(IDOL_ISSUE_PACKS).length, 1);
+  assert.deepEqual(issuePackFor('未配置偶像'), []);
+  assert.equal(Object.keys(IDOL_ISSUE_PACKS).length, 13);
 });
 
 test('按天解锁；第一次训练解锁透支身体，训练结束后就补戏', () => {

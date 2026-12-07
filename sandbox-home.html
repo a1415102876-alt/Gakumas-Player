@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#f4d7b0">
   <title>初星日常沙盒</title>
   <link rel="stylesheet" href="./beat-player.css?v=20261106-hide-2d-floor-v1">
-  <link rel="stylesheet" href="./sandbox-home.css?v=20261202-phone-retry-v1">
+  <link rel="stylesheet" href="./sandbox-home.css?v=20261203-phone-ui-v1">
+  <link rel="stylesheet" href="./sandbox/sandbox-smash.css?v=20261204-smash-v1">
+  <link rel="stylesheet" href="./sandbox/sandbox-day-flip.css?v=20261205-day-flip-v1">
   <script type="importmap">
     {
       "imports": {
@@ -35,7 +37,7 @@
         <span title="好感度"><b>好感</b><strong id="sandboxAffinity">0</strong></span>
         <span id="sandboxStressChip" class="sandbox-stress-chip" data-level="low" title="压力状态"><b>压力</b><strong id="sandboxStress">0</strong></span>
       </div>
-      <div class="sandbox-idol-select"><button type="button" data-panel="info"><strong id="sandboxProduceName">藤田琴音</strong><small>担当</small><b>⌄</b></button><button type="button" id="sandboxPhoneCorner" class="sandbox-phone-launch" aria-label="打开小手机"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><circle cx="12" cy="18" r="1"></circle></svg></button><button type="button" data-panel="info" aria-label="设置">设</button></div>
+      <div class="sandbox-idol-select"><button type="button" data-panel="info"><strong id="sandboxProduceName">藤田琴音</strong><small>担当</small><b>⌄</b></button><button type="button" data-panel="info" aria-label="设置">设</button></div>
     </header>
 
     <section class="sandbox-stage-wrap" aria-label="初星学园主页">
@@ -62,9 +64,11 @@
         <div class="gk-hud gk-hud-right">
           <button class="sandbox-banner" type="button" data-panel="quests"><small>本日限定</small><strong>和担当一起<br>完成新的课题</strong><em>NEW / 主线课题</em></button>
           <button type="button" id="sandboxConditionChip" class="sandbox-condition-chip" aria-label="今日状况" hidden></button>
+          <button type="button" id="sandboxWeatherChip" class="sandbox-condition-chip sandbox-weather-chip" aria-label="今日天气" hidden></button>
           <section id="sandboxSlotChooser" class="sandbox-slot-chooser" aria-label="这个时段的安排" hidden></section>
           <section id="sandboxOutingCard" class="sandbox-slot-chooser sandbox-outing-card" aria-label="外出事件的选择" hidden></section>
           <section id="sandboxDebutCard" class="sandbox-slot-chooser sandbox-outing-card sandbox-debut-card" aria-label="初次公演登台流程" hidden></section>
+          <section id="sandboxMisuzuSkipCard" class="sandbox-slot-chooser sandbox-outing-card" aria-label="美铃翘课事件的选择" hidden></section>
         </div>
         <div id="sandboxCutIn" class="gk-cutin" aria-hidden="true" hidden><span class="gk-cutin-band"></span><strong></strong><small></small></div>
 
@@ -72,6 +76,7 @@
           <button type="button" data-panel="journal" aria-label="查看每日行动日志"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5L19 6v14.5H6z"/><path d="M9 9h7M9 12.5h7M9 16h4.5"/></svg></span><b>日志</b></button>
           <button type="button" data-panel="quests"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.5 5.4 5.9.6-4.4 4 1.2 5.8L12 16.1 6.8 19l1.2-5.8-4.4-4 5.9-.6z"/></svg></span><b>课题</b><i>1</i></button>
           <button type="button" data-panel="commissions"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7.5" width="16" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M4 12.5h16"/></svg></span><b>委托</b></button>
+          <button type="button" id="sandboxPhoneCorner" class="sandbox-phone-launch" aria-label="打开小手机"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><circle cx="12" cy="18" r="1"/></svg></span><b>手机</b></button>
         </div>
 
         <div class="sandbox-idol-card">
@@ -111,7 +116,7 @@
             <button id="playBeatBtn" type="button" aria-pressed="false" title="播放 / 暂停"><svg class="gk-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 19 12 8 18.5z"/></svg><svg class="gk-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg><span class="toolbar-label">播放</span></button>
             <button id="nextBeatBtn" type="button" title="下一段"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M6 5.5 14.5 12 6 18.5z"/></svg><span class="toolbar-label">下一段</span></button>
             <button id="stopBeatBtn" type="button" title="停止"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg><span class="toolbar-label">停止</span></button>
-            <label title="自动播放"><input id="beatAutoPlay" type="checkbox" checked><span class="toolbar-label">自动</span></label>
+            <label title="自动播放"><input id="beatAutoPlay" type="checkbox"><span class="toolbar-label">自动</span></label>
           </div>
         </div>
 
@@ -380,6 +385,6 @@
   <span id="beatProgress" hidden></span><span id="beatShot" hidden></span><span id="beatStatus" hidden></span><ul id="beatDiagnostics" hidden></ul>
   <script src="./fish-tts.js?v=20261106-tts-host-v1"></script>
   <script src="./playlist-data.js?v=20261027-phone-v1"></script>
-  <script type="module" src="./sandbox/sandbox-home.js?v=20261202-profile-bytes"></script>
+  <script type="module" src="./sandbox/sandbox-home.js?v=20261205-line-lore"></script>
 </body>
 </html>

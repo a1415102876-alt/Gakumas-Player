@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import math
 import struct
+from pathlib import Path
 
 from anim_clip import KNOWN_ATTRIBUTES, Clip
 from equipment import Hierarchy, mat_mul, quat_matrix, to_gltf
@@ -41,7 +42,7 @@ LIGHT_TYPES = {0: "spot", 1: "directional", 2: "point"}
 STAGE_LAYER = 1
 ACTOR_LAYER = 4
 ANIMATION_TRACK = "UnityEngine.Timeline.AnimationTrack"
-CHANNELS = 13  # position xyz, forward xyz (glTF), colour rgb (linear x intensity), range, spot, inner, anchor
+CHANNELS = 16  # position xyz, forward xyz (glTF), colour rgb (linear x intensity), range, spot, inner, anchor, up xyz
 CAMPUS_LIGHT_TRACK = "Campus.Timeline.CampusLightTrack"
 LIGHT_FIELDS = {"m_Color.r": "r", "m_Color.g": "g", "m_Color.b": "b", "m_Intensity": "intensity",
                 "m_Range": "range", "m_SpotAngle": "spot", "m_InnerSpotAngle": "inner"}
@@ -390,14 +391,100 @@ def _look_at(assets: AssetSet, game_object):
     return None
 
 
-def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict | None, fps: int = 30):
+def _ancestor_chain(assets: AssetSet, hierarchy: Hierarchy, transform, animated_objects: dict):
+    """If any ancestor of `transform` is driven by a Light/Gobo AnimationTrack, return
+    (base_world, chain) from the highest animated ancestor down to `transform`'s parent so we
+    can evaluate parent_world(t) per frame (e.g. hkne-001 Gobo/Gobo_Interlude/Rose_rot)."""
+    ancestors = []
+    cur = hierarchy.parent(transform)
+    while cur is not None:
+        go = assets.resolve(assets.tree(cur).get("m_GameObject"), cur)
+        path = assets.path(go) if go is not None else ""
+        ancestors.append((cur, path))
+        cur = hierarchy.parent(cur)
+    highest = -1
+    for idx, (_tr, path) in enumerate(ancestors):
+        if path in animated_objects:
+            highest = idx
+    if highest < 0:
+        return None
+    top_parent = hierarchy.parent(ancestors[highest][0])
+    base_world = hierarchy.world(top_parent)
+    chain = []
+    for tr, path in reversed(ancestors[:highest + 1]):
+        pos, rot, scale = hierarchy.local(tr)
+        layers = animated_objects[path][1] if path in animated_objects else []
+        chain.append({
+            "rest": {"position": pos, "euler": quat_euler(rot), "scale": scale,
+                     "intensity": 0.0, "range": 0.0, "spot": 0.0, "inner": 0.0,
+                     "r": 0.0, "g": 0.0, "b": 0.0},
+            "layers": layers,
+        })
+    return base_world, chain
+
+
+def _eval_parent_world(chain_info, t: float):
+    world, chain = chain_info
+    for node in chain:
+        if node["layers"]:
+            state = {k: (list(v) if isinstance(v, list) else v) for k, v in node["rest"].items()}
+            for layer in node["layers"]:
+                layer.apply(t, state)
+            local = quat_matrix(euler_quat(state["euler"]), state["position"], node["rest"]["scale"])
+        else:
+            r = node["rest"]
+            local = quat_matrix(euler_quat(r["euler"]), r["position"], r["scale"])
+        world = mat_mul(world, local)
+    return world
+
+
+def _export_cookie_atlas(cookies: list, out_dir: Path | None, tile_size: int = 256) -> dict | None:
+    """Pack unique Light m_Cookie textures into a single grid PNG for the WebGL stage shader."""
+    if not cookies:
+        return None
+    count = len(cookies)
+    cols = math.ceil(math.sqrt(count))
+    rows = math.ceil(count / cols)
+    names = [name for name, _obj in cookies]
+    meta = {"file": None, "cols": cols, "rows": rows, "tileSize": tile_size, "count": count, "names": names}
+    if out_dir is None:
+        return meta
+    try:
+        from PIL import Image  # noqa: WPS433
+        atlas = Image.new("RGB", (cols * tile_size, rows * tile_size), (0, 0, 0))
+        for idx, (_name, tex_obj) in enumerate(cookies):
+            img = tex_obj.read().image.convert("RGB")
+            if img.size != (tile_size, tile_size):
+                img = img.resize((tile_size, tile_size), Image.Resampling.BILINEAR)
+            col = idx % cols
+            row = idx // cols
+            atlas.paste(img, (col * tile_size, row * tile_size))
+        out_dir.mkdir(parents=True, exist_ok=True)
+        atlas.save(out_dir / "light-cookies.png")
+        meta["file"] = "light-cookies.png"
+    except Exception:  # noqa: BLE001
+        return None
+    return meta
+
+
+def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict | None, fps: int = 30,
+                 out_dir: Path | None = None):
     """Returns (lights.json dict, baked float32 bytes, report)."""
     hierarchy = Hierarchy(assets)
     equipment_paths = {}
+    moving_heads = []
     for index, fixture in enumerate((equipment or {}).get("fixtures", [])):
         light = fixture.get("light")
         if light and light.get("path"):
             equipment_paths[light["path"]] = index
+        if fixture.get("type") == "light" and fixture.get("path") and fixture.get("joints", {}).get("vertical"):
+            moving_heads.append(fixture["path"])
+
+    def find_moving_head(path: str) -> str | None:
+        for mh in moving_heads:
+            if path.startswith(mh + "/"):
+                return mh
+        return None
 
     # Every Light component.
     lights = {}
@@ -409,6 +496,7 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
         transform = hierarchy.transform_of(obj)
         position, rotation, scale = hierarchy.local(transform)
         color = tree.get("m_Color") or {}
+        cookie_obj = assets.resolve(tree.get("m_Cookie"), obj)
         lights[(id(game_object.assets_file), game_object.path_id)] = {
             "path": assets.path(obj),
             "type": LIGHT_TYPES.get(int(tree.get("m_Type", 2)), "point"),
@@ -419,11 +507,13 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
                          "spot": float(tree.get("m_SpotAngle", 30)), "inner": float(tree.get("m_InnerSpotAngle", 21.8)),
                          "position": position, "euler": quat_euler(rotation)},
             "rotation": rotation, "scale": scale,
+            "transform": transform,
             "parentWorld": hierarchy.world(hierarchy.parent(transform)),
             "layers_stack": [],
             "campus": [],
             "lookAt": _look_at(assets, game_object),
             "follow": _follow_constraint(assets, hierarchy, game_object),
+            "cookie": cookie_obj,
         }
 
     # Light / Gobo director tracks bound to a light's GameObject (and every other object their
@@ -466,11 +556,29 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
     anchors = AnchorTracker(assets, hierarchy, animated_objects)
     baked_lights, samples, report_lights = [], [], []
     equipment_lights = []
+    cookie_index_map = {}
+    cookie_list = []
+
+    def register_cookie(tex_obj):
+        if tex_obj is None:
+            return None
+        key = (id(tex_obj.assets_file), tex_obj.path_id)
+        if key not in cookie_index_map:
+            cookie_index_map[key] = len(cookie_list)
+            cookie_list.append((assets.name(tex_obj), tex_obj))
+        return cookie_index_map[key]
+
     for light in sorted(lights.values(), key=lambda item: item["path"]):
         exported = bool(light["layers"] & (STAGE_LAYER | ACTOR_LAYER))
         if light["path"] in equipment_paths:
             if exported and light["enabled"]:
-                equipment_lights.append({"path": light["path"], "fixture": equipment_paths[light["path"]], "layers": light["layers"]})
+                eq_entry = {"path": light["path"], "fixture": equipment_paths[light["path"]], "layers": light["layers"]}
+                if light["type"] == "spot" and light["cookie"] is not None:
+                    eq_entry["cookie"] = register_cookie(light["cookie"])
+                mh = find_moving_head(light["path"])
+                if mh:
+                    eq_entry["movingHead"] = mh
+                equipment_lights.append(eq_entry)
             continue
         if not exported or not light["enabled"] or light["type"] == "directional":
             continue
@@ -478,6 +586,7 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
         campus = light["campus"]
         if not stack and not campus and light["defaults"]["intensity"] <= 0:
             continue
+        ancestor_chain = _ancestor_chain(assets, hierarchy, light["transform"], animated_objects)
         frames = []
         peak = 0.0
         for frame in range(frame_count):
@@ -485,7 +594,8 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
             state = {key: (list(value) if isinstance(value, list) else value) for key, value in light["defaults"].items()}
             for layer in stack:
                 layer.apply(t, state)
-            sample = _world_sample(light, state)
+            parent_world = _eval_parent_world(ancestor_chain, t) if ancestor_chain is not None else light["parentWorld"]
+            sample = _world_sample(light, state, parent_world)
             if light["follow"]:
                 sample = _follow_sample(sample, light["follow"])
             for layer in campus:
@@ -502,10 +612,16 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
             entry["lookAt"] = light["lookAt"]
         if light["follow"]:
             entry["follow"] = light["follow"]["source"]
+        mh = find_moving_head(light["path"])
+        if mh:
+            entry["movingHead"] = mh
+        if light["type"] == "spot" and light["cookie"] is not None:
+            entry["cookie"] = register_cookie(light["cookie"])
         baked_lights.append(entry)
         samples.append(frames)
         report_lights.append({"path": light["path"], "peak": round(peak, 3), "tracks": len(stack)})
 
+    cookie_meta = _export_cookie_atlas(cookie_list, out_dir)
     # Frame-major float32: [frame][light][channel].
     blob = bytearray()
     for frame in range(frame_count):
@@ -515,28 +631,33 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
         "format": "gakumas-live-lights/1",
         "fps": fps,
         "frames": frame_count,
-        "channels": ["px", "py", "pz", "fx", "fy", "fz", "r", "g", "b", "range", "spot", "inner", "anchor"],
+        "channels": ["px", "py", "pz", "fx", "fy", "fz", "r", "g", "b", "range", "spot", "inner", "anchor", "ux", "uy", "uz"],
         "file": "lights.bin",
         "timeline": baked_lights,
         "equipment": equipment_lights,
     }
-    report = {"timeline": len(baked_lights), "equipment": len(equipment_lights), "frames": frame_count,
-              "bytes": len(blob), "lights": report_lights}
+    if cookie_meta:
+        data["cookies"] = cookie_meta
+    report = {"timeline": len(baked_lights), "equipment": len(equipment_lights), "cookies": len(cookie_list),
+              "frames": frame_count, "bytes": len(blob), "lights": report_lights}
     return data, bytes(blob), report
 
 
-def _world_sample(light, state):
+def _world_sample(light, state, parent_world=None):
     rotation = euler_quat(state["euler"])
     local = quat_matrix(rotation, state["position"], light["scale"])
-    world = mat_mul(light["parentWorld"], local)
+    world = mat_mul(parent_world if parent_world is not None else light["parentWorld"], local)
     position = [world[0][3], world[1][3], world[2][3]]
     forward = [world[0][2], world[1][2], world[2][2]]
-    length = math.sqrt(sum(v * v for v in forward)) or 1.0
+    up = [world[0][1], world[1][1], world[2][1]]
+    fl = math.sqrt(sum(v * v for v in forward)) or 1.0
+    ul = math.sqrt(sum(v * v for v in up)) or 1.0
     intensity = max(0.0, state["intensity"])
     color = [linear(max(0.0, state[c])) * intensity for c in "rgb"]
     # glTF: X mirrored.
-    return [-position[0], position[1], position[2], -forward[0] / length, forward[1] / length, forward[2] / length,
-            *color, state["range"], state["spot"], state["inner"], 0.0]
+    return [-position[0], position[1], position[2], -forward[0] / fl, forward[1] / fl, forward[2] / fl,
+            *color, state["range"], state["spot"], state["inner"], 0.0,
+            -up[0] / ul, up[1] / ul, up[2] / ul]
 
 
 class AnchorTracker:
@@ -608,6 +729,16 @@ def _campus_sample(sample, mixed, anchors: AnchorTracker, t: float):
             position = [anchor[i] + relative[i] for i in range(3)] if mixed["anchor"] else \
                 [direction[i] * mixed["distance"] for i in range(3)]
         out[0:6] = [-position[0], position[1], position[2], -forward[0], forward[1], forward[2]]
+        # Orthogonal up vector for CampusTransformAnchor (world up unless pointing straight vertically).
+        fx, fy, fz = forward
+        if abs(fy) < 0.999:
+            rx, ry, rz = fz, 0.0, -fx
+            rl = math.sqrt(rx * rx + rz * rz) or 1.0
+            rx, rz = rx / rl, rz / rl
+            ux, uy, uz = fy * rz - fz * ry, fz * rx - fx * rz, fx * ry - fy * rx
+        else:
+            ux, uy, uz = 0.0, 0.0, 1.0
+        out[13:16] = [-ux, uy, uz]
     return out
 
 

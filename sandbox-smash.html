@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>初星大乱斗 · Hatsuboshi Smash</title>
+  <link rel="stylesheet" href="./sandbox/sandbox-smash.css?v=20261204-smash-v2">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 10%, #24194a 0%, #0d1226 65%, #070a16 100%);
+    }
+    main {
+      width: min(960px, 100%);
+    }
+  </style>
+</head>
+<body>
+  <main id="smashRoot"></main>
+  <script type="module">
+    import { mountSmashGame } from './sandbox/sandbox-smash.js?v=20261204-smash-v2';
+    const STORAGE_KEY = 'hatsuSmashStandaloneProfile';
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch {}
+    const params = new URLSearchParams(location.search);
+    mountSmashGame(document.getElementById('smashRoot'), {
+      idolId: params.get('idol') || '葛城莉莉娅',
+      stocks: Number(params.get('stocks')) || 2,
+      assetBase: './assets/smash/',
+      allowIdolSelect: true,
+      freePlay: true,
+      smashProfile: saved,
+      onMatchComplete: ({ profile }) => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch {}
+      },
+    });
+  </script>
+</body>
+</html>

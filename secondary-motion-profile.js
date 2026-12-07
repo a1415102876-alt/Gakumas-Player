@@ -14,6 +14,12 @@ export async function hashModelBytes(bytes) {
     return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+export async function importedModelHash(file, profiles) {
+    if (!file || typeof file.arrayBuffer !== 'function') return '';
+    if (Array.isArray(profiles) && !profiles.some(row => row?.matchGlbHash && row?.glbSha256)) return '';
+    return hashModelBytes(await file.arrayBuffer());
+}
+
 export async function readSecondaryMotionProfile(response, entry) {
     if (!response.ok) throw new Error(`二次运动配置读取失败（${response.status}）`);
     const profile = await response.json();
