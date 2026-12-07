@@ -88,7 +88,7 @@ test('duo side by side is 0.9 m apart with a 15° inward toe', () => {
     assert.equal(formation.cameras.find(camera => camera.id === 'telephoto_closeup_left').dof.intent, 'background_blur');
 });
 
-test('duo face to face stands 1.4 m apart facing each other', () => {
+test('duo face to face stands 0.9 m apart facing each other', () => {
     const formation = getFormation('duo_face_to_face');
     assert.deepEqual(formation.media, ['3d']);
     const left = slot(formation, 'left');

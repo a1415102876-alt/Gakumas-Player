@@ -13,7 +13,7 @@
 export const FORMATION_SPACING = Object.freeze({
     duoSideBySideMeters: 0.9,
     duoInwardToeDegrees: 15,
-    duoFaceToFaceMeters: 1.4,
+    duoFaceToFaceMeters: 0.9,
     duoFrontBackMeters: 1.2,
     trioCircleRadiusMeters: 0.9,
     trioOneVsTwoDepthMeters: 1.2,
@@ -273,7 +273,7 @@ function buildDuoFaceToFace() {
         id: 'duo_face_to_face',
         variant: null,
         media: ['3d'],
-        summary: 'Two actors 1.4 m apart on the X axis, facing each other.',
+        summary: 'Two actors 0.9 m apart on the X axis, facing each other.',
         defaultCameraId: 'ots_on_left_medium',
         slots,
         cameras: [

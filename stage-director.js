@@ -28,7 +28,8 @@
 //    as a small root yaw. Leave `head` and `eye` for a rig. This layer names
 //    no bones and does not import Three.js.
 //
-// None of these modules are imported by the player yet.
+// Preview hookup lives at staging-preview.html + staging-hookup.js.
+// These modules are still not imported by the main player / Beat path.
 //
 // Tests:
 //   node --test tests/stage-formation.test.mjs tests/stage-director.test.mjs tests/stage-look-at.test.mjs
