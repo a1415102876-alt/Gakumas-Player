@@ -94,7 +94,11 @@ def build_actor_props(assets: AssetSet, actors: list[dict], bundles: Path, out_d
             field_path = next((b["path"] for b in bindings if b.get("name", "").startswith("FieldConstraint__")
                                and f"_{prop}__" in b.get("name", "")), None)
             key = field_path.split("FieldConstraint__", 1)[1].split(f"_{prop}__", 1)[0] if field_path else prop.removeprefix("Prop_").lower()
+            short = prop.removeprefix("Prop_").lower()
             candidates = sorted(p.name for p in bundles.glob(f"mdl_prp_{key}-*_{key}") if p.is_file())
+            # Howling's chains are mdl_prp_chain-env-00_chainleft, not mdl_prp_<key>-*_<key>.
+            if not candidates:
+                candidates = sorted(p.name for p in bundles.glob(f"mdl_prp_*_{short}") if p.is_file())
             if not candidates:
                 report["issues"].append(f"{actor['slot']} {prop}: no mdl_prp_{key}-*_{key} bundle")
                 continue

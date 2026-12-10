@@ -5,14 +5,18 @@ from actors import collect_actor_tracks, _clip_from_define
 from unity_assets import AssetSet
 
 
-def build_faces(assets, bundle, models):
+def build_faces(assets, bundle, models, fallback_idol=""):
     result = {}
     for track in collect_actor_tracks(assets, bundle):
         source = _clip_from_define(assets, track["define"], "faceAnimation")
-        if source is None:
+        if source is None or not track.get("define_name"):
             continue
+        # Common choreography (mot_live_chr_cmmn_*) has no idol in the define name.
+        # Fall back to the singer named by the timeline's music clip.
         idol = track["define_name"].split("_")[3]
         path = models / f"mdl_chr_{idol}-base-0000_face"
+        if not path.is_file() and fallback_idol:
+            path = models / f"mdl_chr_{fallback_idol}-base-0000_face"
         if not path.is_file():
             continue
         model = AssetSet([path])

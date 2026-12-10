@@ -82,6 +82,33 @@ def summarize(timelines: list[dict]) -> list[dict]:
     return rows
 
 
+def audio_clip_name(timelines: list[dict], live: str) -> str:
+    """BGM clip the timeline actually references, e.g. sud_music_live_all-011-kllj_true-001."""
+    prefix = f"sud_music_live_{live}-"
+    for entry in timelines:
+        if entry.get("director") != "Audio":
+            continue
+        for track in walk_tracks(entry.get("tracks") or []):
+            if "AudioTrack" not in (track.get("type") or ""):
+                continue
+            for clip in track.get("clips") or []:
+                nested = (clip.get("asset_fields") or {}).get("m_Clip") or {}
+                name = nested.get("name") or clip.get("m_DisplayName") or ""
+                if name.startswith(prefix):
+                    return name
+    return ""
+
+
+def performer_from_timelines(timelines: list[dict], live: str) -> str:
+    """Idol id encoded in the BGM clip name. Common (cmmn) choreography has none of its own."""
+    name = audio_clip_name(timelines, live)
+    prefix = f"sud_music_live_{live}-"
+    if not name.startswith(prefix):
+        return ""
+    idol = name[len(prefix):].split("_", 1)[0]
+    return idol if idol in IDOL_BY_PREFIX else ""
+
+
 def audio_track_timing(timelines: list[dict]) -> tuple[float, float]:
     """Unity AudioTrack placement: liveTime = start + (fileTime - clipIn)."""
     for entry in timelines:
@@ -122,7 +149,7 @@ def align_audio_wav(data: bytes, start: float, clip_in: float) -> tuple[bytes, d
     }
 
 
-def export_audio(bundles: Path, live: str, out: Path, timelines: list[dict] | None = None) -> dict | None:
+def export_audio(bundles: Path, live: str, out: Path, timelines: list[dict] | None = None, preferred: str = "") -> dict | None:
     """Full-length song: sud_music_live_<live>-<idol>_true-001 (the normal-* variants are shorter cuts).
 
     The Audio director often places the clip after Live t=0 (and may skip into the file with
@@ -133,6 +160,8 @@ def export_audio(bundles: Path, live: str, out: Path, timelines: list[dict] | No
 
     start, clip_in = audio_track_timing(timelines or [])
     candidates = sorted(bundles.glob(f"sud_music_live_{live}-*_true-001")) or sorted(bundles.glob(f"sud_music_live_{live}-*"))
+    if preferred:
+        candidates = [path for path in candidates if path.name == preferred] + [path for path in candidates if path.name != preferred]
     for path in candidates:
         data = path.read_bytes()
         if data[:4] == b"RIFF":
@@ -201,7 +230,8 @@ def main() -> int:
 
     actors, actor_report = build_actors(assets, main_name, args.fps, camera["duration"])
     report["actors"] = actor_report
-    faces = build_faces(assets, main_name, args.face_models or args.bundles)
+    sung_by = performer_from_timelines(timelines, args.live)
+    faces = build_faces(assets, main_name, args.face_models or args.bundles, sung_by)
     live_actors = []
     for actor in actors:
         entry = {"slot": actor["slot"], "body_clip": actor["body_clip"], "face_clip": actor["face_clip"],
@@ -210,7 +240,8 @@ def main() -> int:
             entry["face"] = f"face-{actor['slot']}.json"
             write_json(args.out / entry["face"], faces[actor["slot"]])
         prefix = (actor["motion_define"] or "").split("_")
-        entry["idol"] = IDOL_BY_PREFIX.get(prefix[3] if len(prefix) > 3 else "", "fktn")
+        key = prefix[3] if len(prefix) > 3 else ""
+        entry["idol"] = IDOL_BY_PREFIX.get(key) or sung_by or "fktn"
         samples = args.motion_samples / actor["body_clip"] / "samples.json" if args.motion_samples and actor["body_clip"] else None
         if samples and samples.is_file():
             name = f"motion/{actor['slot'].lower()}.bin"
@@ -221,7 +252,7 @@ def main() -> int:
             report["issues"].append(f"{actor['slot']}: no baked samples for {actor['body_clip']} (run the motion workbench bake)")
         live_actors.append(entry)
 
-    audio = export_audio(args.bundles, args.live, args.out / "audio.wav", timelines)
+    audio = export_audio(args.bundles, args.live, args.out / "audio.wav", timelines, audio_clip_name(timelines, args.live))
     if audio is None:
         report["issues"].append("no sud_music_live bundle for this live")
     else:
