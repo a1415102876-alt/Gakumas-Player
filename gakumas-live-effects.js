@@ -286,17 +286,25 @@ class SystemSim {
         this.maxParticles = Math.min(this.main.maxNumParticles || 1000, 2000);
         this.particles = [];
         this.ghosts = [];
+        this.subEmitters = [];
+        this.subJobs = [];
+        this.isSubEmitter = !!def.subEmitter;
     }
 
     /** Prewarmed looping systems start full: their clock begins this long before the clip. */
     get prewarm() {
-        return this.def.prewarm && this.def.looping ? Math.max(this.def.lengthInSec || 1, this.maxLifetime) : 0;
+        if (!this.def.prewarm || !this.def.looping) return 0;
+        // A persistent glow lives to clip end. Warm up just one loop instead
+        // of stepping from -Infinity, while leaving the seek window unbounded.
+        const cycle = this.def.lengthInSec || 1;
+        return Number.isFinite(this.maxLifetime) ? Math.max(cycle, this.maxLifetime) : cycle;
     }
 
     reset(seed, startTime = 0) {
         this.random = mulberry32((seed ^ (this.def.randomSeed || 0)) >>> 0);
         this.particles.length = 0;
         this.ghosts.length = 0;
+        this.subJobs.length = 0;
         this.time = startTime;
         this.emitCarry = 0;
         this.delay = this.prewarm ? 0 : minMax(this.def.startDelay, 0, this.random());
@@ -339,8 +347,65 @@ class SystemSim {
         const e1 = e0 + sdt;
         for (const p of this.particles) this.update(p, sdt, e1);
         this.retire(e1);
-        if (e1 > 0 && this.emission) this.emit(Math.max(e0, 0), e1);
+        if (this.isSubEmitter) {
+            this.stepSubJobs(sdt, e1);
+        } else if (e1 > 0 && this.emission) {
+            this.emit(Math.max(e0, 0), e1);
+        }
         this.expireGhosts(e1);
+    }
+
+    triggerSubEmitter(parent, te, now, properties = 0) {
+        if (!this.emission) return;
+        const delay = minMax(this.def.startDelay, 0, this.random());
+        const job = {
+            parent,
+            elapsed: Math.max(now - te, 0),
+            delay,
+            emitCarry: 0,
+            properties,
+            lastX: parent.px,
+            lastY: parent.py,
+            lastZ: parent.pz,
+            color: (properties & 1) ? [...parent.color] : null,
+            size: (properties & 2) ? [parent.sx, parent.sy, parent.sz] : null,
+        };
+        if (job.elapsed > job.delay) {
+            this.emit(0, job.elapsed - job.delay, job);
+        }
+        this.subJobs.push(job);
+    }
+
+    stepSubJobs(sdt, now) {
+        const duration = Math.max(this.def.lengthInSec || 1, 1e-3);
+        const looping = !!this.def.looping;
+        let w = 0;
+        for (let i = 0; i < this.subJobs.length; i += 1) {
+            const job = this.subJobs[i];
+            if (job.parent && job.parent.age < job.parent.life) {
+                job.lastX = job.parent.px;
+                job.lastY = job.parent.py;
+                job.lastZ = job.parent.pz;
+            }
+            const prev = job.elapsed - job.delay;
+            job.elapsed += sdt;
+            const curr = job.elapsed - job.delay;
+            if (curr > 0) {
+                this.emit(Math.max(prev, 0), curr, job);
+            }
+            const alive = looping ? (job.parent && job.parent.age < job.parent.life) : (curr < duration);
+            if (alive) this.subJobs[w++] = job;
+        }
+        this.subJobs.length = w;
+    }
+
+    fireSubEmitters(type, p, te, now) {
+        for (const sub of this.subEmitters) {
+            if (sub.type !== type || !sub.sim) continue;
+            if (this.random() <= sub.probability) {
+                sub.sim.triggerSubEmitter(p, te, now, sub.properties);
+            }
+        }
     }
 
     retire(now) {
@@ -349,6 +414,7 @@ class SystemSim {
         for (let i = 0; i < alive.length; i += 1) {
             const p = alive[i];
             if (p.age < p.life) { alive[w++] = p; continue; }
+            if (this.subEmitters.length) this.fireSubEmitters(2, p, now, now);
             if (p.trail && !this.trails.dieWithParticles && p.trail.length) {
                 p.diedAt = now;
                 this.ghosts.push(p);
@@ -365,7 +431,7 @@ class SystemSim {
         });
     }
 
-    emit(e0, e1) {
+    emit(e0, e1, subJob = null) {
         const duration = Math.max(this.def.lengthInSec || 1, 1e-3);
         const looping = !!this.def.looping;
         const emission = this.emission;
@@ -374,12 +440,15 @@ class SystemSim {
         if (end > e0) {
             const u = looping ? (e0 % duration) / duration : e0 / duration;
             const rate = minMax(emission.rateOverTime, u, this.random());
-            this.emitCarry += rate * (end - e0);
-            const count = Math.floor(this.emitCarry);
-            this.emitCarry -= count;
+            if (subJob) subJob.emitCarry += rate * (end - e0);
+            else this.emitCarry += rate * (end - e0);
+            const carry = subJob ? subJob.emitCarry : this.emitCarry;
+            const count = Math.floor(carry);
+            if (subJob) subJob.emitCarry -= count;
+            else this.emitCarry -= count;
             for (let k = 0; k < count; k += 1) {
                 const te = lerp(e0, end, (k + 0.5) / count);
-                this.spawn(te, e1, looping ? (te % duration) / duration : te / duration);
+                this.spawn(te, e1, looping ? (te % duration) / duration : te / duration, subJob);
             }
         }
         for (const burst of emission.m_Bursts || []) {
@@ -395,36 +464,48 @@ class SystemSim {
                     if (tb < e0) continue;
                     if (this.random() > (burst.probability ?? 1)) continue;
                     const n = Math.round(minMax(burst.countCurve, local / duration, this.random()));
-                    for (let j = 0; j < n; j += 1) this.spawn(tb, e1, local / duration);
+                    for (let j = 0; j < n; j += 1) this.spawn(tb, e1, local / duration, subJob);
                 }
             }
         }
     }
 
-    spawn(te, now, u) {
+    spawn(te, now, u, subJob = null) {
         if (this.particles.length >= this.maxParticles) return;
         const random = this.random;
         const main = this.main;
         const position = new THREE.Vector3();
         const direction = new THREE.Vector3(0, 0, 1);
         this.sampleShape(position, direction);
-        position.multiply(this.scale).applyQuaternion(this.rotation).add(this.position);
+        position.multiply(this.scale).applyQuaternion(this.rotation);
+        if (subJob) {
+            position.x += subJob.lastX;
+            position.y += subJob.lastY;
+            position.z += subJob.lastZ;
+        } else {
+            position.add(this.position);
+        }
         direction.applyQuaternion(this.rotation);
         const speed = minMax(main.startSpeed, u, random());
         const size = minMax(main.startSize, u, random());
+        const color = minMaxColor(main.startColor, u, random(), [1, 1, 1, 1]);
+        if (subJob?.color) {
+            for (let c = 0; c < 4; c += 1) color[c] *= subJob.color[c];
+        }
+        const sx = size * (subJob?.size ? subJob.size[0] : 1);
+        const sy = (main.size3D ? minMax(main.startSizeY, u, random()) : size) * (subJob?.size ? subJob.size[1] : 1);
+        const sz = (main.size3D ? minMax(main.startSizeZ, u, random()) : size) * (subJob?.size ? subJob.size[2] : 1);
         const p = {
             px: position.x, py: position.y, pz: position.z,
             vx: direction.x * speed, vy: direction.y * speed, vz: direction.z * speed,
             ax: 0, ay: 0, az: 0,
             age: 0,
             life: Math.max(minMax(main.startLifetime, u, random()), 1e-3),
-            sx: size,
-            sy: main.size3D ? minMax(main.startSizeY, u, random()) : size,
-            sz: main.size3D ? minMax(main.startSizeZ, u, random()) : size,
+            sx, sy, sz,
             rx: main.rotation3D ? minMax(main.startRotationX, u, random()) : 0,
             ry: main.rotation3D ? minMax(main.startRotationY, u, random()) : 0,
             rz: minMax(main.startRotation, u, random()),
-            color: minMaxColor(main.startColor, u, random(), [1, 1, 1, 1]),
+            color,
             gravity: minMax(main.gravityModifier, u, random()),
             spin: random() < (main.randomizeRotationDirection || 0) ? -1 : 1,
             r: Array.from({ length: 16 }, random),
@@ -439,6 +520,7 @@ class SystemSim {
         }
         this.particles.push(p);
         this.update(p, Math.max(now - te, 0), now);
+        if (this.subEmitters.length) this.fireSubEmitters(0, p, te, now);
     }
 
     sampleShape(position, direction) {
@@ -679,8 +761,10 @@ class SystemView {
         this.meshes = [];
         const renderer = sim.def.renderer;
         const info = renderer.material && materials[renderer.material];
+        const isCmovWhiteCard = /(?:^|\/)cmov-/i.test(sim.def.path || '')
+            && /white-area|eff_ps_cmn_tex_white/i.test(`${renderer.material || ''} ${info?.texture || ''}`);
         // Mesh render mode (flare shine) and systems without a particle material only feed trails.
-        if (info && renderer.enabled && renderer.mode !== 4 && renderer.mode !== 5) {
+        if (info && renderer.enabled && renderer.mode !== 4 && renderer.mode !== 5 && !isCmovWhiteCard) {
             const capacity = sim.maxParticles;
             const geometry = quadGeometry();
             const attribute = (name, size) => {
@@ -874,14 +958,27 @@ class ClipPlayer {
         this.sims = sims;
         this.views = views;
         this.time = null;
-        this.window = Math.max(...sims.map(sim => sim.maxLifetime + (sim.delay || 0)), 1) + 1;
+        this.window = Math.max(...sims.map(sim => sim.maxLifetime + (sim.delay || 0)), 1) + 2;
+        this.hasSubEmitters = sims.some(sim => sim.subEmitters.length > 0);
     }
 
     stop() {
         if (this.time === null) return;
         this.time = null;
-        for (const sim of this.sims) { sim.particles.length = 0; sim.ghosts.length = 0; }
+        for (const sim of this.sims) { sim.particles.length = 0; sim.ghosts.length = 0; sim.subJobs.length = 0; }
         for (const view of this.views) view.hide();
+    }
+
+    advanceLockstep(target, step = STEP) {
+        let clock = this.sims[0]?.time ?? target;
+        while (clock < target - 1e-6) {
+            const dt = Math.min(step, target - clock);
+            for (const sim of this.sims) {
+                sim.step(dt);
+                sim.time += dt;
+            }
+            clock += dt;
+        }
     }
 
     update(time, cameraLocal) {
@@ -891,20 +988,43 @@ class ClipPlayer {
         const target = (local + (clip.clipIn || 0)) * (clip.timeScale || 1);
         if (this.time === null || target < this.time || target - this.time > 1) {
             // Seek: particles older than the longest lifetime are gone, so warm up only that window.
+            const from = this.hasSubEmitters ? 0 : target - this.window;
             for (const sim of this.sims) {
-                const from = target - this.window;
-                if (sim.prewarm && from < 0) sim.resetWarm(clip.seed || 0);
+                if (!this.hasSubEmitters && sim.prewarm && from < 0) sim.resetWarm(clip.seed || 0);
                 else sim.reset(clip.seed || 0, Math.max(-sim.prewarm, from));
-                const far = target - sim.time > CATCH_UP_SPAN;
-                if (far) sim.advance(target - CATCH_UP_SPAN, WARM_STEP);
-                sim.advance(target, far ? CATCH_UP_STEP : STEP);
             }
+            if (this.hasSubEmitters) {
+                const start = this.sims[0]?.time ?? 0;
+                const far = target - start > CATCH_UP_SPAN;
+                if (far) this.advanceLockstep(target - CATCH_UP_SPAN, WARM_STEP);
+                this.advanceLockstep(target, far ? CATCH_UP_STEP : STEP);
+            } else {
+                for (const sim of this.sims) {
+                    const far = target - sim.time > CATCH_UP_SPAN;
+                    if (far) sim.advance(target - CATCH_UP_SPAN, WARM_STEP);
+                    sim.advance(target, far ? CATCH_UP_STEP : STEP);
+                }
+            }
+        } else if (this.hasSubEmitters) {
+            this.advanceLockstep(target);
         } else {
             for (const sim of this.sims) sim.advance(target);
         }
         this.time = target;
         for (const view of this.views) view.draw(cameraLocal);
     }
+}
+
+// Older Unity exports used Python's bare Infinity for constant particle
+// lifetimes. Repair only that field, without touching names or arbitrary JSON.
+export function parseLiveEffects(text) {
+    const data = JSON.parse(text.includes('Infinity') ? text.replace(
+        /("startLifetime"\s*:\s*\{[^{}]*?"s"\s*:\s*)Infinity(?=\s*[,}])/g, '$1"Infinity"') : text);
+    for (const system of data.systems || []) {
+        const life = system.modules?.InitialModule?.startLifetime;
+        if (life?.s === 'Infinity') life.s = Infinity;
+    }
+    return data;
 }
 
 export class LiveEffects {
@@ -918,23 +1038,40 @@ export class LiveEffects {
         this.clips = data.clips.map((clip, c) => {
             const sims = [];
             const views = [];
+            const simByIndex = new Map();
             groups[c].forEach((index, k) => {
                 const def = data.systems[index];
-                if (!def?.active || !def.modules?.InitialModule) return;
+                if ((!def?.active && !def?.subEmitter) || !def.modules?.InitialModule) return;
                 const sim = new SystemSim(def, materials);
                 sims.push(sim);
+                simByIndex.set(index, sim);
                 const view = new SystemView(sim, materials, textures, 30 + k * 2);
                 if (!view.meshes.length) return;
                 views.push(view);
                 for (const mesh of view.meshes) this.group.add(mesh);
             });
+            for (const sim of sims) {
+                const subs = sim.def.modules?.SubModule?.subEmitters;
+                if (!Array.isArray(subs)) continue;
+                for (const se of subs) {
+                    const targetSim = simByIndex.get(se.emitter);
+                    if (!targetSim || targetSim === sim) continue;
+                    targetSim.isSubEmitter = true;
+                    sim.subEmitters.push({
+                        sim: targetSim,
+                        type: se.type ?? 0,
+                        properties: se.properties ?? 0,
+                        probability: se.emitProbability ?? 1,
+                    });
+                }
+            }
             return new ClipPlayer(clip, sims, views);
         }).filter(player => player.views.length);
         this.cameraLocal = new THREE.Vector3();
     }
 
     static async load(url) {
-        const data = await (await fetch(url)).json();
+        const data = parseLiveEffects(await (await fetch(url)).text());
         const base = url.replace(/[^/]*$/, '');
         const loader = new THREE.TextureLoader();
         const textures = {};

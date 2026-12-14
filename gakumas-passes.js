@@ -1,7 +1,10 @@
+import * as THREE from './vendor/three/build/three.module.js';
+
 export function classifyActorPass(materialName, textureName) {
     const value = `${materialName || ''} ${textureName || ''}`.toLowerCase();
     if (/hir\+|_sph(?:\.|_|$)/.test(value)) return 'hairHighlight';
-    if (/ehl|eye|eyeball|iris|pupil|眼|瞳/.test(value)) return 'eye';
+    if (/(?:^|[_\s.-])ehl(?:$|[_\s.-])|eye.?highlight/.test(value)) return 'eyeHighlight';
+    if (/eye|eyeball|iris|pupil|眼|瞳/.test(value)) return 'eye';
     if (/ebs|brow|eyebrow|fce_lyr|face.?detail|眉/.test(value)) return 'faceDetail';
     if (/hir|hair|髪|头发|发/.test(value)) return 'hair';
     if (/mouth|oral|teeth|tooth|tongue|inner|inside|口腔|牙|舌/.test(value)) return 'internal';
@@ -9,6 +12,26 @@ export function classifyActorPass(materialName, textureName) {
     if (/bdy|body|身体/.test(value)) return 'body';
     if (/fce|face|head|脸|面部/.test(value)) return 'face';
     return 'body';
+}
+
+// GPA 2026-09-24 draw 2197 and 2026-05-05 draw 2300: the second
+// eye surface adds RGB (ONE, ONE) to the iris without writing alpha.
+export function configureEyeLayer(mesh, material, pass) {
+    const highlight = pass === 'eyeHighlight';
+    material.transparent = true;
+    material.depthTest = false; // Both surfaces are clipped by the eye-area stencil.
+    material.depthWrite = false;
+    material.alphaTest = highlight ? 0 : 0.01;
+    // Three sorts objects, not materials. PMX groups share a mesh and keep
+    // their authored order. GLB splits the two surfaces into separate meshes.
+    if (!Array.isArray(mesh.material)) mesh.renderOrder = highlight ? 32 : 30;
+    if (!highlight) return;
+    material.blending = THREE.CustomBlending;
+    material.blendEquation = THREE.AddEquation;
+    material.blendSrc = THREE.OneFactor;
+    material.blendDst = THREE.OneFactor;
+    material.blendSrcAlpha = THREE.ZeroFactor;
+    material.blendDstAlpha = THREE.OneFactor;
 }
 
 export const CHARACTER_SHADOW_MAP_SIZE = 4096;

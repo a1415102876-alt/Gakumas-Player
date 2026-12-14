@@ -1,0 +1,882 @@
+/* 「星选商城」手机网购应用（Amazon 风格壳子） */
+.sandbox-phone[data-phone-view^="custom:shop"] .sandbox-phone-bar {
+  background: #131921;
+  color: #fff;
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+.sandbox-phone[data-phone-view^="custom:shop"] .sandbox-phone-bar button {
+  color: #febd69;
+}
+
+.amz-app {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #eaeded;
+  color: #0f1111;
+  font-size: 12px;
+}
+.amz-ico {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Amazon Navy Header ---- */
+.amz-header {
+  flex: 0 0 auto;
+  background: #131921;
+  color: #fff;
+}
+.amz-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 4px;
+}
+.amz-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+}
+.amz-logo-text {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+.amz-logo-text b {
+  color: #febd69;
+  font-weight: 800;
+}
+.amz-logo-smile {
+  width: 44px;
+  height: 10px;
+  margin-top: -1px;
+  fill: none;
+  stroke: #ff9900;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.amz-coin-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .12);
+  color: #ffd814;
+  font-variant-numeric: tabular-nums;
+}
+.amz-coin-pill b { font-size: 12.5px; font-weight: 900; }
+.amz-coin-pill small { font-size: 10px; color: #f3d28a; }
+
+.amz-search-row { padding: 2px 10px 7px; }
+.amz-search-box {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+}
+.amz-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 31px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #0f1111;
+  font: inherit;
+  font-size: 12px;
+}
+.amz-search-input::placeholder { color: #6f7676; }
+.amz-search-clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 31px;
+  border: 0;
+  background: transparent;
+  color: #565959;
+  cursor: pointer;
+}
+.amz-search-clear .amz-ico { width: 13px; height: 13px; }
+.amz-search-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 31px;
+  border: 0;
+  background: #febd69;
+  color: #131921;
+  cursor: pointer;
+}
+.amz-search-btn:hover { background: #f3a847; }
+
+.amz-deliver-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: #232f3e;
+  color: #e6e9ec;
+  font-size: 11px;
+}
+.amz-deliver-bar .amz-ico { width: 13px; height: 13px; color: #febd69; }
+.amz-deliver-bar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.amz-deliver-bar b { color: #fff; font-weight: 700; }
+
+/* ---- Main & Categories ---- */
+.amz-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.amz-cats {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+  padding: 7px 10px;
+  overflow-x: auto;
+  background: #fff;
+  border-bottom: 1px solid #d5d9d9;
+  scrollbar-width: none;
+}
+.amz-cats::-webkit-scrollbar { display: none; }
+.amz-cat {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid #d5d9d9;
+  border-radius: 99px;
+  background: #f7fafa;
+  color: #0f1111;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.amz-cat.is-active {
+  border-color: #232f3e;
+  background: #232f3e;
+  color: #fff;
+}
+
+.amz-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 9px 10px 14px;
+  scrollbar-width: thin;
+}
+
+/* ---- Hero Promo Banner ---- */
+.amz-hero-banner {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #232f3e, #1a4b6e 65%, #007185);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(19, 25, 33, .16);
+}
+.amz-hero-kicker {
+  display: inline-block;
+  margin-bottom: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #febd69;
+  color: #131921;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.amz-hero-copy h3 { margin: 0 0 3px; font-size: 14px; font-weight: 900; }
+.amz-hero-copy p { margin: 0; font-size: 10.5px; line-height: 1.45; color: rgba(255, 255, 255, .86); }
+.amz-hero-art {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .14);
+  color: #ffd814;
+}
+.amz-hero-art .amz-ico { width: 26px; height: 26px; }
+
+.amz-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 2px 2px 7px;
+}
+.amz-section-head span { font-size: 12.5px; font-weight: 900; color: #0f1111; }
+.amz-section-head small { font-size: 10.5px; color: #565959; }
+
+/* ---- Product Grid & Card ---- */
+.amz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.amz-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 17, 17, .12);
+}
+.amz-card-hit {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.amz-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 92px;
+  width: 100%;
+  color: var(--accent, #e47911);
+}
+.amz-thumb-ico .amz-ico { width: 32px; height: 32px; stroke-width: 1.6; }
+.amz-badge {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #232f3e;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+.amz-off {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #cc0c39;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+.amz-draft-tag {
+  position: absolute;
+  bottom: 5px;
+  right: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .82);
+  color: #565959;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+.amz-card-info {
+  display: grid;
+  gap: 3px;
+  padding: 7px 8px 6px;
+}
+.amz-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  min-height: 31px;
+}
+.amz-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: #007185;
+}
+.amz-stars { color: #de7921; letter-spacing: -.5px; font-size: 11px; }
+.amz-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.amz-price { color: #0f1111; }
+.amz-price small { font-size: 10px; font-weight: 700; margin-right: 1px; }
+.amz-price b { font-size: 15px; font-weight: 900; }
+.amz-price.is-lg b { font-size: 20px; color: #b12704; }
+.amz-price-row del,
+.amz-detail-price del { color: #565959; font-size: 10.5px; }
+.amz-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.amz-prime {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: #00a8e1;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+.amz-prime i { color: #ff9900; font-style: normal; font-weight: 900; }
+.amz-ship { font-size: 10px; color: #565959; }
+.amz-add-btn {
+  margin: 0 8px 8px;
+  padding: 5px 0;
+  border: 1px solid #fcd200;
+  border-radius: 99px;
+  background: #ffd814;
+  color: #0f1111;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.amz-add-btn:hover { background: #f7ca00; }
+
+/* ---- Product Detail ---- */
+.amz-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.amz-crumb {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #007185;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.amz-wish-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d5d9d9;
+  border-radius: 50%;
+  background: #fff;
+  color: #565959;
+  cursor: pointer;
+}
+.amz-wish-btn.is-wished { border-color: #e53935; color: #e53935; }
+.amz-wish-btn.is-wished .amz-ico { fill: currentColor; }
+.amz-detail-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 146px;
+  margin-bottom: 9px;
+  border-radius: 10px;
+  color: var(--accent, #e47911);
+}
+.amz-detail-ico .amz-ico { width: 52px; height: 52px; stroke-width: 1.5; }
+.amz-detail-card {
+  margin-bottom: 9px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 17, 17, .08);
+}
+.amz-brand-link { display: inline-block; margin-bottom: 3px; color: #007185; font-size: 11px; font-weight: 700; }
+.amz-detail-title { margin: 0 0 5px; font-size: 14px; font-weight: 900; line-height: 1.4; }
+.amz-detail-price { display: flex; align-items: baseline; gap: 7px; margin: 8px 0 4px; }
+.amz-detail-delivery { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #0f1111; }
+.amz-stock { margin: 5px 0 0; color: #007600; font-size: 11px; font-weight: 800; }
+.amz-qty-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.amz-stepper {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #d5d9d9;
+  border-radius: 8px;
+  background: #f0f2f2;
+}
+.amz-stepper button {
+  width: 28px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: #0f1111;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.amz-stepper b {
+  min-width: 26px;
+  text-align: center;
+  background: #fff;
+  line-height: 26px;
+  font-size: 12px;
+}
+.amz-stepper.is-sm button { width: 24px; height: 22px; font-size: 13px; }
+.amz-stepper.is-sm b { min-width: 22px; line-height: 22px; font-size: 11px; }
+.amz-incart-hint { color: #007185; font-size: 10.5px; }
+.amz-buy-actions { display: grid; gap: 7px; }
+.amz-btn-yellow,
+.amz-btn-orange {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.amz-btn-yellow { border: 1px solid #fcd200; background: #ffd814; color: #0f1111; }
+.amz-btn-yellow:hover { background: #f7ca00; }
+.amz-btn-yellow.is-compact { width: auto; padding: 7px 18px; margin-top: 6px; }
+.amz-btn-orange { border: 1px solid #ff8f00; background: #ffa41c; color: #0f1111; }
+.amz-btn-orange:hover { background: #fa8900; }
+.amz-detail-card h4 { margin: 0 0 6px; font-size: 12.5px; font-weight: 900; }
+.amz-detail-desc { margin: 0; color: #333; font-size: 11.5px; line-height: 1.55; }
+.amz-spec-list { margin: 8px 0 0; padding-left: 16px; color: #565959; font-size: 11px; line-height: 1.6; }
+
+/* ---- Cart / Orders / Account ---- */
+.amz-cart-summary {
+  margin-bottom: 9px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 17, 17, .08);
+}
+.amz-subtotal { margin-bottom: 9px; font-size: 13px; }
+.amz-subtotal b { font-size: 18px; font-weight: 900; color: #b12704; font-variant-numeric: tabular-nums; }
+.amz-cart-list,
+.amz-order-list,
+.amz-wish-list { display: grid; gap: 8px; }
+.amz-cart-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 17, 17, .08);
+}
+.amz-cart-thumb {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--accent, #e47911);
+  cursor: pointer;
+}
+.amz-cart-thumb .amz-ico { width: 26px; height: 26px; }
+.amz-cart-main { display: grid; gap: 3px; min-width: 0; }
+.amz-cart-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0f1111;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.amz-cart-ctrl { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.amz-link-btn {
+  padding: 3px 6px;
+  border: 1px solid #d5d9d9;
+  border-radius: 6px;
+  background: #fff;
+  color: #007185;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.amz-order-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 17, 17, .08);
+}
+.amz-order-head { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 10.5px; color: #565959; }
+.amz-order-head b { color: #007600; }
+.amz-order-body strong { display: block; font-size: 12.5px; }
+.amz-order-body small { color: #565959; }
+
+.amz-account-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+  padding: 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #232f3e, #37475a);
+  color: #fff;
+}
+.amz-account-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #febd69;
+  color: #131921;
+  font-size: 16px;
+  font-weight: 900;
+}
+.amz-account-hero strong { display: block; font-size: 14px; font-weight: 900; margin-bottom: 2px; }
+.amz-account-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 9px;
+}
+.amz-account-stats > div {
+  padding: 9px 6px;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(15, 17, 17, .08);
+}
+.amz-account-stats small { display: block; font-size: 10px; color: #565959; margin-bottom: 2px; }
+.amz-account-stats b { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+.amz-wish-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #e7e9ec;
+  border-radius: 8px;
+  background: #fafafa;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.amz-wish-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  color: var(--accent, #e47911);
+}
+.amz-wish-info strong { display: block; font-size: 11.5px; }
+.amz-wish-info small { color: #b12704; font-weight: 800; }
+
+.amz-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 36px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #565959;
+  text-align: center;
+}
+.amz-empty .amz-ico { width: 32px; height: 32px; color: #aab7b8; }
+.amz-empty strong { color: #0f1111; font-size: 13px; }
+.amz-empty span { font-size: 11px; line-height: 1.5; }
+.amz-muted { margin: 0; color: #6f7676; font-size: 11px; line-height: 1.5; }
+.amz-foot-note { margin: 12px 4px 2px; color: #767676; font-size: 10px; text-align: center; }
+
+/* ---- Toast & Bottom Nav ---- */
+.amz-toast {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 56px;
+  z-index: 5;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(19, 25, 33, .92);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .24);
+}
+.amz-nav {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fff;
+  border-top: 1px solid #d5d9d9;
+}
+.amz-nav button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 0 5px;
+  border: 0;
+  background: transparent;
+  color: #565959;
+  font: inherit;
+  cursor: pointer;
+}
+.amz-nav button.is-active {
+  color: #007185;
+}
+.amz-nav button.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 2.5px;
+  border-radius: 0 0 3px 3px;
+  background: #007185;
+}
+.amz-nav-ico { position: relative; display: inline-flex; }
+.amz-nav-ico .amz-ico { width: 17px; height: 17px; }
+.amz-nav-ico em {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 99px;
+  background: #ff9900;
+  color: #131921;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 15px;
+  text-align: center;
+}
+.amz-nav b { font-size: 10px; font-weight: 700; }
+
+/* ---- Real Shop Additions: energy pill, buffs, backpack, owned state ---- */
+.amz-head-pills { display: flex; align-items: center; gap: 5px; }
+.amz-energy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .12);
+  color: #7ee787;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.amz-energy-pill .amz-ico { width: 12px; height: 12px; }
+.amz-buff-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(255, 216, 20, .2);
+  color: #ffd814;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.amz-owned-tag {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #007600;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+.amz-add-btn.is-owned {
+  border-color: #d5d9d9;
+  background: #eef2f2;
+  color: #565959;
+  cursor: default;
+}
+.amz-effect-pill {
+  margin: 0 0 7px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f0f8ff;
+  border-left: 3px solid #007185;
+  color: #004e5e;
+  font-size: 11px;
+  font-weight: 800;
+}
+.amz-hero-art {
+  border: 0;
+  cursor: pointer;
+}
+.amz-bag-list { display: grid; gap: 7px; }
+.amz-bag-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid #e7e9ec;
+  border-radius: 8px;
+  background: #fafafa;
+}
+.amz-bag-info { min-width: 0; }
+.amz-bag-info strong { display: block; font-size: 11.5px; font-weight: 800; }
+.amz-bag-info strong em { color: #b12704; font-style: normal; font-weight: 900; }
+.amz-bag-info small { display: block; color: #565959; font-size: 10px; margin-top: 1px; }
+.amz-use-btn {
+  padding: 5px 10px;
+  border: 1px solid #fcd200;
+  border-radius: 99px;
+  background: #ffd814;
+  color: #0f1111;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.amz-use-btn:hover { background: #f7ca00; }
+.amz-bag-hint {
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: #eef2f2;
+  color: #565959;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.amz-buff-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #222;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+/* ---- Stage Gift Picker Modal (outside phone) ---- */
+.free-gift-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 20, 32, .56);
+  backdrop-filter: blur(4px);
+}
+.free-gift-modal[hidden] { display: none; }
+.free-gift-card {
+  width: min(440px, 100%);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  color: #1f2328;
+  box-shadow: 0 20px 50px rgba(10, 15, 28, .35);
+}
+.free-gift-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid #eceff3;
+}
+.free-gift-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.free-gift-head p { margin: 2px 0 0; font-size: 12px; color: #667085; }
+.free-gift-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+  display: grid;
+  gap: 9px;
+}
+.free-gift-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e6e9ef;
+  border-radius: 12px;
+  background: #fafbfc;
+}
+.free-gift-row strong { display: block; font-size: 13.5px; font-weight: 800; }
+.free-gift-row strong em { color: #d97706; font-style: normal; }
+.free-gift-row small { display: block; margin-top: 2px; font-size: 11.5px; color: #667085; line-height: 1.45; }
+.free-gift-pref {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.free-gift-pref.is-loved { background: #ffe4e6; color: #be123c; }
+.free-gift-pref.is-liked { background: #dcfce7; color: #15803d; }
+.free-gift-pref.is-neutral { background: #f1f5f9; color: #475569; }
+.free-gift-pref.is-disliked { background: #fef3c7; color: #92400e; }
+.free-gift-pref.is-unknown { background: #eef2ff; color: #4338ca; }
+.free-gift-send {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #ff6b2b;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.free-gift-send:hover { background: #e85a1c; }
+.free-gift-send:disabled { opacity: .45; cursor: not-allowed; }
+.free-gift-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #667085;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+

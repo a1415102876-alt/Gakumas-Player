@@ -1519,6 +1519,32 @@ export function resolveCapsuleInside(point, pointRadius, start, end, radiusA, ra
     return add(closest, scale(offset, allowed / distance));
 }
 
+// A hair particle may slide around a shoulder as the head turns. Its rest
+// point can then be on the far side of the capsule. Flipping the contact to
+// that side turns a grazing hit into a correction of almost two radii.
+// Only an on-axis particle needs a reference to disambiguate the normal.
+export function resolveHairCapsule(point, pointRadius, start, end, radiusA, radiusB, reference) {
+    const { point: center, t } = closestOnSegment(point, start, end);
+    const radius = (pointRadius || 0) + radiusA + (radiusB - radiusA) * t;
+    const delta = sub(point, center);
+    const distance = vecLength(delta);
+    if (distance >= radius || radius <= 1e-8) return point;
+    if (distance > 1e-8) return add(center, scale(delta, radius / distance));
+
+    // Never slide along the capsule axis toward a distant rest point.
+    // For a zero-length capsule (sphere), keep the full reference vector.
+    const axis = normalize(sub(end, start));
+    const hint = reference ? sub(reference, center) : [0, 0, 0];
+    const axial = dot(hint, axis);
+    const outwardAtCap = (t === 0 && axial < 0) || (t === 1 && axial > 0);
+    let normal = outwardAtCap ? hint : sub(hint, scale(axis, axial));
+    if (vecLength(normal) < 1e-8) {
+        const fallback = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        normal = sub(fallback, scale(axis, dot(fallback, axis)));
+    }
+    return add(center, scale(normalize(normal), radius));
+}
+
 export function resolveCapsuleKeepSide(point, pointRadius, start, end, radiusA, radiusB, restPoint) {
     const { point: closest, t } = closestOnSegment(point, start, end);
     const radius = (radiusA || 0) + ((radiusB || 0) - (radiusA || 0)) * t;
@@ -2281,6 +2307,55 @@ function nativeChainKind(item) {
             : 'other';
 }
 
+// Keep a stretched hair link on the strand's fixed-length sphere. Moving the
+// endpoint along the link and then renormalizing can leave it on the far side
+// of a shoulder. The two sphere radii instead define a cap about the inner
+// strand. Use the nearest point on its rim, or the nearest pole if unreachable.
+export function constrainHairLink(origin, tail, length, neighbor, maxGap) {
+    if (vecLength(sub(tail, neighbor)) <= maxGap || !(length > 1e-8)) return tail;
+    const offset = sub(neighbor, origin);
+    const distance = vecLength(offset);
+    if (distance <= 1e-8) return tail;
+    const axis = scale(offset, 1 / distance);
+    const along = clampAxis((distance * distance + length * length - maxGap * maxGap)
+        / (2 * distance), -length, length);
+    const radial = Math.sqrt(Math.max(0, length * length - along * along));
+    const direction = sub(tail, origin);
+    let tangent = sub(direction, scale(axis, dot(direction, axis)));
+    if (vecLength(tangent) < 1e-8) {
+        tangent = cross(axis, Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]);
+    }
+    return add(origin, add(scale(axis, along), scale(normalize(tangent), radial)));
+}
+
+// Open hair sheets can split when adjacent strands resolve to opposite sides
+// of a capsule. Use the authored child particles in model space, from the
+// center of the sheet outwards. The original chain order stays intact.
+function hairStretchLinks(group, table, scaleFactor) {
+    const factor = table.hairChainStretchByDepth?.[group.depth];
+    if (table.physicsAlgorithm !== RECOVERED_PHYSICS_ALGORITHM
+        || group.around || !Number.isFinite(factor) || factor < 1) return [];
+    const links = [];
+    for (const link of group.links) {
+        const { source, target } = link;
+        if (link.particleBinding !== 'child' || source.record.part !== 'hair' || target.record.part !== 'hair') continue;
+        const a = source.dynamicRecord.modelingWorldPosition;
+        const b = target.dynamicRecord.modelingWorldPosition;
+        if (!a || !b) continue;
+        const span = vecLength(sub(a, b));
+        if (!(span > 0) || !Number.isFinite(span)) continue;
+        const outward = Math.abs(a[0]) < Math.abs(b[0]);
+        links.push({
+            link,
+            inner: outward ? source : target,
+            outer: outward ? target : source,
+            lateral: Math.max(Math.abs(a[0]), Math.abs(b[0])),
+            maxGap: span * scaleFactor * factor,
+        });
+    }
+    return links.sort((a, b) => a.lateral - b.lateral);
+}
+
 function nativeChainMinimumDistance(link, source, target, scaleFactor, tuning) {
     const kind = nativeChainKind(source) !== 'other'
         ? nativeChainKind(source)
@@ -2842,6 +2917,9 @@ export class SecondaryMotion {
         this.nativeChainGroups = [...nativeGroups.values()]
             .filter(group => group.links.length > 0)
             .sort((first, second) => first.depth - second.depth);
+        for (const group of this.nativeChainGroups) {
+            group.hairStretchLinks = hairStretchLinks(group, this.table, this.scale);
+        }
         this.nativeChainLinks = this.nativeChainGroups.flatMap(group => group.links);
         this.dynamicClothingPairs = [];
         const nativePairGrouping = this.table.physicsAlgorithm === RECOVERED_PHYSICS_ALGORITHM;
@@ -3826,15 +3904,12 @@ export class SecondaryMotion {
             if (isHairVolumeCollider(collider.record)) {
                 next = resolveCapsuleInside(next, clothRadius, collider.start, collider.end, collider.radiusA, collider.radiusB);
             } else {
-                // Stage adaptation, enabled per profile: a moving hand can cross
-                // the authored rest side while holding a braid. Using that side
-                // flips the contact normal repeatedly. Keep the last rendered
-                // particle's side instead; reset() initializes it at the new pose.
-                // Both references must be in the same endpoint/world basis.
+                // Profiles can supply the previous contact side for ambiguous hits.
                 const useHistory = HAIR_BONE_NAME.test(item.record.bone || '')
                     && this.table.hairContactHistoryColliders?.includes(collider.record.bone);
                 const side = useHistory && contactHistory?.every(Number.isFinite) ? contactHistory : restTail;
-                next = resolveCapsuleKeepSide(next, clothRadius, collider.start, collider.end, collider.radiusA, collider.radiusB, side);
+                const project = item.record.part === 'hair' ? resolveHairCapsule : resolveCapsuleKeepSide;
+                next = project(next, clothRadius, collider.start, collider.end, collider.radiusA, collider.radiusB, side);
             }
             const correction = vecLength(sub(next, beforeCollider));
             if (correction > 1e-7) {
@@ -4186,7 +4261,7 @@ export class SecondaryMotion {
         const affected = new Set(links.flatMap(link => [link.source, link.target]));
         const beforeChain = new Map([...affected].map(item => [item, [...item.current]]));
         const response = clampAxis(CHAIN_SEPARATION_RESPONSE, 0, 1);
-        const applyPoint = (item, point) => {
+        const applyPoint = (item, point, fromPose = false) => {
             const origin = worldPositionOf(item.entry.bone);
             const constrained = constrainLength(origin, point, item.restLength);
             if (vecLength(sub(constrained, item.current)) <= 1e-7) return;
@@ -4197,6 +4272,10 @@ export class SecondaryMotion {
             if (this.table.physicsAlgorithm === RECOVERED_PHYSICS_ALGORITHM) {
                 const anchor = sub(this.#solverPointFromWorld(origin), item.rootCancel || [0, 0, 0]);
                 const point = sub(this.#solverPointFromWorld(item.current), item.rootCancel || [0, 0, 0]);
+                // A stretch correction changes the swing, not the axial twist.
+                // Solve from the animated local pose under the solved parent,
+                // avoiding roll accumulated over successive contact projections.
+                if (fromPose) item.selfRotation = item.poseParentRootRotation;
                 this.#nativeWriteToward(item, anchor, point);
             } else {
                 this.#writeBoneToward(item, origin, item.current, !item.collided);
@@ -4224,6 +4303,29 @@ export class SecondaryMotion {
             }
             this.#applyNativeChainSmoothing(group, applyPoint);
             this.#applyNativeChainStaticCollisions(group, worldColliders, applyPoint);
+            for (const { link, inner, outer, maxGap } of group.hairStretchLinks) {
+                const minimum = nativeChainMinimumDistance(link, inner, outer, this.scale, this.tuning);
+                const gap = Math.max(minimum, maxGap);
+                if (vecLength(sub(outer.current, inner.current)) <= gap) continue;
+                const origin = worldPositionOf(outer.entry.bone);
+                const tail = constrainHairLink(origin, outer.current, outer.restLength, inner.current, gap);
+                // Body contact takes priority when both constraints cannot be met.
+                const resolved = this.#resolveStaticCollisions(outer, tail, worldColliders, outer.physicsRestTail, null);
+                // The hand can sweep through the gap as it closes. If the body
+                // projection would jump to the far side, advance by at most
+                // one particle spacing from the previous fixed tick and recheck
+                // contact. A seek/reset has no valid history to carry forward.
+                let next = resolved.next;
+                if (this.fixedInitialized && resolved.collided && minimum > 0) {
+                    const previous = this.#worldPointFromSolver(add(outer.nativePreviousPosition, outer.rootCancel));
+                    const carried = constrainLength(origin, previous, outer.restLength);
+                    const step = constrainHairLink(origin, next, outer.restLength, carried, minimum);
+                    if (step !== next) {
+                        next = this.#resolveStaticCollisions(outer, step, worldColliders, outer.physicsRestTail, null).next;
+                    }
+                }
+                applyPoint(outer, next, true);
+            }
         }
 
         for (const item of affected) {

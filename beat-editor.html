@@ -122,7 +122,18 @@
             <span class="editor-motion-row"><select id="beatEditorMotionBucket" aria-label="动作分类"></select><select id="beatEditorMotionFile" aria-label="完整动作"></select></span>
             <input id="beatEditorMotionName" type="text" aria-label="直接填写原动作文件名" spellcheck="false" placeholder="或直接填写原文件名，例如 mot_all_chr_cmmn_anshin-001_in">
           </label><label class="editor-span">仅表情文件<select id="beatEditorFaceFile" aria-label="仅表情文件"></select></label><p class="field-hint editor-free-hint">仅动作可以同时配上面的表情，或这里的仅表情文件。两条会一起播放。成套动作另选仅表情文件时，用这条表情盖过原来的表情。</p></fieldset>
-          <fieldset><legend>角色与画面</legend><label>背景<select id="beatEditorBackground" data-field="background"></select></label><label>站位<select id="beatEditorPosition" data-field="position"></select></label><label>视线<select id="beatEditorLook" data-field="look"></select></label><label>景别<select id="beatEditorShot" data-field="shot"></select></label><label>服装<input id="beatEditorCostume" data-field="costume" type="text" placeholder="Default / Solo1 / Onsen（仅香名江）"></label></fieldset>
+          <fieldset><legend>角色与画面</legend><label>背景<select id="beatEditorBackground" data-field="background"></select></label><label>站位<select id="beatEditorPosition" data-field="position"></select></label><label>视线<select id="beatEditorLook" data-field="look"></select></label><label>景别<select id="beatEditorShot" data-field="shot"></select></label>
+            <label class="editor-span">角色换装<select id="beatEditorCostumeSelect" aria-label="选择角色服装"></select></label>
+            <label class="editor-span">服装 ID（自定义）<input id="beatEditorCostume" data-field="costume" type="text" placeholder="Default / Solo1 / 服装ID（如 fktn-cstm-0000）"></label>
+          </fieldset>
+          <fieldset><legend>3D 调度（新版）</legend>
+            <label>队形 formation<select id="beatEditorFormation" data-field="formation"></select></label>
+            <label>站位关系 relationship<select id="beatEditorRelationship" data-field="relationship"></select></label>
+            <label>场景点位 spot<select id="beatEditorSpot" data-field="spot"></select></label>
+            <label>运镜 camera-motion<select id="beatEditorCameraMotion" data-field="cameraMotion"></select></label>
+            <label>镜头切换 camera-transition<select id="beatEditorCameraTransition" data-field="cameraTransition"></select></label>
+            <p class="field-hint editor-free-hint">新版 3D 调度为可选字段，留空则沿用默认站位与镜头，完全兼容旧 Beat 脚本。场景点位随当前 3D 背景自动更新。</p>
+          </fieldset>
           <fieldset>
             <legend>音频</legend>
             <label>背景音乐（BGM）<select id="beatEditorBgm" data-field="bgm" aria-describedby="beatEditorAudioHint"></select></label>
@@ -176,6 +187,6 @@
     <img id="beatSpeakerPortrait" alt=""><div id="beatDialogueCard"></div><div id="beatChoices"></div><div id="beatChoiceList"></div><div id="beatDiagnostics"></div>
   </div>
   <script src="./fish-tts.js?v=producer-voice-v1"></script>
-  <script type="module" src="./beat-editor.js?v=20261202-profile-bytes"></script>
+  <script type="module" src="./beat-editor.js?v=20261214-editor-player-v1"></script>
 </body>
 </html>

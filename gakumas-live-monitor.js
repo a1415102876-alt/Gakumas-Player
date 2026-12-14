@@ -15,6 +15,7 @@
 // clip) renders the idols on black into the Chara rect while its Activation windows are on.
 // UI images (sprite frames, m_Color * UIEmission) draw on top. The bundled mp4 is not shown
 // in this live (its VideoImage is disabled), so nothing plays outside those windows.
+import { waitForMedia } from './live-screen-video.js?v=20261213-frame-seek';
 import * as THREE from 'three';
 
 const STRIP_VERTEX = /* glsl */`
@@ -77,6 +78,7 @@ export class LiveMonitorCanvas {
         this.target = new THREE.WebGLRenderTarget(width, height, {
             type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false,
             minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false,
+            wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping,
         });
         this.target.texture.name = 'gakumas-live-monitor';
         this.scene = new THREE.Scene();
@@ -110,14 +112,16 @@ export class LiveMonitorCanvas {
             textures[name] = texture;
         }));
         for (const strip of this.data.strips) {
-            if (!strip.sprite || !textures[strip.sprite]) continue;
+            const primary = (strip.sprite && textures[strip.sprite]) || (strip.sprite2 && textures[strip.sprite2]);
+            if (!primary) continue;
+            const secondary = (strip.sprite2 && textures[strip.sprite2]) || primary;
             const [x, y, w, h] = strip.rect;
             const material = new THREE.ShaderMaterial({
                 vertexShader: STRIP_VERTEX, fragmentShader: STRIP_FRAGMENT,
                 uniforms: {
-                    uSprite: { value: textures[strip.sprite] },
-                    uSprite2: { value: textures[strip.sprite2] || textures[strip.sprite] },
-                    uHasSprite2: { value: textures[strip.sprite2] ? 1 : 0 },
+                    uSprite: { value: primary },
+                    uSprite2: { value: secondary },
+                    uHasSprite2: { value: strip.sprite && strip.sprite2 && textures[strip.sprite2] ? 1 : 0 },
                     uColor: { value: new THREE.Vector4() },
                     uScale: { value: new THREE.Vector2(1, 1) },
                     uPhase: { value: new THREE.Vector2() },
@@ -198,6 +202,22 @@ export class LiveMonitorCanvas {
 
     // Keep each video at the live time: play while the live time advances like a clock,
     // otherwise pause and seek (scrubbing, frame stepping).
+    async seekForExport(time, signal) {
+        await Promise.all(this.videos.map(async ({ video, element, texture }) => {
+            element.pause();
+            const slot = (video.playing || []).find(([a, b]) => time >= a && time < b);
+            if (!slot) return;
+            await waitForMedia(element, () => element.duration > 0, signal);
+            const elapsed = time - slot[0];
+            const at = element.loop ? elapsed % element.duration : Math.min(elapsed, Math.max(0, element.duration - 0.001));
+            if (Math.abs(element.currentTime - at) > 0.0001) element.currentTime = at;
+            await waitForMedia(element, () => !element.seeking && element.readyState >= 2, signal);
+            texture.needsUpdate = true;
+        }));
+        // updateVideos sees a stationary clock and will not start real-time playback.
+        this.lastTime = time;
+    }
+
     updateVideos(time) {
         const step = this.lastTime == null ? null : time - this.lastTime;
         this.lastTime = time;
@@ -326,15 +346,22 @@ export async function attachCanvasEmission(stageRoot, monitorData, baseUrl, text
     const done = new Set();
     stageRoot.traverse(object => {
         if (!object.isMesh) return;
-        const entry = meshes[object.geometry?.name] || meshes[object.name];
+        const baseName = String(object.name || '').replace(/_\d+$/, '');
+        const entry = meshes[object.geometry?.name]
+            || meshes[object.name]
+            || meshes[object.parent?.name]
+            || meshes[baseName];
         if (!entry) return;
         const position = object.geometry.attributes.position;
         if (!position || position.count !== entry.count) return;
-        object.geometry.setAttribute('gkCanvasUv', new THREE.BufferAttribute(new Float32Array(buffer, entry.offset, entry.count * 2), 2));
         // Patched in place: these materials belong to the canvas-emission meshes only, and other
         // live code (the Deco sign animation) keeps references to their uniforms.
         const material = Array.isArray(object.material) ? object.material[0] : object.material;
         if (!material?.isShaderMaterial || !material.uniforms?.gkEmissionColor) return;
+        const unityShader = material.userData?.unity?.shader;
+        if (unityShader && unityShader !== (monitorData.emissionShader || 'Environment/CanvasEmission')) return;
+        if (!unityShader && material.uniforms.gkEmissionColor.value?.lengthSq?.() <= 0) return;
+        object.geometry.setAttribute('gkCanvasUv', new THREE.BufferAttribute(new Float32Array(buffer, entry.offset, entry.count * 2), 2));
         if (!done.has(material)) {
             const fragment = material.fragmentShader
                 .replace('void main() {', 'uniform sampler2D gkCanvas;\nvarying vec2 vGkCanvasUv;\nvoid main() {')

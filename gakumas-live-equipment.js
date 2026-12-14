@@ -6,6 +6,7 @@
 // are the converter's glTF-space metres (Unity with X mirrored) and the stage layout and
 // 12.5 units-per-metre scale come from the root.
 import * as THREE from 'three';
+import { bindFixtureLenses, lensStreakCompression } from './gakumas-live-lenses.js?v=20261212-lens-v1';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EquipmentTimeline, S, STREAM_STRIDE } from './gakumas-live-equipment-core.js?v=20261202-lasers';
 
@@ -231,6 +232,7 @@ export class LiveEquipmentRig {
         this.group.name = 'gakumas-live-equipment';
         this.prefab = null;
         this.flareTexture = radialTexture();
+        this.glowScale = new THREE.Vector3(0.14, 0.14, 0.14);
         this.flareAtlas = null;
         this.flareSprites = new Map();
         this.flareSize = FLARE_SIZE;
@@ -284,6 +286,7 @@ export class LiveEquipmentRig {
             // Skinned bounds come from the bind pose; the joints move them.
             if (object.isSkinnedMesh) object.frustumCulled = false;
         });
+        this.lensColors = await bindFixtureLenses(this.prefab, gltf.parser, this.data.fixtures);
         this.group.add(this.prefab);
         return this.prefab;
     }
@@ -368,14 +371,17 @@ export class LiveEquipmentRig {
                 entry.beam = beam;
                 entry.beamRest = matrix(b.world);
                 this.group.add(beam);
-                const glow = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({
-                    map: this.flareTexture, ...ADD_TEXTURE, side: THREE.DoubleSide,
-                }));
-                glow.matrixAutoUpdate = false;
-                glow.renderOrder = 11;
-                glow.userData.gkNoVelocity = true;
-                entry.glow = glow;
-                this.group.add(glow);
+                entry.lensColor = this.lensColors?.get(fixture.renderer);
+                if (!entry.lensColor) {
+                    const glow = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({
+                        map: this.flareTexture, ...ADD_TEXTURE, side: THREE.DoubleSide,
+                    }));
+                    glow.matrixAutoUpdate = false;
+                    glow.renderOrder = 11;
+                    glow.userData.gkNoVelocity = true;
+                    entry.glow = glow;
+                    this.group.add(glow);
+                }
                 // ProFlare draws its flares in screen space as an overlay: they keep their size
                 // with distance and are not cut per pixel by nearer geometry. A depth-tested
                 // screen-sized sprite at the lamp's depth gets hard edges from every nearer stand.
@@ -630,7 +636,10 @@ export class LiveEquipmentRig {
                     const map = this.flareSprite(element.sprite);
                     if (!map) continue;
                     const tint = element.tint || [1, 1, 1, 1];
-                    const gain = brightness * (element.brightness ?? 1) * (tint[3] ?? 1);
+                    const aspect = map.userData.aspect ?? 1;
+                    const compression = entry.lensColor && this.flareAtlas ? lensStreakCompression(element.sprite, aspect) : 1;
+                    // Concentrate the streak's light, capping the gain where several lamps overlap.
+                    const gain = brightness * (element.brightness ?? 1) * (tint[3] ?? 1) * Math.min(compression, 5);
                     if (gain <= 1e-4) continue;
                     const sprite = sprites[shown++];
                     if (sprite.material.map !== map) {
@@ -642,7 +651,7 @@ export class LiveEquipmentRig {
                     sprite.position.copy(point);
                     const size = scale * (element.scale ?? 1) * toNdc * (this.flareAtlas ? 1 : 0.25);
                     const [ax, ay] = element.anamorphic || [0, 0];
-                    sprite.scale.set(size * (1 + ax), size * (map.userData.aspect ?? 1) * (1 + ay), 1);
+                    sprite.scale.set(size * (1 + ax), size * aspect * (1 + ay) / compression, 1);
                     sprite.material.rotation = THREE.MathUtils.degToRad(element.angle || 0);
                     sprite.material.color.setRGB(colour[0] * tint[0] * gain, colour[1] * tint[1] * gain, colour[2] * tint[2] * gain);
                     sprite.visible = true;
@@ -692,10 +701,16 @@ export class LiveEquipmentRig {
         const count = Math.min(MAX_LASER_BEAMS, Math.round(stream[o + S.laserCount]));
         const intensity = stream[o + S.intensity];
         const cut = value => (value <= 0.004 ? 0 : value);
-        const r = cut(stream[o + S.r] * intensity), g = cut(stream[o + S.g] * intensity), b = cut(stream[o + S.b] * intensity);
+        const baseColor = this.data?.laserMaterial?.baseColor || [0.5, 0.5, 0.5, 1];
+        const gainR = LASER_GAIN * (Number.isFinite(baseColor[0]) ? baseColor[0] : 0.5);
+        const gainG = LASER_GAIN * (Number.isFinite(baseColor[1]) ? baseColor[1] : 0.5);
+        const gainB = LASER_GAIN * (Number.isFinite(baseColor[2]) ? baseColor[2] : 0.5);
+        const r = cut(stream[o + S.r] * intensity) * gainR;
+        const g = cut(stream[o + S.g] * intensity) * gainG;
+        const b = cut(stream[o + S.b] * intensity) * gainB;
         const length = stream[o + S.laserLength];
         if (count < 1 || length <= 0 || r + g + b <= 0) return;
-        const halfWidth = Math.max(stream[o + S.laserRadius], 0.0005) * 20;
+        const halfWidth = Math.max(stream[o + S.laserRadius], 0.0005) * 6;
         const angle = stream[o + S.laserAngle];
         const roll = stream[o + S.v2] * Math.PI * 2;
         const world = this.scratch.d.multiplyMatrices(vDelta, entry.laserRest);
@@ -711,18 +726,35 @@ export class LiveEquipmentRig {
         const uv = lasers.geometry.attributes.uv.array;
         const color = lasers.geometry.attributes.color.array;
         const jitter = (stream[o + S.laserSpeed] * time) % 1;
+        const laserType = Math.round(stream[o + S.laserType] || 0);
+        const lightType = Math.round(stream[o + S.laserLightType] || 0);
+        const onTime = stream[o + S.laserOnTime] || 0;
+        const offTime = stream[o + S.laserOffTime] || 0;
+        const lightDelay = stream[o + S.laserDelay] || 0;
+        const elapsed = time - (stream[o + S.laserStart] || 0);
+        const period = onTime + offTime;
         // Written straight into the mesh's vertex colours (no gamma conversion, unlike material colours).
         const linear = [r, g, b];
         for (let i = 0; i < count; i += 1) {
+            if (lightType === 1 && onTime > 0 && period > 0) {
+                const phase = ((elapsed - i * lightDelay) % period + period) % period;
+                if (phase >= onTime) continue;
+            }
             const beam = lasers.beams;
             if (beam >= position.length / 12) return;
-            const theta = THREE.MathUtils.degToRad(count > 1 ? -angle / 2 + (angle / (count - 1)) * i : 0);
-            _laserDir.set(-Math.sin(theta), 0, Math.cos(theta)).transformDirection(world);
+            if (laserType === 1 && count > 1) {
+                const halfCone = THREE.MathUtils.degToRad(angle * 0.5);
+                const phi = (Math.PI * 2 * i) / count;
+                const sh = Math.sin(halfCone);
+                _laserDir.set(sh * Math.cos(phi), sh * Math.sin(phi), Math.cos(halfCone)).transformDirection(world);
+            } else {
+                const theta = THREE.MathUtils.degToRad(count > 1 ? -angle / 2 + (angle / (count - 1)) * i : 0);
+                _laserDir.set(-Math.sin(theta), 0, Math.cos(theta)).transformDirection(world);
+            }
             _laserSide.subVectors(_laserCamera, _laserOrigin).cross(_laserDir);
             if (_laserSide.lengthSq() < 1e-10) _laserSide.set(1, 0, 0);
             _laserSide.normalize().multiplyScalar(halfWidth);
             _laserEnd.copy(_laserDir).multiplyScalar(length).add(_laserOrigin);
-            const u0 = 0.001 + jitter + i * 0.0625;
             const corners = [[_laserOrigin, -1, 0], [_laserOrigin, 1, 0], [_laserEnd, -1, 1], [_laserEnd, 1, 1]];
             corners.forEach(([point, side, v], k) => {
                 const p = (beam * 4 + k) * 3;
@@ -731,11 +763,45 @@ export class LiveEquipmentRig {
                 position[p + 2] = point.z + _laserSide.z * side;
                 color[p] = linear[0]; color[p + 1] = linear[1]; color[p + 2] = linear[2];
                 const t = (beam * 4 + k) * 2;
-                uv[t] = u0 + (side > 0 ? 0.248 : 0);
-                uv[t + 1] = v;
+                // laser-map.png is a single beam centered at u≈0.625; map [0.25, 1.0] across the strip
+                // instead of stretching a 0.248 slice 4x wider.
+                uv[t] = side > 0 ? 1.0 : 0.25;
+                uv[t + 1] = v + jitter;
             });
             lasers.beams += 1;
         }
+    }
+
+    /** Actor-layer directional key light from LiveEquipmentDirectionalLightTrack (if present). */
+    getDirectionalLight() {
+        const stream = this.timeline?.stream;
+        if (!stream) return null;
+        if (this.directionalIndex === undefined) {
+            this.directionalIndex = (this.data?.fixtures || []).findIndex(f => f.type === 'directional');
+        }
+        if (this.directionalIndex < 0) return null;
+        const fixture = this.data.fixtures[this.directionalIndex];
+        const o = this.directionalIndex * STREAM_STRIDE;
+        const intensity = stream[o + S.intensity] * (fixture.intensityScale ?? 1);
+        if (!(intensity > 0.004)) return null;
+        let r = stream[o + S.r], g = stream[o + S.g], b = stream[o + S.b];
+        if (r + g + b <= 1e-4) return null;
+        r = toLinear(r); g = toLinear(g); b = toLinear(b);
+        const pitch = THREE.MathUtils.degToRad(stream[o + S.v0] || 0);
+        const yaw = THREE.MathUtils.degToRad(stream[o + S.v1] || 0);
+        const cp = Math.cos(pitch);
+        // Unity Euler(v0, v1, 0) forward (0,0,1) mirrored across X for glTF stage space.
+        const dx = Math.sin(yaw) * cp;
+        const dy = -Math.sin(pitch);
+        const dz = Math.cos(yaw) * cp;
+        const dirGain = 0.45;
+        return {
+            position: [0, 0, 0, 0],
+            direction: [dx, dy, dz],
+            color: [r * intensity * dirGain, g * intensity * dirGain, b * intensity * dirGain],
+            params: [0, 0, 1, 0],
+            specular: 1,
+        };
     }
 
     // Moves joints, beams and flares to `time` (seconds on the live timeline).
@@ -790,16 +856,27 @@ export class LiveEquipmentRig {
                 u.uLength.value = entry.range;
                 u.uR1.value = u.uR0.value + Math.tan(THREE.MathUtils.degToRad(entry.spot) / 2) * entry.range;
                 u.uFresnelPow.value = Math.max(entry.fresnel, 0.01);
-                u.uColor.value.setRGB(toLinear(r) * alpha, toLinear(g) * alpha, toLinear(b) * alpha);
+                const beamAlpha = Math.min(alpha, 1);
+                const beamGain = Math.min(intensity, 1.5) * beamAlpha;
+                u.uColor.value.setRGB(
+                    toLinear(cut(stream[o + S.r])) * beamGain,
+                    toLinear(cut(stream[o + S.g])) * beamGain,
+                    toLinear(cut(stream[o + S.b])) * beamGain,
+                );
             }
-            // Lens glow (material colour = colour * 3) and the selected ProFlare.
-            const glowScale = 0.14;
-            entry.glow.visible = lit && this.enabled.flares;
-            if (entry.glow.visible) {
-                entry.glow.matrix.copy(beamWorld).multiply(new THREE.Matrix4().makeScale(glowScale, glowScale, glowScale));
-                entry.glow.matrixWorldNeedsUpdate = true;
-                entry.glow.material.color.setRGB(toLinear(r * 3), toLinear(g * 3), toLinear(b * 3));
+            // LiveLightBasic writes colour * 3 to the lamp renderer. Clear it
+            // on blackouts and seeks too. The flare is a separate optical pass.
+            const glowOn = lit && this.enabled.flares;
+            if (entry.glow) {
+                entry.glow.visible = glowOn;
+                if (glowOn) {
+                    entry.glow.matrix.copy(beamWorld).scale(this.glowScale);
+                    entry.glow.matrixWorldNeedsUpdate = true;
+                }
             }
+            const lens = entry.lensColor || entry.glow.material.color;
+            if (glowOn) lens.setRGB(toLinear(r * 3), toLinear(g * 3), toLinear(b * 3));
+            else lens.setRGB(0, 0, 0);
             const flareIndex = stream[o + S.flareIndex];
             const flareScale = stream[o + S.flareScale];
             const flare = entry.fixture.flares?.[flareIndex];

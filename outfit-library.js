@@ -28,8 +28,8 @@ export function mergeOutfitManifest(config, manifest, outfits) {
     const profileHashes = new Set(profiles.filter(row => row.matchGlbHash).map(row => String(row.glbSha256 || '').toLowerCase()));
     const idols = (config.idols || []).map(idol => ({ ...idol, costumes: { ...idol.costumes } }));
     const idolById = new Map(idols.map(idol => [idol.id, idol]));
-    const addAsset = (key, size, hash, type) => {
-        assets[key] ||= { size, hash, type, local: `${localBase}/${key}` };
+    const addAsset = (key, size, hash, type, delivery) => {
+        assets[key] ||= { size, hash, type, local: `${localBase}/${key}`, ...(delivery ? { delivery } : {}) };
     };
     for (const outfit of outfits.outfits) {
         const key = String(outfit?.key || '');
@@ -40,12 +40,13 @@ export function mergeOutfitManifest(config, manifest, outfits) {
         const [glbSize, glbHash] = outfit.glb || [];
         const [profilePath, profileSize, profileHash, profileId] = outfit.profile || [];
         if (!glbHash || !profilePath) continue;
-        addAsset(`${pack}/${model}`, glbSize, glbHash, 'model/gltf-binary');
+        const delivery = outfit.delivery || '';
+        addAsset(`${pack}/${model}`, glbSize, glbHash, 'model/gltf-binary', delivery);
         const textures = (outfit.tex || []).map(([file, size, hash]) => {
-            addAsset(`${pack}/Texture2D/${file}`, size, hash, 'image/png');
+            addAsset(`${pack}/Texture2D/${file}`, size, hash, 'image/png', delivery);
             return `Texture2D/${file}`;
         });
-        addAsset(profilePath, profileSize, profileHash, 'application/json');
+        addAsset(profilePath, profileSize, profileHash, 'application/json', delivery);
         if (!profileHashes.has(glbHash.toLowerCase())) {
             profiles.push({ modelKey: key, idolId: idol.id, profileId, profile: profilePath, matchGlbHash: true, glbSha256: glbHash });
             profileHashes.add(glbHash.toLowerCase());

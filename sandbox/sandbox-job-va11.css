@@ -1,0 +1,24 @@
+/* 神秘打工 → VA-11 HALL-A crossover overlay (the shift itself runs in an iframe). */
+.va11x {
+  position: fixed; inset: 0; z-index: 2400; background: #000;
+  opacity: 0; transition: opacity .38s ease;
+}
+.va11x.is-open { opacity: 1; }
+.va11x.is-leaving { opacity: 0; pointer-events: none; }
+.va11x-frame { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+.va11x-close {
+  position: absolute; top: 8px; right: 10px; z-index: 1; width: 28px; height: 28px; padding: 0;
+  border: 1px solid rgba(66, 245, 233, .35); border-radius: 0; background: rgba(5, 4, 10, .7);
+  color: rgba(66, 245, 233, .7); font: 18px/1 monospace; cursor: pointer; opacity: .45; transition: opacity .2s;
+}
+.va11x-close:hover, .va11x-close:focus-visible, .va11x.has-error .va11x-close { opacity: 1; color: #ff43b5; border-color: #ff43b5; }
+
+/* While the bar is open, the free sandbox's own settings gear (bottom-left) stays on top of
+   it, and the settings dialog opens above the bar. Saves / menu stay hidden mid-shift.
+   The stage isolates its own stacking context; lift that while the bar covers it anyway. */
+.va11x-open .beat-stage.sandbox-stage { isolation: auto; }
+.va11x-open .sandbox-home-app .sandbox-corner-actions.free-corner-actions {
+  position: fixed; z-index: 2450; left: 10px; right: auto; top: auto; bottom: 10px;
+}
+.va11x-open .free-corner-actions > :not(#freeSettingsBtn) { display: none !important; }
+.va11x-open .free-modal { z-index: 2500; }

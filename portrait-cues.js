@@ -1,8 +1,8 @@
-import { PAIRED_CUES, BODY_ONLY_CUES, FACE_ONLY_CUES } from './dialogue-intent.js?v=20261011-emotion-cue-labels-v2';
+import { PAIRED_CUES, BODY_ONLY_CUES, FACE_ONLY_CUES } from './dialogue-intent.js?v=20261212-seated-posture-v1';
 import { DEFAULT_MOTION_VARIANTS, findFacePlaylistIndex, findGesturePlaylistIndex, gesturePlaylistCandidateIndices } from './core.js?v=20261011-weighted-cues-v2';
 import { isLivePortraitSpeaker } from './live-portrait-policy.js';
 import { sceneIdolId, buildStageRules } from './scene-protocol.js?v=20261111-hkne-motions-v1';
-import { beatMotionFileKey, isBeatMotionCandidate, isBeatMotionEligible, isBeatPairedCue, parseBeatCueToken } from './beat-cues.js?v=20261103-paired-face-v1';
+import { beatMotionFileKey, isBeatMotionCandidate, isBeatMotionEligible, isBeatPairedCue, parseBeatCueToken } from './beat-cues.js?v=20261212-seated-posture-v1';
 export { sceneIdolId, buildStageRules, splitStageStory, parseStageTag, stageSnapshot, detectSceneCast } from './scene-protocol.js?v=20261111-hkne-motions-v1';
 
 function canonicalWords(table) {
@@ -30,7 +30,12 @@ export function parsePortraitCue(speaker, slideType = '', idolId = 'fktn') {
     const token = (match[1] ?? match[2]).trim();
     const encodedBeatCue = parseBeatCueToken(token);
     if (encodedBeatCue) return encodedBeatCue;
-    if (Object.hasOwn(PAIRED_WORDS, token)) return { mode: 'paired', gesture: PAIRED_WORDS[token], face: '' };
+    if (Object.hasOwn(PAIRED_WORDS, token)) {
+        const pairedId = PAIRED_WORDS[token];
+        return isBeatPairedCue(pairedId)
+            ? parseBeatCueToken(`__beat-paired__${pairedId}`)
+            : { mode: 'paired', gesture: pairedId, face: '' };
+    }
     if (isBeatPairedCue(token)) return parseBeatCueToken(`__beat-paired__${token}`);
     if (Object.hasOwn(BODY_WORDS, token)) return { mode: 'mixed', gesture: BODY_WORDS[token], face: 'neutral' };
     const parts = token.split(/[;；]/u).map(part => part.trim());
@@ -177,6 +182,10 @@ function matchesBodySelector(item, selector) {
     if (selector === 'v-sign') return family === 'piece';
     if (selector === 'drink-standing') return family === 'nomu' && [1, 2, 3].includes(index) && phase === 'in';
     if (selector === 'drink-seated') return family === 'nomu' && index === 4 && phase === 'in';
+    if (selector === 'eat-seated') return family === 'eat' && [1, 2, 3].includes(index) && phase === 'in';
+    if (selector === 'eat-001') return family === 'eat' && index === 1 && phase === 'in';
+    if (selector === 'eat-002') return family === 'eat' && index === 2 && phase === 'in';
+    if (selector === 'eat-003') return family === 'eat' && index === 3 && phase === 'in';
     if (selector === 'pinch-actor') return family === 'tsuneru'
         && ((character === 'cmmn' && index === 1) || (character === 'fktn' && index === 2));
     if (selector === 'pinch-receiver') return family === 'tsuneru'
@@ -206,6 +215,10 @@ function matchesBodySelector(item, selector) {
     if (selector === 'turn-left') return family === 'turn' && character === 'cmmn' && !variant && index === 3 && phase === 'in' && !additive;
     if (selector === 'turn-back') return family === 'turn' && character === 'cmmn' && !variant && index === 4 && phase === 'in' && !additive;
     if (selector === 'turn-front-left') return family === 'turn' && character === 'cmmn' && !variant && index === 6 && phase === 'in' && !additive;
+    if (selector === 'sit-chair') return family === 'sit' && character === 'cmmn' && !variant && index === 1 && phase === 'in' && !additive;
+    if (selector === 'sit-floor') return family === 'sit' && character === 'cmmn' && !variant && index === 2 && phase === 'in' && !additive;
+    if (selector === 'standup-chair') return family === 'standup' && character === 'cmmn' && !variant && index === 1 && phase === 'in' && !additive;
+    if (selector === 'standup-floor') return family === 'standup' && character === 'cmmn' && !variant && index === 2 && phase === 'in' && !additive;
     if (selector === 'no-additive') return family === 'no' && additive && index === 1;
     if (selector === 'yes-additive') return family === 'yes' && additive && index === 2;
     if (family !== 'talk' || additive) return false;

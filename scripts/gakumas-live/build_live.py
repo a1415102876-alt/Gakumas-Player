@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import shutil
 import sys
 import time
@@ -41,6 +42,7 @@ from lights import build_lights  # noqa: E402
 from props import build_props  # noqa: E402
 from monitor import build_monitor  # noqa: E402
 from crowd import build_crowd  # noqa: E402
+from bdnc import export_bdnc_glb  # noqa: E402
 from effects import export_effects  # noqa: E402
 from timeline import export_timelines, track_end, walk_tracks  # noqa: E402
 from unity_assets import AssetSet  # noqa: E402
@@ -64,6 +66,7 @@ def sha256(path: Path) -> str:
 
 
 def write_json(path: Path, value, indent=None):
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=indent, separators=None if indent else (",", ":")) + "\n",
                     encoding="utf-8")
 
@@ -80,6 +83,33 @@ def summarize(timelines: list[dict]) -> list[dict]:
                      "end": round(max([track_end(t) for t in tracks] + [0.0]), 4),
                      "track_types": dict(sorted(kinds.items(), key=lambda kv: -kv[1]))})
     return rows
+
+
+def audio_clip_name(timelines: list[dict], live: str) -> str:
+    """BGM clip the timeline actually references, e.g. sud_music_live_all-011-kllj_true-001."""
+    prefix = f"sud_music_live_{live}-"
+    for entry in timelines:
+        if entry.get("director") != "Audio":
+            continue
+        for track in walk_tracks(entry.get("tracks") or []):
+            if "AudioTrack" not in (track.get("type") or ""):
+                continue
+            for clip in track.get("clips") or []:
+                nested = (clip.get("asset_fields") or {}).get("m_Clip") or {}
+                name = nested.get("name") or clip.get("m_DisplayName") or ""
+                if name.startswith(prefix):
+                    return name
+    return ""
+
+
+def performer_from_timelines(timelines: list[dict], live: str) -> str:
+    """Idol id encoded in the BGM clip name. Common (cmmn) choreography has none of its own."""
+    name = audio_clip_name(timelines, live)
+    prefix = f"sud_music_live_{live}-"
+    if not name.startswith(prefix):
+        return ""
+    idol = name[len(prefix):].split("_", 1)[0]
+    return idol if idol in IDOL_BY_PREFIX else ""
 
 
 def audio_track_timing(timelines: list[dict]) -> tuple[float, float]:
@@ -122,7 +152,7 @@ def align_audio_wav(data: bytes, start: float, clip_in: float) -> tuple[bytes, d
     }
 
 
-def export_audio(bundles: Path, live: str, out: Path, timelines: list[dict] | None = None) -> dict | None:
+def export_audio(bundles: Path, live: str, out: Path, timelines: list[dict] | None = None, preferred: str = "") -> dict | None:
     """Full-length song: sud_music_live_<live>-<idol>_true-001 (the normal-* variants are shorter cuts).
 
     The Audio director often places the clip after Live t=0 (and may skip into the file with
@@ -133,6 +163,8 @@ def export_audio(bundles: Path, live: str, out: Path, timelines: list[dict] | No
 
     start, clip_in = audio_track_timing(timelines or [])
     candidates = sorted(bundles.glob(f"sud_music_live_{live}-*_true-001")) or sorted(bundles.glob(f"sud_music_live_{live}-*"))
+    if preferred:
+        candidates = [path for path in candidates if path.name == preferred] + [path for path in candidates if path.name != preferred]
     for path in candidates:
         data = path.read_bytes()
         if data[:4] == b"RIFF":
@@ -175,7 +207,7 @@ def main() -> int:
         return 1
     # The live bundle plus the actor layout and motion-define bundles it references.
     crowd_key = args.live.replace("-", "")
-    crowd_sources = [*args.bundles.glob(f"crw_layout_env_3d_live_{crowd_key}-*"),
+    crowd_sources = [*args.bundles.glob("crw_layout_env_3d_live_*"),
                      *args.bundles.glob("crw_mdl_mix_*"),
                      *args.bundles.glob("crw_mot_live_audience_*")]
     extra = sorted({*args.bundles.glob(f"mot_live_{args.live}_in_layout"),
@@ -201,7 +233,11 @@ def main() -> int:
 
     actors, actor_report = build_actors(assets, main_name, args.fps, camera["duration"])
     report["actors"] = actor_report
-    faces = build_faces(assets, main_name, args.face_models or args.bundles)
+    sung_by = performer_from_timelines(timelines, args.live)
+    # cmmn choreography has no idol of its own. The actor still defaults to fktn
+    # when the BGM name does not name one, and that face model has the same blendshape slots.
+    faces = build_faces(assets, main_name, args.face_models or args.bundles, sung_by or "fktn")
+    bdnc_info = None
     live_actors = []
     for actor in actors:
         entry = {"slot": actor["slot"], "body_clip": actor["body_clip"], "face_clip": actor["face_clip"],
@@ -210,8 +246,24 @@ def main() -> int:
             entry["face"] = f"face-{actor['slot']}.json"
             write_json(args.out / entry["face"], faces[actor["slot"]])
         prefix = (actor["motion_define"] or "").split("_")
-        entry["idol"] = IDOL_BY_PREFIX.get(prefix[3] if len(prefix) > 3 else "", "fktn")
-        samples = args.motion_samples / actor["body_clip"] / "samples.json" if args.motion_samples and actor["body_clip"] else None
+        key = prefix[3] if len(prefix) > 3 else ""
+        if key == "bdnc":
+            if bdnc_info is None:
+                bdnc_info = export_bdnc_glb(args.bundles, args.out / "bdnc" / "bdnc.glb") or False
+            if bdnc_info:
+                entry["idol"] = "bdnc"
+                entry["role"] = "backup"
+                entry["model"] = "bdnc/bdnc.glb"
+                if bdnc_info.get("textures"):
+                    entry["textures"] = bdnc_info["textures"]
+                report["bdnc"] = bdnc_info
+            else:
+                entry["idol"] = sung_by or "fktn"
+                entry["role"] = "backup"
+        else:
+            entry["idol"] = IDOL_BY_PREFIX.get(key) or sung_by or "fktn"
+        clip_name = re.sub(r" \d+$", "", actor["body_clip"] or "")
+        samples = args.motion_samples / clip_name / "samples.json" if args.motion_samples and clip_name else None
         if samples and samples.is_file():
             name = f"motion/{actor['slot'].lower()}.bin"
             info = build_motion(samples, args.rest, args.out / name, fps=args.fps, frame_count=camera["frame_count"])
@@ -221,7 +273,7 @@ def main() -> int:
             report["issues"].append(f"{actor['slot']}: no baked samples for {actor['body_clip']} (run the motion workbench bake)")
         live_actors.append(entry)
 
-    audio = export_audio(args.bundles, args.live, args.out / "audio.wav", timelines)
+    audio = export_audio(args.bundles, args.live, args.out / "audio.wav", timelines, audio_clip_name(timelines, args.live))
     if audio is None:
         report["issues"].append("no sud_music_live bundle for this live")
     else:
@@ -263,7 +315,7 @@ def main() -> int:
     crowd_layout = next((p.name for p in paths if p.name.startswith(f"crw_layout_env_3d_live_{crowd_key}-")), None)
     # The crowd model bundle the live depends on (fktn-001: crw_mdl_mix_00-00_01, hski-001: _02).
     crowd_model = next((name for name in sorted(assets.bundles) if name.startswith("crw_mdl_mix_")), None)
-    crowd = build_crowd(assets, main_name, crowd_layout, crowd_model, args.out) if crowd_layout and crowd_model else None
+    crowd = build_crowd(assets, main_name, crowd_layout, crowd_model, args.out)
     if crowd:
         write_json(args.out / "crowd.json", crowd)
         report["crowd"] = {"people": len(crowd["people"]), "variants": len(crowd["variants"]),

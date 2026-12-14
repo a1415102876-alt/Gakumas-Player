@@ -51,6 +51,8 @@ export function normalizeTavernProxy(value) {
 /** 把一份 OpenAI 格式的请求体改写成 SillyTavern 生成接口需要的样子。 */
 export function buildTavernRelayBody(settings = {}, body = {}) {
   const proxy = normalizeTavernProxy(settings.tavernProxy);
+  const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
+  const isMeowssiahTools = hasTools && body.tools.some((t) => ['kotone_reply', 'soliumbra_reply'].includes(String(t?.function?.name || t?.name || '')));
   const payload = {
     chat_completion_source: normalizeTavernSource(settings.tavernSource),
     model: String(body.model || settings.model || '').trim(),
@@ -59,8 +61,18 @@ export function buildTavernRelayBody(settings = {}, body = {}) {
     stream: false,
     use_sysprompt: true,
     include_reasoning: false,
-    reasoning_effort: 'auto',
+    ...(isMeowssiahTools ? {} : { reasoning_effort: 'auto' }),
   };
+  if (hasTools) {
+    payload.tools = body.tools;
+    payload.function_calling = true;
+  }
+  if (body.tool_choice !== undefined) {
+    payload.tool_choice = body.tool_choice;
+  }
+  if (body.toolConfig && typeof body.toolConfig === 'object') {
+    payload.toolConfig = body.toolConfig;
+  }
   const limit = Number(body.max_tokens) > 0 ? Number(body.max_tokens) : REQUIRED_MAX_TOKENS[payload.chat_completion_source];
   if (limit) payload.max_tokens = limit;
   if (proxy) {

@@ -1,0 +1,634 @@
+/* 自由沙盒「3D 摄影模式 & Ins/拍立得修图编辑器」 */
+body.is-photo-studio-open .sandbox-topbar,
+body.is-photo-studio-open .free-present-bar,
+body.is-photo-studio-open .free-side-rail,
+body.is-photo-studio-open .free-corner-actions,
+body.is-photo-studio-open .free-quest-hook-bar,
+body.is-photo-studio-open .free-guide-card,
+body.is-photo-studio-open .sandbox-scene-label,
+body.is-photo-studio-open .sandbox-story-chrome {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.fphoto-studio {
+  position: fixed;
+  inset: 0;
+  z-index: 155;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px 18px;
+}
+.fphoto-studio[hidden] { display: none; }
+
+/* 取景器三分线与四角标尺 */
+.fphoto-vf-grid {
+  position: fixed;
+  inset: 18px 22px;
+  pointer-events: none;
+  border: 1.5px solid rgba(255, 255, 255, .38);
+  border-radius: 14px;
+  background-image:
+    linear-gradient(to right, transparent 33.2%, rgba(255, 255, 255, .2) 33.3%, transparent 33.4%, transparent 66.5%, rgba(255, 255, 255, .2) 66.6%, transparent 66.7%),
+    linear-gradient(to bottom, transparent 33.2%, rgba(255, 255, 255, .2) 33.3%, transparent 33.4%, transparent 66.5%, rgba(255, 255, 255, .2) 66.6%, transparent 66.7%);
+}
+.fphoto-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  background: #fff;
+  pointer-events: none;
+  opacity: 0;
+}
+.fphoto-flash.is-flashing {
+  animation: fphoto-shutter-flash .38s ease-out;
+}
+@keyframes fphoto-shutter-flash {
+  0% { opacity: .95; }
+  100% { opacity: 0; }
+}
+
+.fphoto-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: auto;
+}
+.fphoto-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(24, 20, 18, .78);
+  border: 1px solid rgba(255, 255, 255, .3);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  backdrop-filter: blur(8px);
+}
+.fphoto-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d6d;
+  box-shadow: 0 0 8px #ff4d6d;
+}
+.fphoto-exit-btn {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, .65);
+  background: rgba(24, 20, 18, .82);
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.fphoto-exit-btn:hover { background: #f37f1c; border-color: #fff; }
+
+.fphoto-dock {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  width: min(860px, 100%);
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(24, 20, 18, .82);
+  border: 1px solid rgba(255, 255, 255, .24);
+  color: #fff;
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+  display: grid;
+  gap: 9px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .42);
+}
+.fphoto-ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fphoto-ctrl-label {
+  min-width: 44px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd08a;
+  letter-spacing: .04em;
+}
+.fphoto-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fphoto-chip:hover { background: rgba(255, 255, 255, .22); }
+.fphoto-chip.is-active {
+  background: #f37f1c;
+  border-color: #ffb02e;
+  color: #fff;
+}
+.fphoto-shutter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+}
+.fphoto-shutter-tip {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, .78);
+}
+.fphoto-shutter-btn {
+  padding: 9px 24px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: linear-gradient(90deg, #f68a24, #ee4e7e);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(243, 127, 28, .48);
+}
+.fphoto-shutter-btn:hover { filter: brightness(1.08); transform: scale(1.02); }
+
+.fphoto-cam-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.fphoto-cam-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd08a;
+}
+.fphoto-xyz-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid rgba(255, 255, 255, .2);
+  color: rgba(255, 255, 255, .82);
+  font-size: 10.5px;
+}
+.fphoto-xyz-field input {
+  width: 54px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: right;
+  outline: none;
+}
+.fphoto-wasd-tip {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, .68);
+  margin-left: auto;
+}
+
+/* ---- Ins / 拍立得修图编辑器 ---- */
+.fphoto-editor-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 168;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(28, 22, 18, .72);
+  backdrop-filter: blur(8px);
+}
+.fphoto-editor-modal[hidden] { display: none; }
+
+.fphoto-editor {
+  width: min(1040px, 100%);
+  max-height: min(92vh, 860px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 2px solid #f0b468;
+  background: linear-gradient(180deg, #fff 0%, #fffbf5 100%);
+  color: #2b2420;
+  box-shadow: 0 26px 68px rgba(0, 0, 0, .42);
+}
+.fphoto-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 18px;
+  color: #fff;
+  background: linear-gradient(90deg, #f68a24, #ee4e7e);
+}
+.fphoto-editor-head h2 { margin: 0; font-size: 15.5px; font-weight: 900; }
+.fphoto-editor-head small { display: block; font-size: 11px; opacity: .9; }
+
+.fphoto-editor-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 1.05fr) minmax(300px, 1fr);
+  overflow: hidden;
+}
+@media (max-width: 820px) {
+  .fphoto-editor-body { grid-template-columns: 1fr; overflow-y: auto; }
+}
+
+.fphoto-canvas-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(243, 127, 28, .04) 0 1px, transparent 1px 24px),
+    #f6efe7;
+  border-right: 1px solid rgba(240, 180, 104, .45);
+  min-height: 0;
+}
+.fphoto-canvas {
+  max-width: 100%;
+  max-height: min(64vh, 560px);
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(43, 36, 32, .22);
+  cursor: grab;
+  touch-action: none;
+}
+.fphoto-canvas.is-drawing { cursor: crosshair; }
+.fphoto-canvas-hint {
+  font-size: 11.5px;
+  color: #7a6b60;
+  font-weight: 700;
+}
+
+.fphoto-tools-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+.fphoto-tool-sec {
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1px solid rgba(240, 180, 104, .5);
+  display: grid;
+  gap: 8px;
+}
+.fphoto-tool-sec h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #c8440a;
+}
+.fphoto-opt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fphoto-opt-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #e5d8c8;
+  background: #fffdf9;
+  color: #3a2f29;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fphoto-opt-btn:hover { border-color: #f37f1c; background: #fff4e8; }
+.fphoto-opt-btn.is-active {
+  background: #f37f1c;
+  border-color: #f37f1c;
+  color: #fff;
+}
+.fphoto-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.fphoto-input-row input[type="text"],
+.fphoto-caption-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid #e2d3c3;
+  background: #fffdf9;
+  color: #2b2420;
+  font: inherit;
+  font-size: 12.5px;
+}
+.fphoto-caption-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 54px;
+}
+.fphoto-color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #d5c4b2;
+  cursor: pointer;
+}
+.fphoto-color-dot.is-active {
+  box-shadow: 0 0 0 2px #f37f1c;
+  transform: scale(1.12);
+}
+.fphoto-pub-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(240, 180, 104, .45);
+  background: #fff8ef;
+}
+.fphoto-btn-primary {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(90deg, #f68a24, #ee4e7e);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 16px rgba(243, 127, 28, .32);
+}
+.fphoto-btn-primary:disabled { opacity: .55; cursor: wait; }
+.fphoto-btn-ghost {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #f0b468;
+  background: #fff;
+  color: #c8440a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fphoto-btn-ghost:hover { background: #fff4e8; }
+
+/* ---- 发布成功后的偶像吐槽与粉丝评论展示 ---- */
+.fphoto-result-box {
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  gap: 18px;
+  overflow-y: auto;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .fphoto-result-box { grid-template-columns: 1fr; }
+}
+.fphoto-result-img {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(43, 36, 32, .22);
+}
+.fphoto-reaction-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff4e8;
+  border: 1.5px solid #f0b468;
+  margin-bottom: 12px;
+}
+.fphoto-reaction-card strong {
+  display: block;
+  font-size: 12px;
+  color: #c8440a;
+  margin-bottom: 4px;
+}
+.fphoto-reaction-card p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #2b2420;
+  line-height: 1.6;
+}
+.fphoto-comments-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.fphoto-comments-list li {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #fff;
+  border: 1px solid #ece1d5;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.fphoto-comments-list b {
+  color: #e5640d;
+  margin-right: 6px;
+}
+
+/* ---- 手机初星圈照片动态样式 ---- */
+.sp-sns-photo-wrap {
+  margin: 8px 0 6px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(43, 36, 32, .1);
+  background: #fff;
+  cursor: zoom-in;
+}
+.sp-sns-photo-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sp-sns-idol-react {
+  margin: 6px 0 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #fff4e8;
+  border-left: 3px solid #f37f1c;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #2b2420;
+}
+.sp-sns-idol-react b {
+  color: #c8440a;
+  margin-right: 4px;
+}
+
+
+/* ---- 精灵图贴纸选择器 & 类 PS 图层面板 ---- */
+.fphoto-sticker-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fphoto-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  max-height: 176px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+.fphoto-sticker-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 4px;
+  border-radius: 10px;
+  border: 1px solid #eadfd2;
+  background:
+    repeating-conic-gradient(#f5efe8 0% 25%, #ffffff 0% 50%) 50% / 12px 12px;
+  cursor: pointer;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.fphoto-sticker-tile:hover {
+  border-color: #f37f1c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(243, 127, 28, .2);
+}
+.fphoto-sticker-tile img {
+  width: 48px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.fphoto-sticker-tile span {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #5c4e44;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fphoto-layer-sliders {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff8ef;
+  border: 1px solid #f0b468;
+}
+.fphoto-slider-row {
+  display: grid;
+  grid-template-columns: 46px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #5c4e44;
+}
+.fphoto-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #f37f1c;
+}
+.fphoto-slider-row em {
+  font-style: normal;
+  text-align: right;
+  color: #c8440a;
+  font-size: 11px;
+}
+
+.fphoto-layers-list {
+  display: grid;
+  gap: 5px;
+  max-height: 156px;
+  overflow-y: auto;
+}
+.fphoto-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid #eadfd2;
+  background: #fffdf9;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #3a2f29;
+  cursor: pointer;
+}
+.fphoto-layer-row.is-selected {
+  border-color: #f37f1c;
+  background: #fff4e8;
+  box-shadow: 0 0 0 1px rgba(243, 127, 28, .25);
+}
+.fphoto-layer-thumb {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 5px;
+  background: #f5efe8;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 12px;
+}
+.fphoto-layer-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.fphoto-layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fphoto-layer-btns {
+  display: inline-flex;
+  gap: 3px;
+}
+.fphoto-layer-btns button {
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid #e2d3c3;
+  background: #fff;
+  color: #5c4e44;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fphoto-layer-btns button:hover { border-color: #f37f1c; color: #c8440a; }
+.fphoto-layer-btns button.is-del:hover { border-color: #e11d48; color: #e11d48; background: #fff1f2; }

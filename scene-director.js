@@ -230,6 +230,7 @@ export class SceneDirector {
                 if (!isCurrent()) return;
                 entry.present = false;
                 entry.view.hide();
+                entry.player.setSeatedPosture?.('');
                 if (entry.player.setPresentationActive) entry.player.setPresentationActive(false);
                 else entry.player.pause();
             }

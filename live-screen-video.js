@@ -19,7 +19,7 @@ export function screenVideoTime(clip, time, duration, exact = false) {
     return exact || wrapped >= duration ? Math.min((frame + 0.5) / rate, (frame / rate + duration) / 2) : wrapped;
 }
 
-function waitForMedia(video, ready, signal) {
+export function waitForMedia(video, ready, signal) {
     signal?.throwIfAborted();
     if (video.error) return Promise.reject(new Error(`屏幕视频无法解码：${video.src}`));
     if (ready()) return Promise.resolve();

@@ -322,7 +322,6 @@
       const profile = CAMPUS_PROFILES[canonical];
       const slotConfig = profile?.slots?.[timePhase];
       if (!canonical || !slotConfig) return;
-      if (!rollProfilePresence(slotKey, canonical, slotConfig, profile)) return;
 
       const locationId = pickLocationFromSlot(slotConfig, `${slotKey}:${canonical}:loc`);
       slots[canonical] = {

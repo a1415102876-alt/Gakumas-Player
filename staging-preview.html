@@ -77,6 +77,34 @@
     }
     .panel button:hover { border-color: var(--accent); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .panel input[type="number"], .panel input[type="text"] {
+      width: 100%; min-width: 0;
+      border: 1px solid var(--line); background: #141a27; color: var(--text);
+      border-radius: 8px; padding: 7px 8px; font: inherit;
+    }
+    .panel button:disabled { opacity: 0.45; cursor: default; }
+    .map-editor {
+      display: grid; gap: 8px;
+      border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px;
+    }
+    .map-editor h2 { margin: 0; font-size: 13px; font-weight: 650; color: var(--accent); }
+    .move-axis { display: grid; grid-template-columns: 44px 32px minmax(0, 1fr) 32px; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+    .move-axis button { padding: 6px 0; }
+    .panel label.check { display: flex; align-items: center; gap: 6px; }
+    .panel label.check input { width: auto; margin: 0; }
+    .file-button { position: relative; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(180deg, #2a3348, #1a2233); color: var(--text) !important; font-size: 14px !important; padding: 8px 10px; cursor: pointer; }
+    .file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .status[data-clear="true"] { border-color: rgba(91, 227, 125, 0.55); }
+    .status[data-clear="false"] { border-color: rgba(255, 77, 90, 0.65); }
+    .camera-check table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .camera-check th, .camera-check td { padding: 3px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; vertical-align: top; }
+    .camera-check tbody tr { cursor: pointer; }
+    .camera-check tbody tr:hover td { background: rgba(255, 255, 255, 0.06); }
+    .camera-check tr.is-active td { background: rgba(255, 213, 106, 0.12); }
+    .camera-check tr[data-kind="ok"] td:last-child { color: #5be37d; }
+    .camera-check tr[data-kind="tweak"] td:last-child { color: #ffd56a; }
+    .camera-check tr[data-kind="bad"] td:last-child { color: #ff6b75; }
+    .hint.is-error { color: #ff8a92; }
     .status {
       white-space: pre-wrap;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -153,13 +181,41 @@
           <option value="duo_side_by_side">duo_side_by_side</option>
           <option value="duo_face_to_face" selected>duo_face_to_face</option>
           <option value="duo_front_back">duo_front_back</option>
+          <option value="duo_staggered">duo_staggered（纵深交错）</option>
           <option value="trio_circle">trio_circle</option>
           <option value="trio_one_vs_two">trio_one_vs_two</option>
+          <option value="trio_v_shape">trio_v_shape（1前2后三角）</option>
+          <option value="trio_row">trio_row（三人弧形并排）</option>
         </select>
       </label>
       <label>镜头
         <select id="camera"></select>
       </label>
+      <div class="row">
+        <label>运镜预设
+          <select id="motion">
+            <option value="none" selected>静止（无运镜）</option>
+            <optgroup label="缓动运镜">
+              <option value="push_in_slow">缓慢推镜 (Push-In)</option>
+              <option value="pull_out_slow">缓慢拉远 (Pull-Out)</option>
+              <option value="crane_reveal">高机位缓降 (Crane)</option>
+              <option value="handheld_breathe">轻微手持呼吸</option>
+            </optgroup>
+            <optgroup label="快速 / 冲击运镜">
+              <option value="snap_zoom_in">急推冲击 (Snap Zoom)</option>
+              <option value="impact_shake">冲击微震 (Shake)</option>
+              <option value="dolly_zoom">希区柯克变焦</option>
+            </optgroup>
+          </select>
+        </label>
+        <label>切镜方式
+          <select id="transition">
+            <option value="none" selected>硬切 (Hard Cut)</option>
+            <option value="glide_cut">缓动轨移 (Glide)</option>
+            <option value="whip_pan">甩镜切人 (Whip Pan)</option>
+          </select>
+        </label>
+      </div>
       <div class="row">
         <label>说话人
           <select id="speaker"></select>
@@ -178,8 +234,79 @@
         <button type="button" id="applyBtn">应用站位</button>
         <button type="button" id="nextSpeakerBtn">切换说话人</button>
       </div>
-      <p class="hint">切换说话人会保持阵型，只换 OTS / 正反打镜头。场景：学生会室（校准站位）。</p>
+      <div class="row">
+        <button type="button" id="replayMotionBtn">重播运镜</button>
+      </div>
+      <p class="hint">切换说话人会保持阵型，只换 OTS / 正反打镜头。</p>
       <pre id="status" class="status">等待加载…</pre>
+
+      <section class="map-editor" aria-label="地图站位点与穿模检查">
+        <h2>地图站位点 · 穿模检查</h2>
+        <label>地图
+          <select id="mapScene"></select>
+        </label>
+        <div class="row">
+          <label>移动对象
+            <select id="moveTarget"><option value="group">整组（站位点）</option></select>
+          </label>
+          <label>拖动箭头
+            <select id="gizmoMode">
+              <option value="translate" selected>移动</option>
+              <option value="rotate">旋转</option>
+              <option value="off">隐藏</option>
+            </select>
+          </label>
+        </div>
+        <div class="move-axis"><span>X</span><button type="button" data-move-nudge="x" data-direction="-1" aria-label="X 减小">−</button><input id="moveX" type="number" step="0.05" value="0" aria-label="X（米）"><button type="button" data-move-nudge="x" data-direction="1" aria-label="X 增大">+</button></div>
+        <div class="move-axis"><span>Y 升降</span><button type="button" data-move-nudge="y" data-direction="-1" aria-label="降低">−</button><input id="moveY" type="number" step="0.05" value="0" aria-label="Y（米）"><button type="button" data-move-nudge="y" data-direction="1" aria-label="升高">+</button></div>
+        <div class="move-axis"><span>Z</span><button type="button" data-move-nudge="z" data-direction="-1" aria-label="Z 减小">−</button><input id="moveZ" type="number" step="0.05" value="0" aria-label="Z（米）"><button type="button" data-move-nudge="z" data-direction="1" aria-label="Z 增大">+</button></div>
+        <div class="move-axis"><span>朝向°</span><button type="button" data-move-nudge="yaw" data-direction="-1" aria-label="左转">−</button><input id="moveYaw" type="number" step="5" value="0" aria-label="朝向（度）"><button type="button" data-move-nudge="yaw" data-direction="1" aria-label="右转">+</button></div>
+        <div class="row">
+          <label>步长
+            <select id="moveStep">
+              <option value="0.05">0.05 米 / 2.5°</option>
+              <option value="0.1" selected>0.1 米 / 5°</option>
+              <option value="0.25">0.25 米 / 12.5°</option>
+              <option value="0.5">0.5 米 / 25°</option>
+              <option value="1">1 米 / 50°</option>
+            </select>
+          </label>
+          <button type="button" id="moveReset">归零</button>
+        </div>
+        <p id="moveCoordinates" class="hint">站位点（相对布局原点，米）</p>
+        <div class="row">
+          <button type="button" id="inspectToggle" aria-pressed="false">检查视角（自由环绕）</button>
+          <button type="button" id="clearanceBtn">检测穿模</button>
+        </div>
+        <label class="check"><input id="showVolumes" type="checkbox" checked>显示碰撞体（绿＝通过，红＝穿模）</label>
+        <pre id="clearanceStatus" class="status">载入后自动检测。</pre>
+        <label class="check"><input id="occlusionToggle" type="checkbox" checked>遮挡处理（避让机位 / 藏近处道具 / 近裁剪）</label>
+        <pre id="occlusionStatus" class="status">载入后自动处理。</pre>
+        <div class="row">
+          <button type="button" id="cameraCheckBtn">检查全部机位</button>
+        </div>
+        <div id="cameraCheckTable" class="camera-check"></div>
+        <p class="hint">拖动脚下箭头移动整组或单个偶像，松手后镜头重新取景。检查视角下左键环绕、右键平移、滚轮缩放。</p>
+        <label>预设名称
+          <input id="presetName" type="text" maxlength="80" placeholder="例如：教室 · 讲台前双人">
+        </label>
+        <div class="row">
+          <button type="button" id="presetSave">保存为预设</button>
+          <button type="button" id="presetApply" disabled>应用所选</button>
+        </div>
+        <label>本机预设
+          <select id="presetList"><option value="">尚未保存站位预设</option></select>
+        </label>
+        <div class="row">
+          <button type="button" id="presetDelete" disabled>删除所选</button>
+          <button type="button" id="presetCopy" disabled>复制所选 JSON</button>
+        </div>
+        <div class="row">
+          <button type="button" id="presetExport" disabled>导出全部</button>
+          <label class="file-button">导入 JSON<input id="presetImport" type="file" accept="application/json,.json"></label>
+        </div>
+        <p id="presetStatus" class="hint">预设保存在当前浏览器，可导出 JSON 交给我接进 Beat 播放。</p>
+      </section>
     </aside>
   </div>
 
@@ -202,6 +329,6 @@
   <span id="beatStatus" hidden></span>
   <ul id="beatDiagnostics" hidden></ul>
 
-  <script type="module" src="./staging-preview.js?v=20261208-local-preview-v11"></script>
+  <script type="module" src="./staging-preview.js?v=20261208-occlusion-v1"></script>
 </body>
 </html>

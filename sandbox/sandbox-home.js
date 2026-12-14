@@ -1,4 +1,4 @@
-import { BeatPlayerApp } from '../beat-player.js?v=20261202-profile-bytes';
+import { BeatPlayerApp } from '../beat-player.js?v=20261208-head-height-v1';
 import { setLivePictureOptions } from '../live-portrait.js?v=20261202-profile-bytes';
 import { beatActorId } from '../beat-player-core.js?v=20261112-custom-bg-transition-v1';
 import { advanceSandboxMinutes, applyStoryMinutes, buildSandboxSnapshot, createSandboxState, parseSandboxAdvance, parseSandboxClockSet, parseTimeMark, setSandboxClock, validateAction } from './sandbox-core.js?v=20261202-save-export-v1';
@@ -16,13 +16,14 @@ import {
   dueFallbackReveal, issueBoard, parseIssueMarkers, refreshIssueUnlocks, resolvedIssueCount, revealCandidate, revealIssue, unlockIssuesByEvent,
 } from './sandbox-issues.js?v=20261202-calendar-time-v1';
 import { applySandboxSaveImport, clearSandboxSave, exportSandboxSaveBundle, formatSaveFilename, readSandboxSave, writeSandboxSave as writeSaveRaw } from './sandbox-save.js?v=20261202-save-export-v1';
-import { createLocalChatBridge, normalizeChatReply } from '../beat-chat.js?v=20261202-sandbox-migrate-v1';
+import { createLocalChatBridge, normalizeChatReply } from '../beat-chat.js?v=20261208-no-timeout-v1';
 import { TAVERN_SOURCES, TRUNCATED_REPLY_MESSAGE, chatTransport, normalizeChatTransport, normalizeTavernProxy, normalizeTavernSource } from '../chat-transport.js?v=20261121-st-port-v4';
 import { importTavernWorldbook, loadTavernWorldbook } from '../worldbook-scan.js?v=20261205-line-worldbook';
 import { applyFishTtsSettings, fishTtsStatus, resolveFishTtsSettings } from '../free-chat-tts.js?v=20261107-tts-domain-v1';
 import { SANDBOX_CHAT_SETTINGS_KEY, buildSandboxChatSettings, mergeStoredChatSettings, readStoredFreeChatSettings } from './sandbox-chat.js?v=20261121-st-port-v4';
-import { addPhoneFriend, appendPhoneMessage, buildPhoneLineMessages, cleanPhoneReply, defaultPhoneState, mountSandboxPhone, normalizePhoneState, PHONE_LINE_FORMAT } from './sandbox-phone.js?v=20261205-line-lore';
-import { createSandboxStBridge, isSillyTavernHost } from './sandbox-st-bridge.js?v=20261205-line-spoken';
+import { addPhoneFriend, appendPhoneMessage, buildPhoneLineMessages, cleanPhoneReply, defaultPhoneState, mountSandboxPhone, normalizePhoneState, PHONE_IDOL_PROFILES, PHONE_LINE_FORMAT } from './sandbox-phone.js?v=20261208-phone-notify-v1';
+import { mountPhoneNotifier } from './sandbox-phone-notify.js?v=20261208-phone-notify-v1';
+import { createSandboxStBridge, isSillyTavernHost } from './sandbox-st-bridge.js?v=20261208-no-timeout-v1';
 import {
   acceptInvite, applyConditionToTraining, attachedIncidentFor, buildIncidentFallbackScene, buildIncidentScenePrompt, conditionBlocksLocation,
   conditionCommissionBonus, conditionOnDay, conditionOutingTrust, conditionView, declineInvite, deliverPhoneMessage, duePhoneMessage,
@@ -385,7 +386,7 @@ app.baseFixedCameraOptions = null;
 app.chatStaging = true;
 app.preserveChatStaging = true;
 app.chatReplyTokens = 6000;
-app.chatReplyTimeoutMs = 10 * 60 * 1000;
+app.chatReplyTimeoutMs = 0;
 app.suggestActions = true;
 app.onSuggestedActions = (options) => rememberSuggestedActions(options);
 app.rewriteReplySource = (source) => absorbEventPatch(source, `chat-${state.day}-${state.time?.clockMinutes || 0}`);
@@ -512,7 +513,7 @@ async function requestSandboxCompletionNow(prompt, { system } = {}) {
   if (!transport.ready) throw new Error(transport.missing);
   const controller = new AbortController();
   // 反代 playground 和思考模型都慢，给足时间。排队的时间不算在内。
-  const timer = setTimeout(() => controller.abort(), 10 * 60 * 1000);
+  const timer = null;
   try {
     const response = await transport.fetch(url, {
       method: 'POST',
@@ -787,7 +788,7 @@ async function playPendingEventOpening({ fallback = false } = {}) {
       try {
         for (let attempt = 0; attempt < 2; attempt += 1) {
           try {
-            const payload = await bridge.send(buildEventOpeningPrompt(openingInput), { maxTokens: 1800, timeoutMs: 120000 });
+            const payload = await bridge.send(buildEventOpeningPrompt(openingInput), { maxTokens: 1800, timeoutMs: 0 });
             const normalized = normalizeChatReply(absorbEventPatch(payload?.rawText || payload?.text || '', `event-open-${day}-${place.id}`), { preserveBackground: true, preserveStaging: true });
             if (!normalized.ok) throw new Error(normalized.error || '开场缺少完整的 Beat。');
             script = normalized.script;
@@ -1084,7 +1085,7 @@ async function writeCommissionScene(prompt, statusText, { needsFourOptions = fal
           characterName: state.idolId,
           systemPrompt: COMMISSION_SYSTEM,
           normalizeOptions: { background: sceneBg, preserveStaging: true },
-          timeoutMs: 10 * 60 * 1000,
+          timeoutMs: 0,
         });
         const raw = payload?.rawText || payload?.text || '';
         const source = extractBuzz ? extractCommissionBuzz(raw).script : raw;
@@ -1902,6 +1903,7 @@ function pushLineMessage(message) {
   state = writeSandboxSave({ ...state, phone, flags: { ...state.flags, lineUnread: true } });
   sandboxPhone?.refresh?.();
   renderPhoneBadge();
+  notifyPhoneLine(state.idolId, phone.messages[state.idolId]?.at(-1)?.text || clean);
 }
 
 /** 让 AI 写问候、道别或商店互动小戏；失败返回 { ok: false, error }，由调用方先显示重试条。 */
@@ -2781,6 +2783,7 @@ function deliverDuePhone() {
   state = writeSandboxSave({ ...delivered.state, phone, flags: { ...delivered.state.flags, lineUnread: true } });
   sandboxPhone?.refresh?.();
   renderPhoneBadge();
+  notifyPhoneLine(state.idolId, phone.messages[state.idolId]?.at(-1)?.text || delivered.message.text);
   const text = `${producedShortLabel()}发来一条 LINE：「${delivered.message.text}」`;
   setTimeout(() => app.setChatStatus(text), 800);
 }
@@ -2898,6 +2901,29 @@ function openPhone() {
     renderSlotUi();
   }
   sandboxPhone.open();
+}
+
+function phoneClockLabel() {
+  return slotRunActive() ? slotAt(slotDayNow().slotIndex).label : formatTimeLabel(state?.time?.clockMinutes || 0);
+}
+
+/** 新 LINE 到达时弹顶部横幅；手机正停在这条对话时不弹。 */
+function notifyPhoneLine(idol, text) {
+  try {
+    phoneNotifier?.notify({ idol, text, time: phoneClockLabel() });
+  } catch (error) {
+    console.warn('[sandbox] 手机通知横幅显示失败', error);
+  }
+}
+
+/** 点了横幅：清掉未读，打开手机并跳到那条对话。 */
+function openPhoneThread(idol) {
+  if (state.flags?.lineUnread) {
+    state = writeSandboxSave({ ...state, flags: { ...state.flags, lineUnread: false } });
+    renderPhoneBadge();
+    renderSlotUi();
+  }
+  if (!sandboxPhone.openThread(idol)) sandboxPhone.open();
 }
 
 function renderConditionChip() {
@@ -4378,7 +4404,7 @@ async function writeOutingScene(prompt, statusText, { needsChoice = false } = {}
           characterName: state.idolId,
           systemPrompt: OUTING_SYSTEM,
           normalizeOptions: { preserveBackground: true, preserveStaging: true },
-          timeoutMs: 10 * 60 * 1000,
+          timeoutMs: 0,
         });
         const raw = payload?.rawText || payload?.text || '';
         const normalized = normalizeChatReply(raw, { preserveBackground: true, preserveStaging: true });
@@ -5786,7 +5812,7 @@ async function playArrivalTalk(location, arrival, { fallback = false } = {}) {
             arriving: arrival.enter,
             returning: arrival.returning,
             outing,
-          }), { maxTokens: arrival.returning ? 1200 : 6000, timeoutMs: arrival.returning ? 90000 : 150000 });
+          }), { maxTokens: arrival.returning ? 1200 : 6000, timeoutMs: 0 });
           const normalized = normalizeChatReply(absorbEventPatch(payload?.rawText || payload?.text || '', `arrival-${state.day}-${location.id}`), { preserveBackground: true, preserveStaging: true });
           if (!normalized.ok) throw new Error(normalized.error || '到场对话缺少完整的 Beat。');
           script = normalized.script;
@@ -6041,7 +6067,7 @@ async function playIdolOrderReply(context, { fallback = false } = {}) {
             context: buildSandboxAiContext(state, { locationLabel: location.label }),
             directive: plan.directive,
             playerLine: plan.playerLine,
-          }), { maxTokens: 900, timeoutMs: 90000 });
+          }), { maxTokens: 900, timeoutMs: 0 });
           const normalized = normalizeChatReply(absorbEventPatch(payload?.rawText || payload?.text || '', `order-${state.day}-${location.id}`), { preserveBackground: true, preserveStaging: true });
           if (!normalized.ok) throw new Error(normalized.error || '指令回复缺少完整的 Beat。');
           script = normalized.script;
@@ -6340,6 +6366,71 @@ function syncInlineChat() {
 }
 
 let startIdolId = '藤田琴音';
+const START_MODE_KEY = 'hatsuSandboxStartModeV1';
+const START_FREE_SAVE_KEY = 'hatsuTrueFreeSandboxStateV1';
+const START_IDOL_LINES = Object.freeze({
+  藤田琴音: '制作人，今天也一起加油吧。',
+  花海咲季: '目标当然是第一名，跟上来。',
+  月村手毬: '……别一直盯着我看。',
+  花海佑芽: '制作人！我今天也精神满满！',
+  有村麻央: '呵呵，今天要聊点什么呢？',
+  仓本千奈: '我准备了很多话题哦。',
+  葛城莉莉娅: '一起来想想接下来的计划吧。',
+  紫云清夏: '来吧，今天也要全力以赴！',
+  筱泽广: '嗯……我在听，你说吧。',
+  姬崎莉波: '辛苦了，要不要休息一下？',
+  十王星南: '给我听好了，制作人。',
+  秦谷美铃: '今天的天气，很适合发呆呢。',
+  雨夜燕: '……有什么事吗？',
+});
+let startMode = (() => {
+  try { return localStorage.getItem(START_MODE_KEY) === 'free' ? 'free' : 'produce'; } catch { return 'produce'; }
+})();
+
+function startIdolLook(name) {
+  const profile = PHONE_IDOL_PROFILES[name] || {};
+  const avatar = profile.avatar || '';
+  return {
+    avatar,
+    art: avatar ? avatar.replace('/avatar/', '/key/') : '',
+    sprite: avatar ? avatar.replace('/avatar/', '/sd/') : '',
+    color: profile.color || '#ff7a2f',
+  };
+}
+
+/** Day and 担当 of the free-sandbox autosave, read without touching it. */
+function readFreeSandboxSummary() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(START_FREE_SAVE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') return null;
+    const produced = Object.values(saved.roster || {}).filter((entry) => entry?.isProduced).map((entry) => entry.name).filter(Boolean);
+    return { day: Math.max(1, Math.round(Number(saved.day) || 1)), produced };
+  } catch {
+    return null;
+  }
+}
+
+function renderStartCrowd(host, idols) {
+  if (!host || host.childElementCount) return;
+  // Chibis spread along the campus ground line; sprite sheets hold two poses, the left one is shown.
+  const spots = [
+    [4, 30, 16], [18, 37, 14], [32, 28, 17], [46, 36, 15], [60, 27, 17], [74, 35, 14], [84, 29, 16],
+  ];
+  const pick = idols.filter((name) => startIdolLook(name).sprite).slice(0, spots.length);
+  pick.forEach((name, index) => {
+    const [x, y, w] = spots[index];
+    const cell = document.createElement('span');
+    cell.className = 'sh-crowd-sprite';
+    cell.style.cssText = `--x:${x}%;--y:${y}%;--w:${w}%;--d:${(-index * 0.4).toFixed(1)}s`;
+    const img = document.createElement('img');
+    img.src = startIdolLook(name).sprite;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.draggable = false;
+    cell.append(img);
+    host.append(cell);
+  });
+}
 
 function renderStartScreen() {
   const screen = field('sandboxStart');
@@ -6350,13 +6441,15 @@ function renderStartScreen() {
   const idols = listProduceIdols();
   if (list && !list.childElementCount) {
     for (const name of idols) {
+      const look = startIdolLook(name);
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.idol = name;
-      button.textContent = name;
-      const tag = document.createElement('small');
-      tag.textContent = 'AI 第一话';
-      button.append(tag);
+      button.title = name;
+      button.setAttribute('role', 'option');
+      button.style.setProperty('--c', look.color);
+      const face = look.avatar ? `<img src="${look.avatar}" alt="" draggable="false">` : `<i>${Array.from(name)[name.length > 3 ? 2 : 0] || '?'}</i>`;
+      button.innerHTML = `<span class="sh-idol-face${look.avatar ? '' : ' is-blank'}">${face}</span><span class="sh-idol-name">${name}</span>`;
       list.append(button);
     }
   }
@@ -6365,7 +6458,81 @@ function renderStartScreen() {
     const selected = button.dataset.idol === startIdolId;
     button.classList.toggle('is-selected', selected);
     button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    button.setAttribute('aria-selected', selected ? 'true' : 'false');
   });
+  if (started) return;
+
+  const look = startIdolLook(startIdolId);
+  const free = readFreeSandboxSummary();
+  screen.dataset.mode = startMode;
+  if (startMode === 'produce') screen.style.setProperty('--idol', look.color);
+  else screen.style.removeProperty('--idol');
+  screen.querySelectorAll('[data-start-mode]').forEach((card) => {
+    const active = card.dataset.startMode === startMode;
+    card.classList.toggle('is-active', active);
+    card.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  screen.querySelectorAll('[data-start-pane]').forEach((pane) => { pane.hidden = pane.dataset.startPane !== startMode; });
+
+  const art = field('sandboxStartArt');
+  screen.classList.toggle('is-artless', startMode === 'produce' && !look.art);
+  if (art && !look.art) {
+    art.removeAttribute('src');
+    art.dataset.idol = startIdolId;
+  }
+  if (art && look.art && art.dataset.idol !== startIdolId) {
+    const swap = () => {
+      art.src = look.art;
+      art.dataset.idol = startIdolId;
+      art.classList.remove('is-swapping');
+    };
+    if (art.dataset.idol) {
+      art.classList.add('is-swapping');
+      window.setTimeout(swap, 180);
+    } else {
+      swap();
+    }
+  }
+  renderStartCrowd(field('sandboxStartCrowd'), idols);
+  const tag = field('sandboxStartHeroTag');
+  const heroName = field('sandboxStartHeroName');
+  const heroLine = field('sandboxStartHeroLine');
+  if (startMode === 'produce') {
+    if (tag) tag.textContent = 'YOUR IDOL';
+    if (heroName) heroName.textContent = startIdolId;
+    if (heroLine) heroLine.textContent = START_IDOL_LINES[startIdolId] || '制作人，请多指教。';
+  } else {
+    if (tag) tag.textContent = 'HATSUBOSHI GAKUEN';
+    if (heroName) heroName.textContent = '初星学园';
+    if (heroLine) heroLine.textContent = free ? `第 ${free.day} 日的学园，还在等你回来。` : '今天，会在哪里遇见谁呢？';
+  }
+  const picked = field('sandboxStartPicked');
+  if (picked) picked.textContent = startIdolId;
+  const goBtn = field('sandboxStartBtn');
+  if (goBtn) goBtn.innerHTML = `开始育成<small>· 担当 ${startIdolId}</small>`;
+
+  const badge = field('sandboxStartFreeBadge');
+  if (badge) {
+    badge.hidden = !free;
+    badge.textContent = free ? `第 ${free.day} 日` : '';
+  }
+  const saveBox = field('sandboxStartFreeSave');
+  if (saveBox) {
+    saveBox.hidden = !free;
+    if (free) {
+      const lead = free.produced[0] ? startIdolLook(free.produced[0]).avatar : '';
+      const who = free.produced.length ? `担当：${free.produced.join('、')}` : '还没有担当';
+      saveBox.innerHTML = `${lead ? `<img src="${lead}" alt="">` : ''}<span>有进行中的存档 · 第 ${free.day} 日 · ${who}</span>`;
+    }
+  }
+  const freeLink = field('sandboxStartFreeLink');
+  if (freeLink) freeLink.innerHTML = free ? `继续自由沙盒<small>· 第 ${free.day} 日</small>` : '进入自由沙盒';
+}
+
+function setStartMode(mode) {
+  startMode = mode === 'free' ? 'free' : 'produce';
+  try { localStorage.setItem(START_MODE_KEY, startMode); } catch { /* storage unavailable */ }
+  renderStartScreen();
 }
 
 async function beginProduce() {
@@ -6382,6 +6549,7 @@ async function beginProduce() {
   state = writeSandboxSave(next);
   localBridge.restore([]);
   sandboxPhone?.close?.();
+  phoneNotifier?.clear?.();
   sandboxPhone?.refresh?.();
   pendingLongPlan = null;
   nightlyActivityRequest = null;
@@ -6420,7 +6588,7 @@ async function playProduceOpening() {
     let lastError = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
-        const payload = await bridge.send(buildProduceOpeningPrompt(state, { locationLabel: location.label }), { maxTokens: 12000, timeoutMs: 240000 });
+        const payload = await bridge.send(buildProduceOpeningPrompt(state, { locationLabel: location.label }), { maxTokens: 12000, timeoutMs: 0 });
         normalized = normalizeChatReply(absorbEventPatch(payload?.rawText || payload?.text || '', `bond-${state.day}-${state.idolId}`), { preserveBackground: true, preserveStaging: true });
         if (!normalized.ok) throw new Error(normalized.error || '第一话没有写成可播放的 Beat。');
         break;
@@ -6814,7 +6982,15 @@ function phoneWorldbookScanHint(idol) {
 }
 
 const sandboxPhone = mountSandboxPhone({
-  getClockLabel: () => (slotRunActive() ? slotAt(slotDayNow().slotIndex).label : formatTimeLabel(state?.time?.clockMinutes || 0)),
+  getClockLabel: () => phoneClockLabel(),
+  onIncomingMessage: ({ idol, text }) => {
+    if (!sandboxPhone?.isViewingThread?.(idol)) {
+      state = writeSandboxSave({ ...state, flags: { ...state.flags, lineUnread: true } });
+      renderPhoneBadge();
+    }
+    notifyPhoneLine(idol, text);
+  },
+  onThreadOpen: (idol) => phoneNotifier?.drop(idol),
   getDayLabel: () => `第${state?.day || 1}日`,
   getDispatchLabel: () => getSandboxLocation(state?.currentLocationId || 'home_classroom').label,
   onDispatch: dispatchIdolToCurrentLocation,
@@ -6866,6 +7042,12 @@ const sandboxPhone = mountSandboxPhone({
       }
     : null,
 });
+// 新消息横幅挂在沙盒主框里，位于顶部（盖在手机之上，不挡底部对话框）。
+const phoneNotifier = mountPhoneNotifier({
+  container: document.querySelector('.sandbox-home-app') || document.body,
+  isSuppressed: (idol) => Boolean(sandboxPhone?.isViewingThread?.(idol)),
+  onOpen: (idol) => openPhoneThread(idol),
+});
 field('sandboxPhoneBtn')?.addEventListener('click', () => openPhone());
 field('sandboxPhoneCorner')?.addEventListener('click', () => openPhone());
 field('sandboxConditionChip')?.addEventListener('click', () => {
@@ -6903,6 +7085,10 @@ field('sandboxStartIdols')?.addEventListener('click', (event) => {
   renderStartScreen();
 });
 field('sandboxStartBtn')?.addEventListener('click', () => { beginProduce(); });
+field('sandboxStart')?.addEventListener('click', (event) => {
+  const card = event.target.closest('[data-start-mode]');
+  if (card) setStartMode(card.dataset.startMode);
+});
 field('sandboxAreaBtn')?.addEventListener('click', openCurrentArea);
 field('sandboxOrderBtn')?.addEventListener('click', () => showOrderMenu('root'));
 field('sandboxOrderChoices')?.addEventListener('click', (event) => {
@@ -7173,6 +7359,7 @@ function importSavePayload(input) {
   startIdolId = state.idolId;
   localBridge.restore(state.chatHistory);
   sandboxPhone?.close?.();
+  phoneNotifier?.clear?.();
   sandboxPhone?.refresh?.();
   syncInlineChat();
   const restoredLocation = getSandboxLocation(state.currentLocationId);

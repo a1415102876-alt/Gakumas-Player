@@ -43,6 +43,8 @@ test('single stands at the origin facing +Z', () => {
     assert.deepEqual(forwardFromYaw(center.yaw), { x: 0, y: 0, z: 1 });
     assert.deepEqual(formation.cameras.map(camera => camera.id), [
         'telephoto_closeup',
+        'medium_bust',
+        'oblique_medium',
         'side_half_body',
         'slight_low_angle',
         'slight_high_angle',
@@ -188,9 +190,9 @@ test('trio one-vs-two is an inverted triangle with the groups facing each other'
     assert.equal(formation.cameras.find(camera => camera.id === 'ots_on_pair_left').subjectSlot, 'pair_left');
 });
 
-test('2D staggered duo has 1 m of depth and three-quarter faces looking at each other', () => {
+test('staggered duo has 1 m of depth and three-quarter faces looking at each other', () => {
     const formation = getFormation('duo_staggered');
-    assert.deepEqual(formation.media, ['2d']);
+    assert.deepEqual(formation.media, ['3d', '2d']);
     const left = slot(formation, 'left_front');
     const right = slot(formation, 'right_back');
     assert.ok(left.position.z > right.position.z);
@@ -212,13 +214,13 @@ test('2D staggered duo has 1 m of depth and three-quarter faces looking at each 
     assert.equal(formation.defaultCameraId, 'depth_dual_medium');
 });
 
-test('2D trio V faces the camera in either row arrangement', () => {
+test('trio V faces the camera in either row arrangement', () => {
     const toe = FORMATION_SPACING.trioVInwardToeDegrees;
     const oneFront = getFormation('trio_v_shape');
     const twoFront = getFormation('trio-v-shape', { variant: 'two_front' });
     assert.equal(oneFront.variant, 'one_front');
     assert.equal(twoFront.variant, 'two_front');
-    assert.deepEqual(oneFront.media, ['2d']);
+    assert.deepEqual(oneFront.media, ['3d', '2d']);
     assert.equal(twoFront.id, 'trio_v_shape');
 
     const front = slot(oneFront, 'front');
@@ -283,8 +285,11 @@ test('2D and 3D catalogs fall back across the medium boundary', () => {
         'duo_front_back',
         'trio_circle',
         'trio_one_vs_two',
+        'duo_staggered',
+        'trio_v_shape',
+        'trio_row',
     ]);
-    assert.deepEqual(two, ['single', 'duo_side_by_side', 'duo_staggered', 'trio_v_shape']);
+    assert.deepEqual(two, ['single', 'duo_side_by_side', 'duo_staggered', 'trio_v_shape', 'trio_row']);
     assert.equal(listFormations('stage').length, 0);
 
     assert.equal(resolveFormationForMedium('single', '2d').fallbackFrom, null);
@@ -299,10 +304,10 @@ test('2D and 3D catalogs fall back across the medium boundary', () => {
     assert.equal(resolveFormationForMedium('trio_one_vs_two', '2d').id, 'trio_v_shape');
     assert.equal(resolveFormationForMedium('trio_one_vs_two', '2d').fallbackFrom, 'trio_one_vs_two');
 
-    assert.equal(resolveFormationForMedium('duo_staggered', '3d').id, 'duo_face_to_face');
-    assert.equal(resolveFormationForMedium('duo_staggered', '3d').fallbackFrom, 'duo_staggered');
-    assert.equal(resolveFormationForMedium('trio_v_shape', '3d').id, 'trio_circle');
-    assert.equal(resolveFormationForMedium('trio_v_shape', '3d').fallbackFrom, 'trio_v_shape');
+    assert.equal(resolveFormationForMedium('duo_staggered', '3d').id, 'duo_staggered');
+    assert.equal(resolveFormationForMedium('duo_staggered', '3d').fallbackFrom, null);
+    assert.equal(resolveFormationForMedium('trio_v_shape', '3d').id, 'trio_v_shape');
+    assert.equal(resolveFormationForMedium('trio_v_shape', '3d').fallbackFrom, null);
 
     for (const id of FORMATION_IDS) {
         for (const medium of ['2d', '3d']) {

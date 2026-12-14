@@ -531,15 +531,21 @@ void main() {
     vec3 bloomAdd = bloom * gkBloomIntensity * gkBloomColor;
     color += bloomAdd;
     if (gkStarWeight > 0.0) {
-        vec2 streak = vec2(0.02, 0.004);
-        vec2 cross = vec2(-streak.y, streak.x);
-        vec3 star = texture2D(gkBloomMap, clamp(vUv + streak, 0.0, 1.0)).rgb;
-        star += texture2D(gkBloomMap, clamp(vUv - streak, 0.0, 1.0)).rgb;
-        star += texture2D(gkBloomMap, clamp(vUv + streak * 2.2, 0.0, 1.0)).rgb;
-        star += texture2D(gkBloomMap, clamp(vUv - streak * 2.2, 0.0, 1.0)).rgb;
-        star += texture2D(gkBloomMap, clamp(vUv + cross * 1.6, 0.0, 1.0)).rgb;
-        star += texture2D(gkBloomMap, clamp(vUv - cross * 1.6, 0.0, 1.0)).rgb;
-        color += star * gkStarWeight * gkBloomIntensity;
+        // Thresholded smooth star streak: only ultra-bright lamp cores (> 1.2 HDR) emit
+        // tight decaying rays, preventing shifted ghost silhouettes around lit idols.
+        vec2 rayA = vec2(0.0055, 0.0012);
+        vec2 rayB = vec2(-rayA.y, rayA.x);
+        vec3 star = vec3(0.0);
+        for (int i = 1; i <= 4; i++) {
+            float fi = float(i);
+            float w = pow(0.55, fi);
+            vec3 s1 = max(texture2D(gkBloomMap, clamp(vUv + rayA * fi, 0.0, 1.0)).rgb - vec3(1.2), vec3(0.0));
+            vec3 s2 = max(texture2D(gkBloomMap, clamp(vUv - rayA * fi, 0.0, 1.0)).rgb - vec3(1.2), vec3(0.0));
+            vec3 s3 = max(texture2D(gkBloomMap, clamp(vUv + rayB * fi, 0.0, 1.0)).rgb - vec3(1.2), vec3(0.0));
+            vec3 s4 = max(texture2D(gkBloomMap, clamp(vUv - rayB * fi, 0.0, 1.0)).rgb - vec3(1.2), vec3(0.0));
+            star += (s1 + s2 + s3 + s4) * w;
+        }
+        color += star * (gkStarWeight * 0.65) * gkBloomIntensity;
     }
     if (gkFlareWeight > 0.0) {
         color += gkFlare(vUv, gkFlare0, gkFlare0A, gkFlare0B);

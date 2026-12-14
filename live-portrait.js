@@ -18,10 +18,10 @@ import {
 import { idolAssetUrls, motionAssetUrls, motionAvailability } from './library-client.js?v=20261017-browser-cache-v1';
 import { idolCostumeVariant, resolveBeatCostume } from './beat-costumes.js?v=20261123-outfits';
 import { GAKUMAS_TEXTURE_KINDS, GAKUMAS_ACTIVE_TEXTURE_KINDS, materialSpecularScale, selectMaterialTextures, setTextureColorSpace, textureDescriptor, textureUsesColorSpace } from './gakumas-materials.js?v=20261201-ttmr-solo1-rampadd';
-import { injectActorShader } from './gakumas-shader.js?v=20261202-def-smoothness';
-import { actorStencilState, classifyActorPass, placeCharacterShadowLight, shouldCastCharacterShadow, shouldReceiveCharacterShadow } from './gakumas-passes.js?v=20261123-hand-over-eyes';
+import { injectActorShader } from './gakumas-shader.js?v=20261212-eye-highlight-v1';
+import { actorStencilState, classifyActorPass, configureEyeLayer, placeCharacterShadowLight, shouldCastCharacterShadow, shouldReceiveCharacterShadow } from './gakumas-passes.js?v=20261212-eye-highlight-v1';
 import { HairCoverStage } from './gakumas-hair-cover.js?v=20261202-def-smoothness';
-import { ACTOR_ADDITIONAL_LIGHTS, GAKUMAS_LOOK, actorEnvironmentSample, actorScenePoint, applyGakumasLookUniforms, applySceneActorUniforms, createActorRoomUniforms, createGakumasLookUniformValues, matcapKeyDirection } from './gakumas-look.js?v=20261123-glow';
+import { ACTOR_ADDITIONAL_LIGHTS, GAKUMAS_LOOK, actorEnvironmentSample, actorScenePoint, applyGakumasLookUniforms, applySceneActorUniforms, createActorRoomUniforms, createGakumasLookUniformValues, matcapKeyDirection } from './gakumas-look.js?v=20261212-live-shade-v1';
 import { aaLevel } from './gakumas-aa.js?v=20261105-aa-level-v1';
 import { setCaptureMotionBlur } from './gakumas-post.js?v=20261123-bloom-square';
 import { StageRenderer } from './stage-renderer.js?v=20261123-glow';
@@ -37,20 +37,27 @@ import {
     shouldPlayLivePortraitTalk,
     shouldShowLivePortrait,
 } from './live-portrait-policy.js?v=20261006-beat-effects-v1';
-import { parsePortraitCue, selectPortraitPerformance, portraitPerformanceCandidates } from './portrait-cues.js?v=20261103-paired-face-v1';
+import { parsePortraitCue, selectPortraitPerformance, portraitPerformanceCandidates } from './portrait-cues.js?v=20261212-seated-posture-v1';
 import { StageAttentionController } from './stage-attention.js?v=20261103-adopt-base-v1';
-import { bindVisemeMorphs } from './dialogue-intent.js?v=20261011-emotion-cue-labels-v2';
-import { applyTalkMouthProfile, selectTalkMouthProfile, talkArticulationFromPhase } from './tts-lip-sync.js?v=20261107-surprise-mouth-v1';
-import { SceneDirector } from './scene-director.js?v=20261202-live-merge';
+import { bindVisemeMorphs } from './dialogue-intent.js?v=20261212-seated-posture-v1';
+import { applyTalkMouthProfile, selectTalkMouthProfile, talkArticulationFromPhase } from './tts-lip-sync.js?v=20261209-egao2-lipsync-v1';
+import { SceneDirector } from './scene-director.js?v=20261212-seated-posture-v1';
 import { portraitCrowdBudget } from './portrait-crowd-budget.js?v=20261024-crowd-budget-v1';
 import { configureGlbAnimationTarget, detectLivePortraitFormat } from './live-portrait-model.js';
 import { bindGlbMorphTracks } from './glb-morph-tracks.js?v=20260929-face-primitives-v1';
-import { SecondaryMotion, applyHairRestRotationRebase, rebaseHairAnimationTracks, refreshRestInverseBinds } from './gakumas-secondary-motion.js?v=20261102-krnh-sleeve-gravity-v1';
+import { SecondaryMotion, applyHairRestRotationRebase, rebaseHairAnimationTracks, refreshRestInverseBinds } from './gakumas-secondary-motion.js?v=20261212-hair-sheet-v1';
 import { SecondaryMotionProxy, physicsLead, physicsWorkerSupported } from './secondary-motion-proxy.js?v=20261106-physics-worker-v1';
 import { FacialEffectsStage } from './facial-effects-stage.js?v=20261017-browser-cache-v1';
 import { loadResourceLibrary } from './asset-runtime.js?v=20261202-profile-bytes';
 import { hashModelBytes, readSecondaryMotionProfile, secondaryMotionProfileForModel, verifiedModelHash } from './secondary-motion-profile.js?v=20261119-agitato';
-import { filterPreferredSitItems } from './seated-posture.js?v=20261027-seated-rollback-v1';
+import {
+    SEATED_POSTURE_SPECS,
+    composeSeatedBodyTracks,
+    filterPreferredSitItems,
+    filterUpperBodyTracks,
+    normalizeSeatedPosture,
+    postureActionFromCue,
+} from './seated-posture.js?v=20261212-seated-posture-v1';
 import { createPerformanceBucket, recordPerformanceSample, snapshotPerformanceBucket } from './performance-monitor-core.js?v=20261030-perf-diagnostic-v2';
 import { phonePropForIdol, propVisibilityForCue, resolvePropAnchorName } from './stage-props.js';
 import { collectSceneTextures, downscaleTextureSources, PORTRAIT_TEXTURE_MAX_DIMENSION, shareDuplicateTextureSources } from './portrait-texture-budget.js?v=20261117-live-vram-v1';
@@ -96,14 +103,14 @@ const GPU_TEXTURE_RELEASE_DELAY_MS = 20000;
 const STAGE_ASSET_ROOT = new URL('./', import.meta.url);
 const SECONDARY_MOTION_JSON = new URL('gakumas-secondary-motion.json?v=20261002-secondary-motion-v25-kcna-native-skirt', STAGE_ASSET_ROOT).href;
 const SECONDARY_MOTION_MANIFEST = new URL('secondary-motion-manifest.json?v=20261119-agitato', STAGE_ASSET_ROOT).href;
-const SECONDARY_PROFILE_VERSION = '20261201-ttmr-solo1-lskirt-hem';
+const SECONDARY_PROFILE_VERSION = '20261212-hair-sheet-v1';
 const secondaryMotionTables = new Map();
 
 // One worker per actor. Module workers must be same-origin, so when the stage
 // is served from another origin (HATSU_ASSET_BASE) a tiny blob module imports
 // the real worker script instead.
 function createPhysicsWorker() {
-    const url = new URL('./secondary-motion-worker.js?v=20261106-physics-worker-v1', import.meta.url);
+    const url = new URL('./secondary-motion-worker.js?v=20261212-hair-sheet-v1', import.meta.url);
     const options = { type: 'module', name: 'secondary-motion' };
     if (url.origin === globalThis.location?.origin) return new Worker(url, options);
     const wrapper = URL.createObjectURL(new Blob([`import ${JSON.stringify(url.href)};`], { type: 'text/javascript' }));
@@ -362,6 +369,8 @@ export class LivePortraitRuntime {
         this.libraryReady = false;
         this.available = false;
         this.ready = false;
+        this.seatedPosture = '';
+        this.seatedBaseClipId = '';
         this.talking = false;
         this.talkPhase = 0;
         this.talkLevel = 0;
@@ -977,14 +986,31 @@ export class LivePortraitRuntime {
             dictionary: binding.dictionary,
             influences: binding.influences,
         }))) {
+            const driverBase = (profile.driver || []).reduce((sum, name) => sum + this.talkBaseWeight(child, dictionary, name), 0);
+            const hasClosedAnchor = (profile.anchor || []).some(name => this.talkMorphIndex(dictionary, name) >= 0);
+            // If the base expression already holds an open mouth (e.g. egao2 / mouth_003 or
+            // surprised / mouth_008), never stack the talk driver on top of it: close onto
+            // the paired closed anchor at low power so the mouth closes between words and
+            // opens cleanly in sync with speech without ever over-opening.
+            const suppressBaseOpen = driverBase > 0.2;
+            const restOnAnchor = suppressBaseOpen && hasClosedAnchor;
+            const blendOut = Math.max(power, opening);
+            const baseScale = Math.max(0, 1 - blendOut);
             for (const [name, index] of Object.entries(dictionary || {})) {
                 if (!/^(?:b_mouth\.)?mouth_\d+$/i.test(name) || !Number.isInteger(index)) continue;
-                influences[index] = this.talkBaseWeight(child, dictionary, name) * (1 - power);
+                influences[index] = suppressBaseOpen ? 0 : this.talkBaseWeight(child, dictionary, name) * baseScale;
+            }
+            if (restOnAnchor) {
+                const restWeight = Math.min(1, driverBase) * baseScale;
+                for (const name of profile.anchor || []) {
+                    const index = this.talkMorphIndex(dictionary, name);
+                    if (index >= 0) influences[index] = restWeight;
+                }
             }
             for (const name of profile.driver || []) {
                 const index = this.talkMorphIndex(dictionary, name);
                 if (index < 0) continue;
-                influences[index] = this.talkBaseWeight(child, dictionary, name) * (1 - power) + opening;
+                influences[index] = Math.min(1, opening);
                 applied = true;
             }
         }
@@ -1005,9 +1031,9 @@ export class LivePortraitRuntime {
                 if (!Number.isInteger(index)) continue;
                 const value = appliedPower * (target.weight || 1);
                 const base = replace ? this.talkBaseWeight(child, child.morphTargetDictionary, target.name) * (1 - Math.min(1, Math.max(0, Number(talkPower) || 0))) : 0;
-                child.morphTargetInfluences[index] = replace
+                child.morphTargetInfluences[index] = Math.min(1, replace
                     ? base + value
-                    : Math.max(child.morphTargetInfluences[index] || 0, value);
+                    : Math.max(child.morphTargetInfluences[index] || 0, value));
                 applied = true;
             }
         });
@@ -1022,10 +1048,12 @@ export class LivePortraitRuntime {
                 if (this.talkBasePreparedForFrame) this.refreshTalkBaseMouth();
                 this.refreshTalkMorphProfile();
                 if (!this.talkSpeechActive || this.talkLevel <= 0.001) {
-                    // A short unvoiced gap is still part of the same TTS
-                    // session. Keep the saved expression so the next voiced
-                    // frame can resume Talk without taking a new snapshot.
-                    this.restoreTalkBaseMouth();
+                    // During unvoiced gaps in an active TTS utterance: if the base expression
+                    // holds an open mouth (e.g. egao2), close onto its paired anchor so the mouth
+                    // doesn't snap wide open when silent!
+                    if (!this.updateNumberedTalkMorphBlend(0, this.talkPhase)) {
+                        this.restoreTalkBaseMouth();
+                    }
                     this.talkBasePreparedForFrame = false;
                     return;
                 }
@@ -1040,12 +1068,24 @@ export class LivePortraitRuntime {
             }
             return;
         }
-        this.endTalkMorphTakeover();
-        this.restoreTalkOverlay();
-        if (!this.talking) return;
+        if (!this.talking) {
+            this.endTalkMorphTakeover();
+            this.restoreTalkOverlay();
+            return;
+        }
+        // Typewriter / non-TTS speech must go through the same mouth takeover
+        // as TTS lip-sync so it never stacks viseme mouth_001 on top of an
+        // already-open expression mouth (e.g. surprised / egao2).
+        this.beginTalkMorphTakeover();
+        if (this.talkBasePreparedForFrame) this.refreshTalkBaseMouth();
+        this.refreshTalkMorphProfile();
         this.talkPhase = (Number(this.talkPhase) || 0) + delta * 9;
         const weight = 0.18 + (Math.sin(this.talkPhase) * 0.5 + 0.5) * 0.48;
-        this.updateVisemeTalkMorph(weight);
+        this.clearTalkMorphTargets();
+        if (!this.updateNumberedTalkMorphBlend(weight, this.talkPhase)) {
+            this.updateVisemeTalkMorph(weight, { replace: true, phase: this.talkPhase });
+        }
+        this.talkBasePreparedForFrame = false;
     }
 
     async bindSecondaryMotion(model, modelUrl, importedHash) {
@@ -1267,6 +1307,34 @@ export class LivePortraitRuntime {
         });
     }
 
+    setSeatedPosture(mode = '') {
+        const next = normalizeSeatedPosture(mode);
+        if (next !== this.seatedPosture) this.seatedBaseClipId = '';
+        this.seatedPosture = next;
+        return this.seatedPosture;
+    }
+
+    async ensureSeatedBaseClip(mode) {
+        const posture = normalizeSeatedPosture(mode);
+        const spec = posture ? SEATED_POSTURE_SPECS[posture] : null;
+        if (!spec) return null;
+        if (this.seatedBaseClipId && this.actions?.has(this.seatedBaseClipId)) {
+            const existing = this.actions.get(this.seatedBaseClipId)?.clip || null;
+            if (existing) return { id: this.seatedBaseClipId, clip: existing };
+        }
+        if (!this.config || !this.indexByPack) return null;
+        const catalog = this.catalogItems({ anyCharacter: true }).filter(item => motionAvailability(item, this.indexByPack).ready);
+        const sitItem = catalog.find(item => item.stem === spec.sitStem || item.body === spec.sitBody);
+        if (!sitItem) return null;
+        const bodyFile = motionAssetUrls(sitItem, this.config, this.indexByPack).find(file => file.kind === 'body' && !file.guessed);
+        if (!bodyFile) return null;
+        if (!this.actions.has(bodyFile.id)) {
+            await this.importMotionEntries([{ ...bodyFile, label: sitItem.label }]);
+        }
+        const clip = this.actions.get(bodyFile.id)?.clip || null;
+        return clip ? { id: bodyFile.id, clip } : null;
+    }
+
     async playSpeakerCue(speaker, { slideType = '', isCurrent = () => true, firstFrame = false } = {}) {
         this.cancelPerformance();
         const generation = this.performanceGeneration;
@@ -1277,12 +1345,26 @@ export class LivePortraitRuntime {
             if (this.performanceKey) return true;
             cue = parsePortraitCue('藤田琴音(待机)');
         }
+        const postureAction = postureActionFromCue(cue);
+        if (postureAction === 'standup' && this.seatedPosture && SEATED_POSTURE_SPECS[this.seatedPosture]) {
+            cue = { ...cue, bodySelector: SEATED_POSTURE_SPECS[this.seatedPosture].standupSelector };
+        }
+        const isSittingDown = postureAction === 'sit-001' || postureAction === 'sit-002';
+        const isStandingOrExiting = postureAction === 'standup-001' || postureAction === 'standup-002'
+            || postureAction === 'standup' || postureAction === 'exit';
+        const nextSeatedPosture = isSittingDown
+            ? postureAction
+            : (isStandingOrExiting ? '' : this.seatedPosture);
+        const blendSeatedPosture = (!isSittingDown && !isStandingOrExiting && cue.mode !== 'additive')
+            ? this.seatedPosture
+            : '';
         const faceFileSuffix = cue.faceFile ? `:${cue.faceFile}` : '';
-        const key = cue.mode === 'file'
+        const seatedSuffix = blendSeatedPosture ? `:seated=${blendSeatedPosture}` : '';
+        const key = (cue.mode === 'file'
             ? `file:${cue.file}:${cue.face || ''}${faceFileSuffix}`
             : cue.bodySelector
             ? `${cue.mode}:${cue.gesture}:${cue.bodySelector}:${cue.face}${faceFileSuffix}`
-            : `${cue.mode}:${cue.gesture}:${cue.face}${faceFileSuffix}`;
+            : `${cue.mode}:${cue.gesture}:${cue.face}${faceFileSuffix}`) + seatedSuffix;
         const catalog = this.catalogItems({ anyCharacter: cue.mode === 'file' || Boolean(cue.faceFile) }).filter(item => motionAvailability(item, this.indexByPack).ready);
         const previousSelection = key === this.performanceKey ? this.performanceSelection : null;
         const item = this.plannedPerformances?.get(speaker) || selectPortraitPerformance(cue, catalog, this.idolId || LIVE_PORTRAIT_IDOL_ID, {
@@ -1292,7 +1374,10 @@ export class LivePortraitRuntime {
         if (!item) return false;
         const currentSelection = this.performanceSelection;
         if (cue.mode !== 'additive' && currentSelection
-            && (item.body || '') === currentSelection.body && (item.face || '') === currentSelection.face) {
+            && (item.body || '') === currentSelection.body
+            && (item.face || '') === currentSelection.face
+            && (blendSeatedPosture || '') === (currentSelection.seatedPosture || '')) {
+            this.seatedPosture = nextSeatedPosture;
             this.performanceKey = key;
             this.holdSamePerformance();
             return true;
@@ -1315,15 +1400,27 @@ export class LivePortraitRuntime {
         if (cue.mode === 'file' ? (!files.length || files.some(file => file.guessed)) : (files.length !== 2 || files.some(file => file.guessed))) return false;
         await this.importMotionEntries(files.map(file => ({ ...file, label: item.label })));
         if (generation !== this.performanceGeneration || !isCurrent()) return false;
+        const seatedBase = blendSeatedPosture ? await this.ensureSeatedBaseClip(blendSeatedPosture) : null;
+        if (generation !== this.performanceGeneration || !isCurrent()) return false;
         this.performanceClips ||= new Map();
         const clips = files.map(file => {
-            const cacheKey = `${file.id}:${file.kind}`;
+            const useSeatedBlend = file.kind === 'body' && Boolean(blendSeatedPosture && seatedBase?.clip);
+            const cacheKey = useSeatedBlend
+                ? `${file.id}:${file.kind}:seated:${seatedBase.id || blendSeatedPosture}`
+                : `${file.id}:${file.kind}`;
             if (!this.performanceClips.has(cacheKey)) {
                 const source = this.actions.get(file.id)?.clip;
                 if (!source) return null;
-                const tracks = source.tracks.filter(track => /\.morphTargetInfluences\[/.test(track.name) === (file.kind === 'face'));
+                let tracks;
+                if (useSeatedBlend) {
+                    tracks = composeSeatedBodyTracks(source.tracks, seatedBase.clip.tracks, source.duration);
+                } else {
+                    tracks = source.tracks
+                        .filter(track => /\.morphTargetInfluences\[/.test(track.name) === (file.kind === 'face'))
+                        .map(track => track.clone());
+                }
                 if (!tracks.length) return null;
-                const clip = new THREE.AnimationClip(cacheKey, source.duration, tracks.map(track => track.clone()));
+                const clip = new THREE.AnimationClip(cacheKey, source.duration, tracks);
                 this.performanceClips.set(cacheKey, { id: file.id, kind: file.kind, clip });
             }
             return this.performanceClips.get(cacheKey);
@@ -1338,8 +1435,19 @@ export class LivePortraitRuntime {
         });
         if (played && firstFrame) this.prepareCurrentFirstFrame();
         if (played) {
+            this.seatedPosture = nextSeatedPosture;
+            if (isSittingDown) {
+                const bodyFile = files.find(file => file.kind === 'body');
+                this.seatedBaseClipId = bodyFile?.id || '';
+            } else if (isStandingOrExiting) {
+                this.seatedBaseClipId = '';
+            }
             this.performanceKey = key;
-            this.performanceSelection = { body: item.body || '', face: item.face || '' };
+            this.performanceSelection = {
+                body: item.body || '',
+                face: item.face || '',
+                seatedPosture: blendSeatedPosture || '',
+            };
         }
         return played;
     }
@@ -1393,9 +1501,12 @@ export class LivePortraitRuntime {
         if (!mixer || !source) return false;
         this.clearAdditiveClip();
         this.performanceClips ||= new Map();
-        const cacheKey = `${clipId}:idle-additive`;
+        const seated = Boolean(this.seatedPosture);
+        const cacheKey = seated ? `${clipId}:idle-additive:seated` : `${clipId}:idle-additive`;
         if (!this.performanceClips.has(cacheKey)) {
-            const tracks = source.tracks.filter(track => !/\.morphTargetInfluences\[/.test(track.name));
+            const tracks = seated
+                ? filterUpperBodyTracks(source.tracks)
+                : source.tracks.filter(track => !/\.morphTargetInfluences\[/.test(track.name));
             if (!tracks.length) return false;
             const clip = new THREE.AnimationClip(cacheKey, source.duration, tracks.map(track => track.clone()));
             THREE.AnimationUtils.makeClipAdditive(clip, 0);
@@ -2453,6 +2564,9 @@ export class LivePortraitRuntime {
             else shared.drawHidden(() => this.renderFrame());
             return;
         }
+        // A merged guest is drawn inside its host's scene pass (see
+        // beginMergedGuests); it contributes no layer of its own.
+        if (this.isMergedGuest()) return;
         if (shared) {
             const budget = this.crowdBudget || portraitCrowdBudget({ devicePixelRatio: globalThis.devicePixelRatio || 1 });
             shared.outlineEffect.enabled = budget.outline;
@@ -2468,13 +2582,113 @@ export class LivePortraitRuntime {
         if (this.postPass?.active) this.postPass.setMotionHint(this.taaMotionHint());
         const draw = () => {
             this.camera.updateMatrixWorld();
-            this.syncDepthOfField();
-            this.updateGakumasUniforms();
-            this.drawPortrait();
-            this.afterRender?.();
+            const guests = this.beginMergedGuests();
+            try {
+                this.syncDepthOfField();
+                this.updateGakumasUniforms();
+                this.drawPortrait();
+                this.afterRender?.();
+            } finally {
+                this.endMergedGuests(guests);
+            }
         };
         if (this.stageScene && this.sceneFreeLook) this.sceneFreeLook.withCamera(this.camera, draw);
         else draw();
+    }
+
+    // ---- Merged multi-actor staging -----------------------------------------
+    // In a 3D multi-actor scene every idol stands in the host's room. Instead of
+    // drawing each guest as its own premultiplied layer (own camera, own TAA,
+    // composited over the room), the host draws the guests' models inside its
+    // scene pass: one camera, one depth buffer, one post chain. Guests keep
+    // running their own animation, physics and look-at in updateFrame.
+    setMergedHost(host) {
+        const next = host && host !== this ? host : null;
+        if (this.mergedHost === next) return;
+        this.mergedHost?.mergedGuests?.delete(this);
+        this.mergedHost = next;
+        // Back on its own render call, the shared slot-0 shadow map is enough.
+        if (!next) this.shadowMapSlot = 0;
+        if (next) (next.mergedGuests ||= new Set()).add(this);
+        if (this.postPass) this.postPass.resetHistory = true;
+        if (next?.postPass) next.postPass.resetHistory = true;
+        this.sharedStage?.invalidate();
+    }
+
+    isMergedGuest() {
+        const host = this.mergedHost;
+        const shared = this.sharedStage;
+        return Boolean(host && shared && host.sharedStage === shared && host.stageScene && host.model && host.scene
+            && host.ready && !host.paused && shared.isVisible(host) && this.model);
+    }
+
+    beginMergedGuests() {
+        if (!this.mergedGuests?.size || !this.stageScene || !this.scene) return null;
+        // The host keeps slot 0; guests take 1, 2, ... (see bindShadowMap).
+        this.shadowMapSlot = 0;
+        const guests = [];
+        for (const guest of this.mergedGuests) {
+            if (guest.mergedHost !== this || !guest.isMergedGuest() || !guest.scene || !guest.camera) continue;
+            if (!this.sharedStage.isVisible(guest)) continue;
+            guest.beforeMergedDraw?.();
+            // Guest uniforms (character shadow fit, rim, hair cover) follow the
+            // camera that actually draws them, free look included.
+            const camera = guest.camera;
+            camera.position.copy(this.camera.position);
+            camera.quaternion.copy(this.camera.quaternion);
+            camera.up.copy(this.camera.up);
+            camera.fov = this.camera.fov;
+            camera.near = this.camera.near;
+            camera.far = this.camera.far;
+            camera.aspect = this.camera.aspect;
+            camera.updateProjectionMatrix();
+            camera.updateMatrixWorld(true);
+            // Host and guests render their character shadows in one call: one map each.
+            guest.shadowMapSlot = guests.length + 1;
+            guest.updateGakumasUniforms();
+            const shadow = guest.characterShadowLight;
+            const parts = [guest.model, shadow, shadow?.target].filter(object => object && object.parent === guest.scene);
+            for (const object of parts) this.scene.add(object);
+            guests.push({ guest, parts });
+        }
+        this.activeMergedGuests = guests;
+        return guests;
+    }
+
+    endMergedGuests(guests) {
+        if (!guests) return;
+        this.activeMergedGuests = null;
+        for (const { guest, parts } of guests) {
+            for (const object of parts) {
+                if (object.parent === this.scene) guest.scene.add(object);
+            }
+            guest.afterMergedDraw?.();
+        }
+    }
+
+    // Guests' faded bangs and highlight overlays live in their own HairCover
+    // stages; draw them right after the host's, inside the same scene render.
+    withMergedGuestCover(drawScene) {
+        const guests = this.activeMergedGuests;
+        if (!guests?.length) return drawScene();
+        const scene = this.scene;
+        const previous = scene.onAfterRender;
+        scene.onAfterRender = (renderer, activeScene, camera) => {
+            if (typeof previous === 'function') previous.call(scene, renderer, activeScene, camera);
+            if (this.hairCoverStage.outlining) return;
+            for (const { guest } of guests) {
+                const cover = guest.hairCoverStage;
+                if (!cover) continue;
+                const enabled = Boolean(guest.gakumasPasses?.hairCover) && cover.entries.length > 0;
+                if (enabled) cover.draw(renderer, activeScene, camera);
+                cover.drawHighlights(renderer, activeScene, camera, !enabled);
+            }
+        };
+        try {
+            return drawScene();
+        } finally {
+            scene.onAfterRender = previous;
+        }
     }
 
     setCameraLens(lens = {}) {
@@ -2703,13 +2917,13 @@ export class LivePortraitRuntime {
     }
 
     drawPortrait() {
-        const drawCharacter = () => this.hairCoverStage.renderFrame(
+        const drawCharacter = () => this.withMergedGuestCover(() => this.hairCoverStage.renderFrame(
             this.renderer,
             this.outlineEffect,
             this.scene,
             this.camera,
             this.gakumasPasses.hairCover,
-        );
+        ));
         // Shared-stage accumulation keeps each actor's camera/TAA resolve
         // intact, then blends the premultiplied result into the stage target.
         // Scene grade and global effects are deferred until the stage has all
@@ -2751,6 +2965,13 @@ export class LivePortraitRuntime {
                 if (this.outlineEffect) this.outlineEffect.autoClear = !drewPlate;
                 drawCharacter();
             };
+            if (this.sharedStage && this.postPass.usesSceneHDR && !this.layerOcclusion()) {
+                // Non-host actors in a 3D multi-actor scene share the room's HDR post profile
+                // (VLDiffusion soft glow, bloom, grade) and premultiplied-composite directly
+                // onto the shared canvas just like the host, without a second LookPass.
+                this.postPass.render(draw, this.camera, { velocityRoot: this.scene });
+                return;
+            }
             const source = this.postPass.render(draw, this.camera, {
                 present: false,
                 composite: this.composeSharedPostPerLayer === true,
@@ -3071,12 +3292,12 @@ export class LivePortraitRuntime {
                 const baseBlending = material.userData.gakumasBaseBlending ?? material.blending;
                 material.userData.gakumasBaseBlending = baseBlending;
                 const hairTextureName = material.userData?.MMD?.mapFileName || selection.descriptor.name;
-                const isEyeLayer = material.name.toLowerCase() === 'm_eye' || actorPass === 'eye';
+                const isEyeLayer = actorPass === 'eye' || actorPass === 'eyeHighlight';
                 material.userData.gakumasAlphaLayer = false;
                 const isMainHair = actorPass === 'hair' && !/hirco/i.test(`${material.name || ''} ${hairTextureName || ''}`);
                 material.userData.gakumasOutlineAlphaExcluded = !isEyeLayer && !isMainHair && /(?:_alp|_alpha)(?:\.|_|$)/i.test(hairTextureName);
                 material.userData.gakumasOutlineUseTangent = isMainHair;
-                material.userData.gakumasOutlineExcluded = /^(?:m_ebs|m_eyelash)$/i.test(material.name.trim());
+                material.userData.gakumasOutlineExcluded = isEyeLayer || /^(?:m_ebs|m_eyelash)$/i.test(material.name.trim());
                 material.userData.gakumasEyeLayer = isEyeLayer;
                 material.userData.gakumasActorPass = actorPass;
                 const shadowCaster = shouldCastCharacterShadow(actorPass);
@@ -3094,8 +3315,8 @@ export class LivePortraitRuntime {
                     GK_HAIR: role === 'hair' || actorPass === 'hairHighlight',
                     GK_HAIR_HIGHLIGHT_PASS: actorPass === 'hairHighlight',
                     GK_FACE: role === 'face',
-                    GK_EYE: role === 'eye' || role === 'eyeHighlight',
-                    GK_EYE_HIGHLIGHT: material.name.toLowerCase() === 'm_ehl' || actorPass === 'eyeHighlight',
+                    GK_EYE: isEyeLayer,
+                    GK_EYE_HIGHLIGHT: actorPass === 'eyeHighlight',
                 };
                 material.userData.gakumasBaseTransparent ??= material.transparent;
                 material.transparent = material.userData.gakumasBaseTransparent;
@@ -3103,11 +3324,7 @@ export class LivePortraitRuntime {
                 material.premultipliedAlpha = false;
                 material.depthTest = material.userData.gakumasBaseDepthTest ?? material.depthTest;
                 material.renderOrder = material.userData.gakumasBaseRenderOrder ?? material.renderOrder;
-                material.depthWrite = actorPass !== 'eye' && actorPass !== 'eyeHighlight';
-                if (isEyeLayer) {
-                    material.depthTest = false;
-                    material.renderOrder = 30;
-                }
+                material.depthWrite = true;
                 if (this.modelFormat === 'glb' && actorPass === 'hairHighlight') {
                     material.transparent = true;
                     material.blending = THREE.AdditiveBlending;
@@ -3119,28 +3336,13 @@ export class LivePortraitRuntime {
                     material.userData.gakumasPostHighlightOnly = true;
                 }
                 material.depthTest = true;
-                material.alphaTest = actorPass === 'eye' || actorPass === 'eyeHighlight' ? 0 : 0.33;
+                material.alphaTest = 0.33;
                 material.side = THREE.FrontSide;
                 material.colorWrite = true;
-                if (isEyeLayer) {
-                    material.transparent = true;
-                    material.depthTest = false;
-                    material.depthWrite = false;
-                    material.renderOrder = material.name.toLowerCase() === 'm_ehl' ? 32 : 30;
-                    material.alphaTest = 0.01;
-                }
-                if (material.name.toLowerCase() === 'm_ehl' || actorPass === 'eyeHighlight') {
-                    material.transparent = true;
-                    material.blending = THREE.NormalBlending;
-                    material.depthTest = false;
-                    material.depthWrite = false;
-                    material.renderOrder = 32;
-                    material.opacity = 1;
-                    material.alphaTest = 0.01;
-                }
+                if (isEyeLayer) configureEyeLayer(child, material, actorPass);
                 this.applyStencil(material, actorStencilState(material.name, actorPass));
                 material.onBeforeCompile = shader => injectActorShader(shader, uniforms);
-                material.customProgramCacheKey = () => `gakumas-v2:gakumas:${role}:face-layer-off-v1`;
+                material.customProgramCacheKey = () => `gakumas-v2:gakumas:${role}:eye-highlight-v1`;
                 material.needsUpdate = true;
                 material.visible = material.userData.gakumasPostHighlightOnly !== true;
                 this.hairCoverStage.add(child, material, materialIndex, uniforms, hairTextureName);
@@ -3150,6 +3352,113 @@ export class LivePortraitRuntime {
                         : material;
                     this.hairCoverStage.addHighlight(child, highlightSource, materialIndex);
                 }
+            });
+            child.castShadow = hasCharacterShadowCaster;
+            child.receiveShadow = false;
+        });
+        this.updateGakumasUniforms();
+    }
+
+    async applyGakumasToExternalModel(model, textureFiles = []) {
+        if (!model) return;
+        const entries = [];
+        const unique = new Map();
+        for (const file of textureFiles || []) {
+            const name = file?.name || '';
+            const descriptor = textureDescriptor(name);
+            if (!GAKUMAS_TEXTURE_KINDS.includes(descriptor.kind)) continue;
+            unique.set(`${file.url || ''}:${name}`, { ...descriptor, url: file.url, name });
+        }
+        const loader = new THREE.TextureLoader();
+        for (const entry of unique.values()) {
+            if (GAKUMAS_ACTIVE_TEXTURE_KINDS.includes(entry.kind) && entry.url) {
+                try {
+                    entry.texture = await loader.loadAsync(entry.url);
+                    entry.texture.colorSpace = textureUsesColorSpace(entry.kind) ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+                    entry.texture.flipY = entry.kind === 'rampAdd';
+                    entry.texture.userData.sourceName = entry.name;
+                    if (entry.kind === 'ramp' || entry.kind === 'rampAdd') {
+                        entry.texture.generateMipmaps = false;
+                        entry.texture.minFilter = THREE.LinearFilter;
+                        entry.texture.magFilter = THREE.LinearFilter;
+                        entry.texture.wrapS = THREE.ClampToEdgeWrapping;
+                        entry.texture.wrapT = THREE.ClampToEdgeWrapping;
+                    }
+                    entry.texture.needsUpdate = true;
+                } catch (error) {
+                    console.warn('[LivePortrait] external Gakumas texture failed', entry.name, error);
+                }
+            }
+            entries.push(entry);
+        }
+        model.traverse(child => {
+            if (!child.isMesh) return;
+            const geometry = child.geometry;
+            const packed = geometry?.getAttribute?.('_gakumas_vertex_color') || geometry?.getAttribute?.('color');
+            if (packed?.itemSize === 4) {
+                geometry.setAttribute('gakumasVertexColor', packed);
+                geometry.userData.gakumasPackedVertexColor = true;
+            }
+            let hasCharacterShadowCaster = false;
+            child.userData.gakumasShadowMaterialMask = [];
+            const materials = Array.isArray(child.material) ? child.material : [child.material];
+            materials.filter(Boolean).forEach(material => {
+                if (material.map) material.userData.gakumasEmbeddedBaseMap = material.map;
+                material.vertexColors = false;
+                material.name = material.name.replace(/\s*\[(?:HairPortFallback|GLB)\]/g, '').trim();
+                material.needsUpdate = true;
+            });
+            this.applyOutline(child.material, child);
+            materials.forEach((material, materialIndex) => {
+                if (!material) return;
+                if (!material.map && material.userData.gakumasEmbeddedBaseMap) {
+                    material.map = material.userData.gakumasEmbeddedBaseMap;
+                    material.needsUpdate = true;
+                }
+                if (material.map && 'colorSpace' in material.map && THREE.SRGBColorSpace) {
+                    setTextureColorSpace(material.map, THREE.SRGBColorSpace);
+                }
+                const selection = selectMaterialTextures(material, entries);
+                material.userData.gakumasSelection = selection;
+                const uniforms = material.userData.gakumasUniforms || this.createGakumasUniforms();
+                material.userData.gakumasUniforms = uniforms;
+                for (const kind of GAKUMAS_ACTIVE_TEXTURE_KINDS) {
+                    const uniformName = `gk${kind[0].toUpperCase()}${kind.slice(1)}Map`;
+                    uniforms[uniformName].value = selection.bindings[kind]?.texture || this.gakumasFallback(kind);
+                }
+                uniforms.gkHasShade.value = selection.bindings.shade?.texture ? 1 : 0;
+                uniforms.gkHasRamp.value = selection.bindings.ramp?.texture ? 1 : 0;
+                uniforms.gkHasHighlight.value = selection.bindings.highlight?.texture ? 1 : 0;
+                uniforms.gkRampAddMap.value = selection.bindings.rampAdd?.texture || this.gakumasFallback('rampAdd');
+                uniforms.gkRampAddColor.value.setRGB(...selection.rampAddColor);
+                this.gakumasUniforms.add(uniforms);
+                const role = selection.descriptor.role;
+                uniforms.gkMaterialSpecularScale.value = materialSpecularScale(this.modelKey, role);
+                const actorPass = classifyActorPass(material.name, selection.descriptor.name);
+                child.userData.gakumasShadowMaterialMask[materialIndex] = shouldCastCharacterShadow(actorPass);
+                uniforms.gkCharacterShadowReceive.value = shouldReceiveCharacterShadow(actorPass) ? 1 : 0;
+                uniforms.gkHasRampAdd.value = selection.bindings.rampAdd?.texture && ['body', 'bodyAccessory', 'clothing', 'face'].includes(role) ? 1 : 0;
+                material.userData.gakumasActorPass = actorPass;
+                hasCharacterShadowCaster ||= shouldCastCharacterShadow(actorPass);
+                material.receiveShadow = false;
+                material.lights = true;
+                material.defaultAttributeValues = {
+                    ...(material.defaultAttributeValues || {}),
+                    gakumasVertexColor: [0, 0, 0, 0],
+                };
+                material.defines = {
+                    ...(material.defines || {}),
+                    GK_HAIR: role === 'hair',
+                    GK_HAIR_HIGHLIGHT_PASS: false,
+                    GK_FACE: role === 'face',
+                    GK_EYE: role === 'eye' || role === 'eyeHighlight',
+                    GK_EYE_HIGHLIGHT: false,
+                };
+                material.alphaTest = 0.33;
+                material.side = THREE.FrontSide;
+                material.onBeforeCompile = shader => injectActorShader(shader, uniforms);
+                material.customProgramCacheKey = () => `gakumas-v2:gakumas:${role}:external-v1`;
+                material.needsUpdate = true;
             });
             child.castShadow = hasCharacterShadowCaster;
             child.receiveShadow = false;
@@ -3213,8 +3522,10 @@ export class LivePortraitRuntime {
         const shadowLight = this.characterShadowLight;
         const shadowMapSize = Math.min(this.crowdShadowMap || this.crowdBudget?.shadowMap || 4096, this.shadowMapSize);
         const characterShadow = placeCharacterShadowLight(shadowLight, this.camera, this.characterShadowFit, shadowMapSize);
-        this.sharedStage?.bindShadowMap(shadowLight);
-        const roomSample = actorEnvironmentSample(this.stageScene, actorScenePoint(this.model, this.stageScene));
+        this.sharedStage?.bindShadowMap(shadowLight, this.shadowMapSlot || 0);
+        // A merged guest stands in its host's room and takes that room's light.
+        const room = this.stageScene || (this.isMergedGuest() ? this.mergedHost.stageScene : null);
+        const roomSample = actorEnvironmentSample(room, actorScenePoint(this.model, room));
         this.gakumasUniforms.forEach(uniforms => {
             uniforms.gkLightDirection.value.copy(direction);
             uniforms.gkLightColor.value.copy(this.keyLight.color);
@@ -3230,8 +3541,8 @@ export class LivePortraitRuntime {
             // Texel size of the allocated map, which three keeps until it is disposed.
             uniforms.gkCharacterShadowSize.value = shadowLight?.shadow.map?.width || shadowLight?.shadow.mapSize.x || 4096;
             applyGakumasLookUniforms(uniforms);
-            applySceneActorUniforms(uniforms, this.stageScene, roomSample);
-            if (this.lightOverride && !this.stageScene) applyLightOverride(uniforms, this.lightOverride);
+            applySceneActorUniforms(uniforms, room, roomSample);
+            if (this.lightOverride && !room) applyLightOverride(uniforms, this.lightOverride);
         });
     }
 
@@ -3258,7 +3569,7 @@ export class LivePortraitRuntime {
             }
             item.userData.gakumasVertexColorEnabled = hasGakumasVertexColorAttribute(mesh);
             const name = `${mesh?.name || ''} ${item.name || ''}`.toLowerCase();
-            const excluded = /(?:eye|eyeball|iris|pupil|eyelid|socket|眼球|眼白|瞳孔|眼眶|眼睑|mouth|oral|lip|lipline|teeth|tooth|tongue|口腔|嘴|嘴巴|口|牙|舌|hirco[_-]?col)/i.test(name);
+            const excluded = /(?:ehl|eye|eyeball|iris|pupil|eyelid|socket|眼球|眼白|瞳孔|眼眶|眼睑|mouth|oral|lip|lipline|teeth|tooth|tongue|口腔|嘴|嘴巴|口|牙|舌|hirco[_-]?col)/i.test(name);
             item.userData.outlineParameters = {
                 visible: !excluded,
                 thickness: this.outline.thickness,

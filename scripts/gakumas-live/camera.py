@@ -131,7 +131,120 @@ def collect(assets: AssetSet, bundle: str) -> dict:
     return {"director": director, "cuts": cuts, "shots": shots}
 
 
-def lens_of(assets: AssetSet, game_object) -> dict:
+def _iter_timeline_tracks(assets: AssetSet, container):
+    tree = assets.tree(container)
+    for key in ("m_Tracks", "m_Children"):
+        for pptr in tree.get(key, []) or []:
+            track = assets.resolve(pptr, container)
+            if track is None:
+                continue
+            yield track
+            yield from _iter_timeline_tracks(assets, track)
+
+
+def _collect_focus_clips(assets: AssetSet, bundle: str) -> dict[str, dict]:
+    """Collect m_InfiniteClip localPosition animations (with track/clip offsets) on FocusPoint / DOF objects."""
+    from lights import euler_quat
+    clips: dict[str, dict] = {}
+    for director in find_directors(assets, bundle):
+        timeline = assets.resolve(assets.tree(director).get("m_PlayableAsset"), director)
+        if timeline is None:
+            continue
+        bindings = track_bindings(assets, director)
+        for track in _iter_timeline_tracks(assets, timeline):
+            if assets.script_name(track) != "UnityEngine.Timeline.AnimationTrack":
+                continue
+            tree = assets.tree(track)
+            if tree.get("m_Muted"):
+                continue
+            bound = bindings.get((id(track.assets_file), track.path_id))
+            if bound is None:
+                continue
+            path = assets.path(bound)
+            if not path or ("FocusPoint" not in path and "Dof" not in path and "dof" not in path.lower()):
+                continue
+            ic = assets.resolve(tree.get("m_InfiniteClip"), track)
+            if ic is None:
+                continue
+            clip = Clip(assets.tree(ic))
+            if clip.binding(4, "localPosition") is not None:
+                ic_pos = tree.get("m_InfiniteClipOffsetPosition") or {}
+                ic_euler = tree.get("m_InfiniteClipOffsetEulerAngles") or {}
+                tr_pos = tree.get("m_Position") or {}
+                tr_rot = tree.get("m_Rotation") or {}
+                ic_offset = (
+                    [float(ic_pos.get(k, 0.0)) for k in "xyz"],
+                    euler_quat([float(ic_euler.get(k, 0.0)) for k in "xyz"]),
+                    [1.0, 1.0, 1.0],
+                )
+                tr_offset = (
+                    [float(tr_pos.get(k, 0.0)) for k in "xyz"],
+                    [float(tr_rot.get(k, 1.0 if k == "w" else 0.0)) for k in "xyzw"],
+                    [1.0, 1.0, 1.0],
+                )
+                clips[path] = {
+                    "clip": clip,
+                    "offset_pose": compose(tr_offset, ic_offset),
+                    "time_offset": float(tree.get("m_InfiniteClipTimeOffset", 0.0) or 0.0),
+                }
+    return clips
+
+
+def _virtual_actor_constraint(assets: AssetSet, transform) -> tuple[bool, list[float]]:
+    """If transform or an ancestor is Position/ParentConstrained to VirtualActor_*,
+    return (True, local_offset_from_constrained_ancestor) in Unity space."""
+    cur = transform
+    offset = [0.0, 0.0, 0.0]
+    while cur is not None:
+        tree = assets.tree(cur)
+        go = assets.resolve(tree.get("m_GameObject"), cur)
+        if go is not None:
+            for comp in assets.components(go):
+                if comp.type.name not in ("PositionConstraint", "ParentConstraint"):
+                    continue
+                ct = assets.tree(comp)
+                if not ct.get("m_Enabled", 1):
+                    continue
+                sources = ct.get("m_Sources", []) or []
+                for src in sources:
+                    st = assets.resolve(src.get("sourceTransform"), comp)
+                    if st is not None and (assets.path(st) or "").startswith("VirtualActor"):
+                        tr_off = ct.get("m_TranslationOffset") or {}
+                        return True, [
+                            offset[0] + float(tr_off.get("x", 0.0)),
+                            offset[1] + float(tr_off.get("y", 0.0)),
+                            offset[2] + float(tr_off.get("z", 0.0)),
+                        ]
+        lp = tree.get("m_LocalPosition") or {}
+        offset = [offset[0] + float(lp.get("x", 0.0)), offset[1] + float(lp.get("y", 0.0)), offset[2] + float(lp.get("z", 0.0))]
+        father = assets.resolve(tree.get("m_Father"), cur)
+        cur = father if father is not None and father.type.name in ("Transform", "RectTransform") else None
+    return False, [0.0, 0.0, 0.0]
+
+
+def _sample_focus_track(entry: dict, start: float, duration: float, fps: int, parent_pose=None) -> list[float]:
+    clip = entry["clip"]
+    pos_b = clip.binding(4, "localPosition")
+    if pos_b is None:
+        return []
+    offset_pose = entry["offset_pose"]
+    time_offset = entry["time_offset"]
+    count = max(1, int(math.ceil(max(duration, 0.0) * fps)) + 1)
+    out: list[float] = []
+    for i in range(count):
+        t = start + i / fps - time_offset
+        p = clip.evaluate(pos_b, t)
+        local_p, _, _ = compose(offset_pose, (p, [0.0, 0.0, 0.0, 1.0], [1.0, 1.0, 1.0]))
+        if parent_pose is not None:
+            world_p, _, _ = compose(parent_pose, (local_p, [0.0, 0.0, 0.0, 1.0], [1.0, 1.0, 1.0]))
+            out.extend(round(v, 5) for v in world_p)
+        else:
+            out.extend(round(v, 5) for v in local_p)
+    return out
+
+
+def lens_of(assets: AssetSet, game_object, focus_clips: dict[str, Clip] | None = None,
+            cut_start: float = 0.0, cut_duration: float = 0.0, fps: int = 60) -> dict:
     vcam = assets.component(game_object, script="Cinemachine.CinemachineVirtualCamera")
     lens = assets.tree(vcam).get("m_Lens", {}) if vcam is not None else {}
     # A vcam can carry several VLCinemachineFocusPoint extensions (hski-001: two each, often the
@@ -154,13 +267,31 @@ def lens_of(assets: AssetSet, game_object) -> dict:
         "focus_offset": focus_tree.get("offset"),
     }
     # Targets other than the idol (PostEffect/Dof_Target/..., a light): their rest world
-    # position (Unity space). VLCinemachineFocusPoint sets VLDOF.focalPoint to
-    # |camera - target| + offset; with no target the volume's own focalPoint stays.
-    if target is not None and not out["focus_target"].startswith("VirtualActor"):
-        from equipment import Hierarchy
-        transform = target if target.type.name in ("Transform", "RectTransform") else assets.transform(target)
-        world = Hierarchy(assets).world(transform)
-        out["focus_position"] = [round(world[i][3], 5) for i in range(3)]
+    # position (Unity space) or animated track / head-constrained offset.
+    if target is not None:
+        target_path = out["focus_target"] or ""
+        if target_path.startswith("VirtualActor"):
+            out["focus_mode"] = "head"
+        else:
+            from equipment import Hierarchy
+            transform = target if target.type.name in ("Transform", "RectTransform") else assets.transform(target)
+            world = Hierarchy(assets).world(transform)
+            out["focus_position"] = [round(world[i][3], 5) for i in range(3)]
+            constrained, local_off = _virtual_actor_constraint(assets, transform)
+            clip = (focus_clips or {}).get(target_path)
+            if constrained:
+                out["focus_mode"] = "head"
+                if clip is not None:
+                    out["focus_track"] = _sample_focus_track(clip, cut_start, cut_duration, fps)
+                elif any(abs(v) > 1e-5 for v in local_off):
+                    out["focus_local_offset"] = [round(v, 5) for v in local_off]
+            elif clip is not None:
+                out["focus_mode"] = "world"
+                chain = assets.parent_chain(transform)[1:]
+                parent_pose = ([0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [1.0, 1.0, 1.0])
+                for link in reversed(chain):
+                    parent_pose = compose(parent_pose, (link["position"], link["rotation"], link["scale"]))
+                out["focus_track"] = _sample_focus_track(clip, cut_start, cut_duration, fps, parent_pose=parent_pose)
     return out
 
 
@@ -225,6 +356,7 @@ def build_camera(assets: AssetSet, bundle: str, fps: int = 60, sensor=(56.4, 24.
             issues["shots_without_matching_cut"] += 1
     issues["clips_with_curve_mismatch"] = sum(1 for c in cuts if c["clip"].curve_mismatch)
     unnamed = sorted({b.attribute for c in cuts for b in c["clip"].bindings if not b.attribute_name})
+    focus_clips = _collect_focus_clips(assets, bundle)
     camera = {
         "format": "gakumas-camera/1",
         "space": "unity",  # left-handed, metres; the player converts to glTF/three.js
@@ -235,7 +367,9 @@ def build_camera(assets: AssetSet, bundle: str, fps: int = 60, sensor=(56.4, 24.
         "sensor_source": sensor_source,
         "fov_rule": "vertical_fov = 2*atan(sensor_size[1] / 2 / focal_length)",
         "cuts": [{"index": i, "start": round(c["start"], 6), "end": round(c["start"] + c["duration"], 6),
-                  "clip": c["clip"].name, "object": c["path"], **lens_of(assets, c["object"])} for i, c in enumerate(cuts)],
+                  "clip": c["clip"].name, "object": c["path"],
+                  **lens_of(assets, c["object"], focus_clips=focus_clips, cut_start=c["start"], cut_duration=c["duration"], fps=fps)}
+                 for i, c in enumerate(cuts)],
         "shots": [{"start": round(s["start"], 6), "end": round(s["start"] + s["duration"], 6), "camera": s["path"],
                    "blend_in": s["blend_in"], "ease_in": s["ease_in"]} for s in shots],
         "frames": {"cut": frame_cut, "position": positions, "rotation": rotations,

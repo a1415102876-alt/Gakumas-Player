@@ -21,7 +21,7 @@ import zlib
 
 from anim_clip import KNOWN_ATTRIBUTES, Clip
 from equipment import Hierarchy, mat_mul, quat_matrix, to_gltf
-from lights import TimelineClipRow, euler_quat, quat_euler, quat_mul, quat_rotate
+from lights import TimelineClipRow, euler_quat, euler_quat_xyz, quat_euler, quat_mul, quat_rotate
 from timeline import director_name, find_directors, track_bindings
 from unity_assets import AssetSet
 
@@ -89,7 +89,7 @@ class PropLayer:
             if sampled is None or sampled[1] <= 0 or row.clip is None:
                 continue
             local, weight = sampled
-            values = transform_values(row.clip, local)
+            values = transform_values(row.clip, local, euler_fn=euler_quat_xyz)
             root = values.get(0)
             if root and (row.remove_start or any(row.offset_position) or row.offset_rotation != [0.0, 0.0, 0.0, 1.0]):
                 if row.remove_start:
@@ -129,14 +129,19 @@ def _clip(assets, animation):
     return clip
 
 
-def transform_values(clip, t: float) -> dict:
+def transform_values(clip, t: float, euler_fn=None) -> dict:
     t = min(max(t, 0.0), clip.length) if clip.length > 0 else max(t, 0.0)
     out = {}
     for binding in clip.bindings:
         key = TRANSFORM_KEYS.get(binding.attribute_name)
         if binding.type_id != 4 or key is None:
             continue
-        out.setdefault(binding.path, {})[key] = list(clip.evaluate(binding, t))
+        val = list(clip.evaluate(binding, t))
+        if key == "euler" and euler_fn is not None:
+            # Imported Maya/FBX clips (mot_live_env_*) store localEulerAngles in intrinsic XYZ order.
+            out.setdefault(binding.path, {})["rotation"] = euler_fn(val)
+        else:
+            out.setdefault(binding.path, {})[key] = val
     return out
 
 

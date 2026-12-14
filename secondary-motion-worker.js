@@ -1,5 +1,5 @@
 // Module worker entry. One worker serves one actor's secondary-motion solver.
-import { SecondaryMotionHost } from './secondary-motion-host.js?v=20261106-physics-worker-v1';
+import { SecondaryMotionHost } from './secondary-motion-host.js?v=20261212-hair-sheet-v1';
 
 const host = new SecondaryMotionHost();
 

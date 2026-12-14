@@ -55,10 +55,12 @@ export function buildSandboxChatSettings(stored = {}, { idolName = '藤田琴音
     idolName: idol,
     idolCore: SANDBOX_IDOL_CORES[idol] || '',
     userName: stored.userName || '制作人',
+    producerProfile: stored.producerProfile || '',
     transport: stored.transport || 'openai',
     tavernSource: stored.tavernSource || '',
     tavernProxy: stored.tavernProxy || '',
     tavernPassword: stored.tavernPassword || '',
+    requestProtocol: stored.requestProtocol || 'meowssiah',
     // 沙盒请求不带 max_tokens，交给接口默认值
     noTokenLimit: true,
   };

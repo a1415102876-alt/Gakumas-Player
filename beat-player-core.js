@@ -165,6 +165,105 @@ export function plateCoverToBackground(cover) {
     };
 }
 
+/**
+ * Derive a 2D background plate's UV cover window from a live 3D camera pose
+ * relative to the formation's resting `basePose`. Supports optical FOV zoom,
+ * physical dolly parallax (including Hitchcock dolly-zoom), look yaw/pitch pan,
+ * handheld/shake offsets, and subtle OTS horizontal angle panning, while
+ * clamping strictly inside [0, 1] so black edges never appear.
+ */
+export function plateCoverFromCameraPose({
+    viewWidth,
+    viewHeight,
+    imageWidth,
+    imageHeight,
+    baseZoom = 1,
+    originY = 0.5,
+    basePose = null,
+    activePose = null,
+    motionId = 'none',
+    transitionId = 'none',
+    orbitYawDegrees = 0,
+} = {}) {
+    const viewW = Math.max(1, Number(viewWidth) || 1);
+    const viewH = Math.max(1, Number(viewHeight) || 1);
+    const imgW = Math.max(1, Number(imageWidth) || viewW);
+    const imgH = Math.max(1, Number(imageHeight) || viewH);
+    const hasMotion = Boolean((motionId && motionId !== 'none') || (transitionId && transitionId !== 'none'));
+    const orbitYaw = Number(orbitYawDegrees) || 0;
+    const minOverscan = motionId === 'pull_out_slow'
+        ? 1.18
+        : hasMotion
+            ? 1.12
+            : Math.abs(orbitYaw) > 1
+                ? 1.08
+                : 1;
+    const restingZoom = Math.max(minOverscan, Number(baseZoom) || 1);
+    const basePanX = Math.min(0.85, Math.max(0.15, 0.5 - (orbitYaw / 110)));
+    const baseCover = stagePlateCover(viewW, viewH, imgW, imgH, basePanX, 0.5);
+
+    if (!basePose?.target || !activePose?.target) {
+        return zoomPlateCover(baseCover, restingZoom, basePanX, originY);
+    }
+
+    const f0x = basePose.target.x - basePose.x;
+    const f0y = basePose.target.y - basePose.y;
+    const f0z = basePose.target.z - basePose.z;
+    const dist0 = Math.max(1e-4, Math.hypot(f0x, f0y, f0z));
+    const fwd0x = f0x / dist0, fwd0y = f0y / dist0, fwd0z = f0z / dist0;
+
+    const f1x = activePose.target.x - activePose.x;
+    const f1y = activePose.target.y - activePose.y;
+    const f1z = activePose.target.z - activePose.z;
+    const dist1 = Math.max(1e-4, Math.hypot(f1x, f1y, f1z));
+    const fwd1x = f1x / dist1, fwd1y = f1y / dist1, fwd1z = f1z / dist1;
+
+    // Camera right0 = normalize(fwd0 x worldUp), up0 = normalize(right0 x fwd0).
+    let r0x = -fwd0z, r0y = 0, r0z = fwd0x;
+    const r0Len = Math.hypot(r0x, r0z);
+    if (r0Len > 1e-5) { r0x /= r0Len; r0z /= r0Len; } else { r0x = 1; r0z = 0; }
+    let u0x = r0y * fwd0z - r0z * fwd0y;
+    let u0y = r0z * fwd0x - r0x * fwd0z;
+    let u0z = r0x * fwd0y - r0y * fwd0x;
+    const u0Len = Math.hypot(u0x, u0y, u0z);
+    if (u0Len > 1e-5) { u0x /= u0Len; u0y /= u0Len; u0z /= u0Len; } else { u0x = 0; u0y = 1; u0z = 0; }
+
+    const fov0Rad = (Math.max(8, Math.min(90, Number(basePose.fov) || 24)) * Math.PI) / 180;
+    const fov1Rad = (Math.max(8, Math.min(90, Number(activePose.fov) || 24)) * Math.PI) / 180;
+    const tan0 = Math.tan(fov0Rad * 0.5);
+    const tan1 = Math.max(1e-4, Math.tan(fov1Rad * 0.5));
+
+    // Optical FOV changes affect the distant background 1:1; physical dolly
+    // distance changes apply depth parallax (0.55) so foreground actors grow
+    // slightly faster than the background, and dolly-zoom zooms the plate.
+    const opticalZoom = tan0 / tan1;
+    const dollyZoom = Math.pow(dist0 / dist1, 0.55);
+    const finalZoom = Math.min(4.0, Math.max(1.0, restingZoom * opticalZoom * dollyZoom));
+    const zoomed = zoomPlateCover(baseCover, finalZoom, basePanX, originY);
+
+    // Angular look delta + lateral/vertical translation parallax.
+    const dfx = fwd1x - fwd0x, dfy = fwd1y - fwd0y, dfz = fwd1z - fwd0z;
+    const lookRight = dfx * r0x + dfy * r0y + dfz * r0z;
+    const lookUp = dfx * u0x + dfy * u0y + dfz * u0z;
+
+    const dpx = activePose.x - basePose.x;
+    const dpy = activePose.y - basePose.y;
+    const dpz = activePose.z - basePose.z;
+    const shiftRight = (dpx * r0x + dpy * r0y + dpz * r0z) / dist0;
+    const shiftUp = (dpx * u0x + dpy * u0y + dpz * u0z) / dist0;
+
+    const aspect = viewW / viewH;
+    const hFov = Math.max(1e-3, 2 * Math.atan(tan1 * aspect));
+    const vFov = Math.max(1e-3, fov1Rad);
+
+    const deltaScreenX = (lookRight + shiftRight * 0.45) / hFov;
+    const deltaScreenY = -(lookUp + shiftUp * 0.45) / vFov;
+
+    const offsetX = Math.min(Math.max(zoomed.offsetX + deltaScreenX * zoomed.scaleX, 0), 1 - zoomed.scaleX);
+    const offsetY = Math.min(Math.max(zoomed.offsetY + deltaScreenY * zoomed.scaleY, 0), 1 - zoomed.scaleY);
+    return { scaleX: zoomed.scaleX, scaleY: zoomed.scaleY, offsetX, offsetY };
+}
+
 /** Close and bust shots soften a flat photo so the face stays in front of the room. */
 export function backgroundDepthBlur(zoom) {
     const z = Number(zoom) || 1;

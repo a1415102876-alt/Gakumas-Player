@@ -60,6 +60,18 @@ def euler_quat(e):
     return [cy * sx * cz + sy * cx * sz, sy * cx * cz - cy * sx * sz, cy * cx * sz - sy * sx * cz, cy * cx * cz + sy * sx * sz]
 
 
+def euler_quat_xyz(e):
+    """Unity FBX/Maya intrinsic XYZ Euler (degrees): q = qz * qy * qx."""
+    x, y, z = (math.radians(v) / 2 for v in e)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    return [
+        cz * cy * sx - sz * sy * cx,
+        cz * sy * cx + sz * cy * sx,
+        sz * cy * cx - cz * sy * sx,
+        cz * cy * cx + sz * sy * sx,
+    ]
+
+
 def quat_mul(a, b):
     ax, ay, az, aw = a
     bx, by, bz, bw = b
@@ -267,6 +279,8 @@ class CampusLightLayer:
                 "offset": [float(offset.get(k, 0.0)) for k in "xyz"],
                 "control": bool(behaviour.get("controlTransform", 0)),
                 "anchor": assets.path(anchor) if anchor is not None else None,
+                "useShadow": bool(behaviour.get("useShadow", 0)),
+                "shadowStrength": float(behaviour.get("shadowStrength", 0.0) or 0.0),
             })
 
     def sample(self, t):
@@ -324,6 +338,30 @@ def _light_layers(assets: AssetSet, game_object, tree) -> int:
             data = assets.tree(component)
             return int(data.get("m_RenderingLayers", data.get("m_LightLayerMask", 1)))
     return int(tree.get("m_RenderingLayerMask", 1))
+
+
+def _light_extra(assets: AssetSet, game_object, tree) -> dict:
+    """URP UniversalAdditionalLightData fields needed for custom backlit/gobo lights and shadows."""
+    layers = int(tree.get("m_RenderingLayerMask", 1))
+    custom = 0
+    shadow_layers = layers
+    for component in assets.components(game_object):
+        if component.type.name == "MonoBehaviour" and assets.script_name(component).endswith("UniversalAdditionalLightData"):
+            data = assets.tree(component)
+            layers = int(data.get("m_RenderingLayers", data.get("m_LightLayerMask", 1)))
+            custom = int(data.get("m_CustomLightingType", 0))
+            if data.get("m_CustomShadowLayers", 0):
+                shadow_layers = int(data.get("m_ShadowRenderingLayers", data.get("m_ShadowLayerMask", layers)))
+            else:
+                shadow_layers = layers
+            break
+    shadows = tree.get("m_Shadows") or {}
+    return {
+        "customLighting": custom,
+        "shadowLayers": shadow_layers,
+        "shadowsEnabled": int(shadows.get("m_Type", 0)) != 0,
+        "shadowStrength": float(shadows.get("m_Strength", 0.0) or 0.0),
+    }
 
 
 # PositionConstraint sources that follow the idol; the player adds their position per frame
@@ -497,10 +535,15 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
         position, rotation, scale = hierarchy.local(transform)
         color = tree.get("m_Color") or {}
         cookie_obj = assets.resolve(tree.get("m_Cookie"), obj)
+        extra = _light_extra(assets, game_object, tree)
         lights[(id(game_object.assets_file), game_object.path_id)] = {
             "path": assets.path(obj),
             "type": LIGHT_TYPES.get(int(tree.get("m_Type", 2)), "point"),
             "layers": _light_layers(assets, game_object, tree),
+            "customLighting": extra["customLighting"],
+            "shadowLayers": extra["shadowLayers"],
+            "shadowsEnabled": extra["shadowsEnabled"],
+            "shadowStrength": extra["shadowStrength"],
             "enabled": bool(tree.get("m_Enabled", 1)) and _active_in_hierarchy(assets, game_object),
             "defaults": {"r": float(color.get("r", 1)), "g": float(color.get("g", 1)), "b": float(color.get("b", 1)),
                          "intensity": float(tree.get("m_Intensity", 1)), "range": float(tree.get("m_Range", 10)),
@@ -617,6 +660,17 @@ def build_lights(assets: AssetSet, bundle: str, duration: float, equipment: dict
             entry["movingHead"] = mh
         if light["type"] == "spot" and light["cookie"] is not None:
             entry["cookie"] = register_cookie(light["cookie"])
+        if light["customLighting"]:
+            entry["customLighting"] = light["customLighting"]
+        shadow_strength = light["shadowStrength"] if light["shadowsEnabled"] else 0.0
+        for layer in campus:
+            if layer.muted:
+                continue
+            for clip in layer.clips:
+                if clip.get("useShadow") and clip.get("shadowStrength", 0.0) > shadow_strength:
+                    shadow_strength = clip["shadowStrength"]
+        if shadow_strength > 0.0:
+            entry["shadow"] = {"layers": light["shadowLayers"], "strength": round(shadow_strength, 3)}
         baked_lights.append(entry)
         samples.append(frames)
         report_lights.append({"path": light["path"], "peak": round(peak, 3), "tracks": len(stack)})

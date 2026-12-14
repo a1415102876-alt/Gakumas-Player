@@ -266,7 +266,11 @@ export function scenePost(stack = {}, active = {}, sceneId = null) {
     const bloom = stack.VLBloom || {};
     const diffusion = stack.VLDiffusion || {};
     const paraffin = stack.VLParaffin || {};
-    const chroma = stack.ChromaticAberration || {};
+    const chroma = (on('ChromaticAberration') ? stack.ChromaticAberration : null)
+        || (on('VLChromaticAberration') ? stack.VLChromaticAberration : null)
+        || stack.ChromaticAberration
+        || stack.VLChromaticAberration
+        || {};
     const vignette = stack.Vignette || {};
     const center = vignette.center || {};
     return {
@@ -300,7 +304,7 @@ export function scenePost(stack = {}, active = {}, sceneId = null) {
             flares: [flare(paraffin.flare0), flare(paraffin.flare1)],
         },
         chromatic: {
-            enabled: on('ChromaticAberration'),
+            enabled: on('ChromaticAberration') || on('VLChromaticAberration'),
             intensity: Number(chroma.intensity) || 0,
         },
         vignette: {
@@ -371,7 +375,7 @@ export function sceneGrade(stack = {}, active = null) {
 // MatCap space, and its xy angles are azimuth then elevation. Additional
 // lights use the same realtime scene lights as the background, scaled by
 // additiveLightScale. Eye highlight and eye reflection are separate tints.
-export function sceneActorLight(stack = {}) {
+export function sceneActorLight(stack = {}, { live = false } = {}) {
     const actor = stack.VLActorParameter || {};
     const campus = stack.CampusLitActor || {};
     const angle = actor.mainLightAngle || campus.mainLightAngle || null;
@@ -379,7 +383,13 @@ export function sceneActorLight(stack = {}) {
     const shadeApply = actor.shadeApplyRatio ?? campus.shadeApplyRatio;
     const rimAngle = actor.rimAngle ?? campus.rimAngle;
     const rimColor = actor.rimColor ?? campus.rimColor;
+    // Live _MatCapRimLight is rotated around X by +elevation, so its
+    // camera-space Y is -sin(elevation). The main light keeps positive Y.
+    const rimElevation = Number(rimAngle?.y ?? rimAngle?.[1]) || 0;
     const shadeMultiply = actor.shadeColorMultiply ?? campus.shadeColorMultiply;
+    // Live F9 captures (fktn-001 and hski-001) upload the blended actor
+    // colours directly. Fog, lightmaps and regular scene tints use separate paths.
+    const actorColor = (value, decode) => live ? colorArray(value) : decode(colorArray(value));
     const optionalNumber = value => value != null && Number.isFinite(Number(value)) ? Number(value) : null;
     return {
         hasMainLight: Boolean(angle || colorSource),
@@ -395,13 +405,15 @@ export function sceneActorLight(stack = {}) {
         additiveSpecularScale: Number.isFinite(Number(actor.additiveLightSpecularScale)) ? Number(actor.additiveLightSpecularScale) : 1,
         shadeApply: Number.isFinite(Number(shadeApply)) ? Number(shadeApply) : 1,
         matCapOffset: optionalNumber(actor.matCapOffset ?? campus.matCapOffset),
-        shadeMultiply: shadeMultiply ? linearColor(colorArray(shadeMultiply)) : null,
-        rimAngle: rimAngle ? [Number(rimAngle.x ?? rimAngle[0]) || 0, Number(rimAngle.y ?? rimAngle[1]) || 0] : null,
-        rimColor: rimColor ? linearColor(colorArray(rimColor)) : null,
+        shadeMultiply: shadeMultiply ? actorColor(shadeMultiply, linearColor) : null,
+        shadeAdditive: live ? colorArray(actor.shadeColorAdditive, [0, 0, 0]) : null,
+        skinSaturation: live ? 1 + (optionalNumber(actor.skinSaturation) ?? 0) : null,
+        rimAngle: rimAngle ? [Number(rimAngle.x ?? rimAngle[0]) || 0, live && rimElevation ? -rimElevation : rimElevation] : null,
+        rimColor: rimColor ? actorColor(rimColor, hdrLinearColor) : null,
         rimPower: optionalNumber(actor.rimPower ?? campus.rimPower),
         rimBaseColorRatio: optionalNumber(actor.rimBaseColorRatio ?? campus.rimBaseColorRatio),
-        eyeHighlightColor: linearColor(colorArray(actor.eyeHighlightColor)),
-        eyeReflectionColor: linearColor(colorArray(actor.eyeReflectionColor)),
+        eyeHighlightColor: actorColor(actor.eyeHighlightColor, hdrLinearColor),
+        eyeReflectionColor: actorColor(actor.eyeReflectionColor, hdrLinearColor),
         giScale: Number(actor.giScale ?? campus.giScale) || 0,
     };
 }

@@ -14,6 +14,7 @@
     .gl-bar button { min-width: 64px; height: 34px; border: 0; border-radius: 17px; background: #f39800; color: #111; font-weight: 700; cursor: pointer; }
     .gl-bar button:disabled { opacity: .4; cursor: default; }
     .gl-bar input[type=range] { flex: 1; min-width: 0; }
+    .gl-bar select { height: 34px; max-width: 8.5rem; border: 0; border-radius: 17px; background: #2a2a2a; color: #eee; padding: 0 10px; }
     .gl-time { font-variant-numeric: tabular-nums; min-width: 160px; text-align: right; }
     .gl-status { position: fixed; z-index: 30; left: 16px; top: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,.72); pointer-events: none; }
     .gl-bar .gl-finish-btn { background: linear-gradient(135deg, #ff7096, #f39800); color: #fff; padding: 0 14px; white-space: nowrap; }
@@ -22,6 +23,15 @@
     .gl-autoplay-gate button { padding: 14px 28px; border: 2px solid #fff; border-radius: 999px; background: linear-gradient(135deg, #ff7096, #f39800); color: #fff; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
     .gl-hidden { display: none !important; }
     @media (max-width: 520px) { .gl-bar { gap: 8px; padding: 0 10px; } .gl-time { min-width: 120px; font-size: 12px; } }
+    .gl-export { position: fixed; right: 14px; bottom: 60px; z-index: 34; width: min(286px, 90vw); max-height: calc(100% - 80px); overflow: auto; box-sizing: border-box; background: #14151aef; border: 1px solid #ffffff35; border-radius: 14px; padding: 16px; box-shadow: 0 6px 32px #0006; }
+    .gl-export label { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+    .gl-export input { flex: 1; width: 0; padding: 5px; color: #fff; border: 1px solid #fff3; border-radius: 5px; background: #2f3035; }
+    .gl-export button, .gl-export a, .gl-bar #glRecord { color: #ffb844; background: #382d20; font-weight: 600; border: 0; border-radius: 18px; padding: 6px 12px; cursor: pointer; }
+    .gl-export #glRender { background: #ffa615; color: #111; margin-right: 6px; }
+    .gl-export button:disabled { opacity: .5; cursor: default; }
+    .gl-export progress { width: 100%; accent-color: #ffa615; }
+    #glInfo { color: #ccc; margin: 8px 0 12px; }
+    @media (max-width: 600px) { .gl-bar { gap: 5px; padding: 0 4px; } .gl-bar #glRecord { padding: 0 6px; min-width: 44px; } .gl-bar .gl-time { min-width: 0; max-width: 108px; } }
   </style>
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
@@ -35,10 +45,21 @@
   <div id="glAutoplayGate" class="gl-autoplay-gate" hidden>
     <button id="glAutoplayBtn" type="button">▶ 点击开始 3D Live 演出</button>
   </div>
+  <section id="glExport" class="gl-export" aria-label="离线录制" hidden>
+    <strong>离线录制 · 1080p / 60 fps</strong>
+    <label>起点 <input id="glFrom" type="number" min="0" step="any" value="0"> 秒 <button id="glIn">取当前</button></label>
+    <label>终点 <input id="glTo" type="number" min="0" step="any"> 秒 <button id="glOut">取当前</button></label>
+    <progress id="glProgress" max="1" hidden></progress>
+    <div id="glInfo" role="status">包含当前音轨，终点帧不计入片段</div>
+    <button id="glRender">开始导出</button>
+    <a id="glDownload" hidden>下载 MP4</a>
+  </section>
   <div class="gl-bar">
     <button id="glPlay" type="button" disabled>播放</button>
+    <select id="glVocal" hidden aria-label="演唱"></select>
     <input id="glSeek" type="range" min="0" max="147.5" step="0.01" value="0" aria-label="进度">
     <span id="glTime" class="gl-time">0:00.0 / 0:00.0</span>
+    <button id="glRecord" aria-expanded="false" aria-controls="glExport" type="button" hidden>导出</button>
     <button id="glFinish" class="gl-finish-btn" type="button" hidden>结束演出 · 宣布结果</button>
   </div>
   <!-- BeatPlayerApp expects these; this page drives the stage itself. -->
@@ -47,6 +68,6 @@
     <div id="glDialogueCard"></div><div id="glPortrait"></div><div id="glChoices"></div><div id="glChoiceList"></div>
     <div id="glProgress"></div><div id="glSpeaker"></div><div id="glText"></div><div id="glShot"></div><div id="glBeatStatus"></div><div id="glDiagnostics"></div>
   </div>
-  <script type="module" src="./gakumas-live-player.js?v=20261202-profile-bytes"></script>
+  <script type="module" src="./gakumas-live-player.js?v=20261214-export-v1"></script>
 </body>
 </html>

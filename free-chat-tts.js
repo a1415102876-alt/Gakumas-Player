@@ -14,7 +14,7 @@ export const DEFAULT_FISH_TTS_PROXY = (() => {
         ? new URL('/api/fish-tts', location.origin).href
         : REMOTE_FISH_TTS_PROXY;
 })();
-export const DEFAULT_FISH_TTS_MODEL = 's2.1-pro-free';
+export const DEFAULT_FISH_TTS_MODEL = 's3-pro-free';
 
 export function readFishTtsPreferences(storage = globalThis.localStorage) {
     try {

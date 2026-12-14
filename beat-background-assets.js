@@ -12,6 +12,38 @@ export function isBeatScene(value) {
     return /^(?:env_3d_|3d-)/u.test(clean(expand(value)));
 }
 
+// A 2D location with the same place in 3D plays the 3D scene (3D first): the
+// preferred2dFamily of BEAT_3D_SCENE_RULES (first rule per 2D family), plus pairs
+// confirmed by the staging-preview map presets. Only when the scene has the same
+// time of day; an explicit .png filename keeps the 2D image.
+const EXTRA_SCENES_FOR_2D = Object.freeze({
+    'env_2d_adv_dormitory-common-space-00': 'env_3d_adv_sharedspace-00-00',
+});
+const SCENE_FOR_2D = new Map();
+for (const [flat, scene] of [
+    ...BEAT_3D_SCENE_RULES.map(rule => [rule.preferred2dFamily, rule.family]),
+    ...Object.entries(EXTRA_SCENES_FOR_2D),
+]) {
+    if (flat && !SCENE_FOR_2D.has(flat) && BEAT_SCENE_ASSETS.some(asset => asset.family === scene)) SCENE_FOR_2D.set(flat, scene);
+}
+
+/** 3D scene family that replaces a 2D background family, or ''. */
+export function preferredSceneFamily(flatFamily) {
+    return SCENE_FOR_2D.get(String(flatFamily || '')) || '';
+}
+
+function preferredScene(result, value, options) {
+    if (options.prefer3d === false || !result.matched || /\.png$/iu.test(String(value || '').trim())) return null;
+    const family = preferredSceneFamily(result.family);
+    if (!family) return null;
+    const rows = BEAT_SCENE_ASSETS.filter(asset => asset.family === family);
+    // The requested time first (the 2D set may have fallen back), then the 2D's own.
+    const requested = clean(expand(value)).match(TIME)?.[1] || '';
+    const asset = rows.find(row => requested && row.time === requested)
+        || (result.time ? rows.find(row => row.time === result.time) : (rows.find(row => row.time === 'noon') || rows[0]));
+    return asset ? { ...asset, kind: '3d', matched: true, exact: false, replaces: result.name } : null;
+}
+
 function permitted(family, category, context) {
     const rules = globalThis.HatsuBeatBackgroundRouting.contexts[context];
     if (context && !rules) return false;
@@ -34,7 +66,7 @@ export function resolveBeatBackgroundAsset(value, options = {}) {
         if (result.matched && !permitted(result.family, category, context)) {
             return { ...result, name: '', matched: false, categoryMismatch: true };
         }
-        return { ...result, kind: '2d' };
+        return preferredScene(result, value, options) || { ...result, kind: '2d' };
     }
     const time = input.match(TIME)?.[1] || 'noon';
     const familyToken = input.replace(TIME, '');

@@ -115,8 +115,23 @@ export function applySceneActorUniforms(uniforms, stage, sample = null, sceneLig
     if (uniforms.gkRimPower && actor?.rimPower != null) uniforms.gkRimPower.value = actor.rimPower;
     if (uniforms.gkRimAlbedo && actor?.rimBaseColorRatio != null) uniforms.gkRimAlbedo.value = actor.rimBaseColorRatio;
     if (uniforms.gkShadeApply) uniforms.gkShadeApply.value = actor?.shadeApply ?? 1;
+    if (uniforms.gkShadeAdditive) uniforms.gkShadeAdditive.value.fromArray(actor?.shadeAdditive ?? [0, 0, 0]);
+    if (uniforms.gkSkinSaturation && actor?.skinSaturation != null) uniforms.gkSkinSaturation.value = actor.skinSaturation;
     if (uniforms.gkMainLightWorld) uniforms.gkMainLightWorld.value = actor && actor.mainLightSpace > 0.5 ? 1 : 0;
     if (uniforms.gkWorldToScene && stage?.shared?.gkWorldToScene) uniforms.gkWorldToScene.value.copy(stage.shared.gkWorldToScene.value);
+    // The Live shadow pass targets stage metres and stores raw depth. The
+    // portrait shadow pass uses a camera-facing, RGBA-packed per-actor map.
+    const shadow = stage?.liveActorShadow;
+    const params = shadow?.uniforms.gkActorShadowParams.value;
+    if (shadow && uniforms.gkCharacterShadowEnabled) {
+        uniforms.gkCharacterShadowEnabled.value = params.w ? 2 : 0;
+        uniforms.gkCharacterShadowMap.value = shadow.target.depthTexture;
+        uniforms.gkCharacterShadowMatrix.value.multiplyMatrices(
+            shadow.uniforms.gkActorShadowMatrix.value, uniforms.gkWorldToScene.value);
+        uniforms.gkCharacterShadowContact.value = params.z;
+        uniforms.gkCharacterShadowSize.value = shadow.target.width;
+        uniforms.gkShadowStrength.value = params.x;
+    }
     entries.forEach((light, index) => {
         uniforms.gkAddLightPosition.value[index].fromArray(light.position);
         const [x, y, z] = light.direction;
@@ -195,6 +210,7 @@ export function createGakumasLookUniformValues(look = GAKUMAS_LOOK) {
     return {
         gkLightTermOffset: { value: look.lightTermOffset },
         gkShadowFloor: { value: look.shadowFloor },
+        gkShadeAdditive: { value: new THREE.Vector3() },
         gkSkinSaturation: { value: look.skinSaturation },
         gkSkinLift: { value: look.skinLift },
         gkShadeMultiply: { value: new THREE.Color().setRGB(look.shadeMultiply[0], look.shadeMultiply[1], look.shadeMultiply[2]) },

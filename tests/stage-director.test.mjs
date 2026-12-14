@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FORMATION_CAMERA } from '../stage-formation.js';
-import { selectStaging } from '../stage-director.js';
+import { cameraFeaturingSpeaker, selectStaging } from '../stage-director.js';
+import { getFormation } from '../stage-formation.js';
 
 test('one actor is always the single, with the telephoto as the opening camera', () => {
     for (const relationship of ['talking', 'front_back', 'one_vs_two', 'address_camera', '']) {
@@ -68,8 +69,8 @@ test('three actors pick the circle, the V, or one-versus-two', () => {
     assert.equal(present.fallbackFrom, null);
 
     const presentOnStage = selectStaging({ medium: '3d', actorCount: 3, relationship: 'to camera' });
-    assert.equal(presentOnStage.formationId, 'trio_circle');
-    assert.equal(presentOnStage.fallbackFrom, 'trio_v_shape');
+    assert.equal(presentOnStage.formationId, 'trio_v_shape');
+    assert.equal(presentOnStage.fallbackFrom, null);
 });
 
 test('a speaker change keeps the formation and switches the camera', () => {
@@ -162,8 +163,8 @@ test('a speaker change cuts to that actor inside the current formation', () => {
         previousSpeaker: 'pair_left',
     });
     assert.equal(versus.formationChanged, false);
-    assert.equal(versus.cameraId, 'pair_pov_low_on_single');
-    assert.equal(versus.camera.orbitPitchDegrees, FORMATION_CAMERA.lowAnglePitchDegrees);
+    assert.equal(versus.cameraId, 'between_pair_to_single');
+    assert.equal(versus.camera.family, 'between_pair');
 
     const pair = selectStaging({
         medium: '3d',
@@ -268,4 +269,26 @@ test('invalid medium and actor count do not invent a formation', () => {
     });
     assert.equal(ignored.formationId, 'duo_face_to_face');
     assert.equal(ignored.formationChanged, true);
+});
+
+test('a slot-based camera from the script is turned toward whoever speaks', () => {
+    const trio = getFormation('trio_circle');
+    const camera = id => trio.cameras.find(entry => entry.id === id);
+    // Close on the left slot while the front slot speaks → same kind of shot on the front slot.
+    assert.equal(cameraFeaturingSpeaker(trio, camera('between_two_to_left'), 'front').id, 'between_two_to_front');
+    assert.equal(cameraFeaturingSpeaker(trio, camera('orbit_ots_on_right'), 'left').id, 'orbit_ots_on_left');
+    // The speaker only as a blurred shoulder → a shot that features her.
+    assert.equal(cameraFeaturingSpeaker(trio, camera('ots_over_front_to_pair'), 'front').subjectSlot, 'front');
+    // Already on the speaker, a wide, or a pair shot that includes her: unchanged.
+    assert.equal(cameraFeaturingSpeaker(trio, camera('between_two_to_left'), 'left').id, 'between_two_to_left');
+    assert.equal(cameraFeaturingSpeaker(trio, camera('trio_wide'), 'left').id, 'trio_wide');
+    assert.equal(cameraFeaturingSpeaker(trio, camera('ots_over_front_to_pair'), 'left').id, 'ots_over_front_to_pair');
+    // No speaker (narration): unchanged.
+    assert.equal(cameraFeaturingSpeaker(trio, camera('between_two_to_left'), null).id, 'between_two_to_left');
+    // Two actors: close OTS on the other one becomes the speaker's close OTS.
+    const duo = getFormation('duo_face_to_face');
+    const left = duo.cameras.find(entry => entry.id === 'ots_on_left_close');
+    const turned = cameraFeaturingSpeaker(duo, left, duo.slots.find(slot => slot.id !== left.subjectSlot).id);
+    assert.notEqual(turned.subjectSlot, left.subjectSlot);
+    assert.equal(turned.size, left.size);
 });

@@ -18,30 +18,45 @@
 // URL: ?live=<id> or ?data=<folder or URL with live.json>&costume=<costume>&quality=high
 // With neither, the song is fktn-001 on the public R2 copy (gakumas-live/<id>/).
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { ActorView } from './actor-view.js?v=20261112-stage-renderer-v1';
 import { BeatPlayerApp } from './beat-player.js?v=20261202-profile-bytes';
 import { SCENE_IDOLS } from './scene-protocol.js?v=20261111-hkne-motions-v1';
-import { GakumasSceneStage } from './gakumas-scene.js?v=20261201-live-lights-24';
-import { LiveEquipmentRig } from './gakumas-live-equipment.js?v=20261206-mh-vdelta';
+import { GakumasSceneStage } from './gakumas-scene.js?v=20261212-cloud-unlit-v1';
+import { LiveEquipmentRig } from './gakumas-live-equipment.js?v=20261212-lens-v1';
 import { LiveVolumeTimeline } from './gakumas-live-volumes.js?v=20261202-timed-volumes';
-import { LiveMonitorCanvas, attachCanvasEmission, attachCanvasMonitor, attachPrefabCanvasEmission, createCanvasScreenMaterial } from './gakumas-live-monitor.js?v=20261202-prefab-canvas-emission-2';
+import { mountLiveExport } from './gakumas-live-export.js';
+import { LiveMonitorCanvas, attachCanvasEmission, attachCanvasMonitor, attachPrefabCanvasEmission, createCanvasScreenMaterial } from './gakumas-live-monitor.js?v=20261214-export-v1';
 import { LiveDecoTimeline } from './gakumas-live-deco.js?v=20261201-deco-beams-v1';
 import { LivePlanarReflections } from './gakumas-live-reflection.js?v=20261201-planar-lights-v1';
 import { LiveCrowd } from './gakumas-live-crowd.js?v=20261202-crowd-facing-v1';
 import { BokehDepthOfField, dofCurve } from './gakumas-bokeh-dof.js?v=20261206-vldof-jitter';
 import { applyStageMaterialsToProps, averageProbeSH, crowdStageMaterial } from './gakumas-live-stage-materials.js?v=20261202-crowd-hide-audience-only';
-import { LiveEffects } from './gakumas-live-effects.js?v=20261201-effects-v7';
-import { LiveStageLights } from './gakumas-live-lights.js?v=20261206-cookies-mh';
-import { LiveActorShadow } from './gakumas-live-actor-shadow.js?v=20261201-actor-shadow-v2';
-import { LiveActorProps } from './gakumas-live-actor-props.js?v=20261206-mesh-rest';
-import { sceneActorLight, sceneDepthFog, scenePost, sceneSphereFog } from './gakumas-scene-core.js?v=20261201-actor-light-raw';
+import { LiveEffects } from './gakumas-live-effects.js?v=20261212-loop-glow-v1';
+import { LiveStageLights } from './gakumas-live-lights.js?v=20261212-actor-fill-v1';
+import { LiveActorShadow } from './gakumas-live-actor-shadow.js?v=20261213-actor-shadow-no-face-v1';
+import { LiveActorProps } from './gakumas-live-actor-props.js?v=20261212-canvas-emission-v1';
+import { sceneActorLight, sceneDepthFog, scenePost, sceneSphereFog } from './gakumas-scene-core.js?v=20261212-live-shade-v1';
 
-import { resolveLiveData } from './live-remote.js?v=20261202-live-remote';
+import { resolveLiveData, retryingFetch } from './live-remote.js?v=20261211-retry-v2';
 
 const params = new URLSearchParams(location.search);
 const DATA = resolveLiveData(params.get('data') || params.get('live'));
+// three's FileLoader never settles when a download breaks off half-way, so hand it finished bodies.
+window.fetch = retryingFetch(window.fetch.bind(window), {
+    prefix: new URL(DATA, location.href).href,
+    // Some files are tens of MB: show that the download is moving.
+    onProgress: ({ loaded, total }) => {
+        const label = document.getElementById('glStatus');
+        if (total < 2e6 || !label || label.hidden) return;
+        const base = label.textContent.replace(/（[\d.]+ \/ [\d.]+ MB）$/, '');
+        label.textContent = loaded < total ? `${base}（${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB）` : base;
+    },
+});
 const EMBED = params.get('embed') === '1';
 const AUTOPLAY = params.get('autoplay') === '1';
-// ?costume= wins (including Default / Solo1 / outfit:<key>); otherwise live.json's costume.
+// ?costume= wins (including Default / Solo1 / outfit:<key>). Otherwise an actor's
+// own costume wins, then live.json's costume.
 const rawCostumeParam = String(params.get('costume') || '').trim().replace(/^outfit:/i, '');
 let COSTUME = rawCostumeParam || 'Default';
 const HIGH_QUALITY = params.get('quality') === 'high';
@@ -131,22 +146,25 @@ async function loadMotionClip(actor, restHipsY) {
     const times = new Float32Array(frames);
     for (let f = 0; f < frames; f += 1) times[f] = f / live.fps;
     const bakeHipsY = actor.bakeRestHips?.[1] || 0;
-    const scale = restHipsY > 0 && bakeHipsY > 0 ? restHipsY / bakeHipsY : 1;
+    const yScale = restHipsY > 0 && bakeHipsY > 0 ? restHipsY / bakeHipsY : 1;
+    // bakeHipsY is already Hips.y above floor (including the bake rig's foot height),
+    // so yScale matches Unity Avatar.humanScale for both vertical and horizontal travel.
+    const travelScale = yScale;
     // The bake keeps the dance's floor travel in Hips (metres away from the root). Skinned
     // meshes are culled by their bind-pose bounds around the model origin, so the travel
     // moves to the model root instead (travel[], applied per frame) and Hips keeps only
     // its rest X/Z.
-    const restX = -(actor.bakeRestHips?.[0] || 0) * scale;
-    const restZ = (actor.bakeRestHips?.[2] || 0) * scale;
+    const restX = -(actor.bakeRestHips?.[0] || 0) * travelScale;
+    const restZ = (actor.bakeRestHips?.[2] || 0) * travelScale;
     const hips = new Float32Array(frames * 3);
     const travel = new Float32Array(frames * 2);
     const rotations = bones.map(() => new Float32Array(frames * 4));
     for (let f = 0; f < frames; f += 1) {
         const o = f * stride;
-        travel[f * 2] = -data[o] * scale - restX;
-        travel[f * 2 + 1] = data[o + 2] * scale - restZ;
+        travel[f * 2] = -data[o] * travelScale - restX;
+        travel[f * 2 + 1] = data[o + 2] * travelScale - restZ;
         hips[f * 3] = restX;
-        hips[f * 3 + 1] = data[o + 1] * scale;
+        hips[f * 3 + 1] = data[o + 1] * yScale;
         hips[f * 3 + 2] = restZ;
         for (let b = 0; b < bones.length; b += 1) {
             const q = o + 3 + b * 4;
@@ -192,15 +210,21 @@ if (live.format !== 'gakumas-live/1' || !live.actors?.length) {
     throw new Error('unexpected live.json');
 }
 if (!rawCostumeParam && live.costume) COSTUME = live.costume;
+const costumeFor = actor => {
+    if (rawCostumeParam) return COSTUME;
+    const own = String(actor?.costume || '').trim().replace(/^outfit:/i, '');
+    return own || COSTUME;
+};
 const camera = await (await fetch(DATA + live.camera)).json();
 qs('glSeek').max = String(live.duration);
 document.title = `Live ${live.live}`;
 
 status('正在加载偶像模型…');
 await app.customBackgroundsReady?.catch?.(() => {});
-app.elements.script.value = live.actors.map((actor, index) => {
+const preloadActors = live.actors.filter((actor, index) => index === 0 || (!actor.model && actor.idol && NAME_BY_ID[actor.idol]));
+app.elements.script.value = preloadActors.map((actor, index) => {
     const name = NAME_BY_ID[actor.idol] || actor.idol;
-    return `<beat id="gl-${index}" speaker="${name}" costume="${COSTUME}" cue="idle" look="camera" wait="none"><display lang="zh">…</display></beat>`;
+    return `<beat id="gl-${index}" speaker="${name}" costume="${costumeFor(actor)}" cue="idle" look="camera" wait="none"><display lang="zh">…</display></beat>`;
 }).join('\n');
 app.compile();
 let ok = false;
@@ -219,10 +243,31 @@ app.scenePool?.present?.('', null);
 app.applyBackground?.({ background: '' });
 
 const actors = [];
+const usedPlayers = new Set();
 for (const actor of live.actors) {
-    const entry = app.director.entryFor?.(actor.idol, { [actor.idol]: COSTUME }) || app.director.entries.get(actor.idol);
+    if (actor.model) continue;
+    let entry = app.director.entryFor?.(actor.idol, { [actor.idol]: costumeFor(actor) }) || app.director.entries.get(actor.idol);
     if (!entry?.player?.model) continue;
+    if (usedPlayers.has(entry.player)) {
+        const canvas = app.director.stage ? null : app.director.container.ownerDocument.createElement('canvas');
+        const view = new ActorView({ idolId: actor.idol, costume: entry.view?.costume || costumeFor(actor), canvas });
+        if (canvas) app.director.container.append(canvas);
+        const cloneEntry = { view, canvas, player: app.director.createRuntime(canvas), present: false, warmed: false };
+        cloneEntry.player.view = view;
+        cloneEntry.player.resources = app.director.resources;
+        cloneEntry.player.plannedPerformances = app.director.performances?.get(actor.idol);
+        const ready = await cloneEntry.player.ensure(actor.idol, entry.view?.costume || costumeFor(actor)).catch(error => {
+            console.warn('[GakumasLive] duplicate actor load failed', actor.slot, actor.idol, error);
+            return false;
+        });
+        if (!ready || !cloneEntry.player.model) {
+            cloneEntry.player.dispose?.();
+            continue;
+        }
+        entry = cloneEntry;
+    }
     const player = entry.player;
+    usedPlayers.add(player);
     entry.present = true;
     entry.view.show(true);
     player.setPresentationActive?.(true);
@@ -230,32 +275,48 @@ for (const actor of live.actors) {
     player.setCrowdBudget?.({ count: 1, focused: true });
     player.setAttentionTarget?.('none');
     if (player.paused) player.resume();
-    let applyFace = null;
-    if (actor.face) {
-        const response = await fetch(DATA + actor.face);
-        if (!response.ok) throw new Error(`Face clip ${actor.face}: HTTP ${response.status}`);
-        const face = await response.json();
+    const faceState = { clip: null, file: '', model: null, bindings: [] };
+    const collectFaceBindings = (model, face) => {
         const bindings = [];
-        player.model.traverse(mesh => {
+        model?.traverse(mesh => {
             if (!mesh.isMesh || !mesh.morphTargetInfluences) return;
             const dictionary = mesh.morphTargetDictionary || {};
-            for (const [name, values] of Object.entries(face.curves)) {
+            for (const name of Object.keys(dictionary)) {
+                if (!/^(?:b_mouth\.)?mouth_\d+$/i.test(name)) continue;
+                const index = dictionary[name];
+                if (Number.isInteger(index)) mesh.morphTargetInfluences[index] = 0;
+            }
+            for (const [name, values] of Object.entries(face.curves || {})) {
                 const index = dictionary[name] ?? dictionary[name.split('.').pop()];
                 if (index !== undefined) bindings.push({ weights: mesh.morphTargetInfluences, index, values });
             }
         });
-        applyFace = time => {
-            const elapsed = time - face.start;
-            const frame = Math.max(0, (face.clipIn + elapsed * face.speed) * face.fps);
-            for (const { weights, index, values } of bindings) {
-                const position = Math.min(frame, values.length - 1);
-                const i = Math.floor(position);
-                weights[index] = elapsed < 0 || elapsed > face.duration ? 0
-                    : values[i] + (values[Math.ceil(position)] - values[i]) * (position - i);
-            }
-        };
+        return bindings;
+    };
+    const applyFace = time => {
+        const face = faceState.clip;
+        if (!face || !player.model) return;
+        if (faceState.model !== player.model) {
+            faceState.model = player.model;
+            faceState.bindings = collectFaceBindings(player.model, face);
+        }
+        const elapsed = time - face.start;
+        const frame = Math.max(0, (face.clipIn + elapsed * face.speed) * face.fps);
+        const active = elapsed >= 0 && elapsed <= face.duration;
+        for (const { weights, index, values } of faceState.bindings) {
+            const position = Math.min(frame, values.length - 1);
+            const i = Math.floor(position);
+            const next = values[Math.min(values.length - 1, Math.ceil(position))];
+            weights[index] = active ? values[i] + (next - values[i]) * (position - i) : 0;
+        }
+    };
+    if (actor.face) {
+        const response = await fetch(DATA + actor.face);
+        if (!response.ok) throw new Error(`Face clip ${actor.face}: HTTP ${response.status}`);
+        faceState.clip = await response.json();
+        faceState.file = actor.face;
     }
-    actors.push({ data: actor, entry, player, action: null, applyFace });
+    actors.push({ data: actor, entry, player, action: null, applyFace, faceState });
 }
 if (!actors.length) { status('没有可用的偶像。'); throw new Error('no actors'); }
 const host = actors[0];
@@ -276,17 +337,69 @@ let stage = null;
 if (live.stage?.scene) {
     stage = new GakumasSceneStage({ scene: new THREE.Scene(), scale: 12.5 });
     stage.resources = app.scenePool?.resources || null;
-    const loaded = await stage.load(DATA + live.stage.scene, { layout: live.stage.layout || 'overview' }).catch(error => {
-        console.warn('[GakumasLive] stage failed', error);
-        return null;
-    });
+    let loaded = null;
+    for (let attempt = 1; attempt <= 3 && !loaded; attempt += 1) {
+        if (attempt > 1) status(`舞台没下载完整，正在重试（${attempt}/3）…`);
+        loaded = await stage.load(DATA + live.stage.scene, { layout: live.stage.layout || 'overview' }).catch(error => {
+            console.warn('[GakumasLive] stage failed', error);
+            return null;
+        });
+    }
+    if (!loaded && EMBED) {
+        status('舞台没有加载成功。');
+        notifyParent('liveError', { message: '舞台没有加载成功，可能是网络断了。可以重试。' });
+        throw new Error('stage failed');
+    }
     if (loaded) {
         host.player.setStageScene(stage, 'medium', 'center', { layout: live.stage.layout || 'overview' });
+        for (const guest of actors.slice(1)) {
+            if (guest.player !== host.player) guest.player.setMergedHost?.(host.player);
+        }
         sceneRoot = stage.root;
         sceneRoot.updateMatrixWorld(true);
     } else {
         stage = null;
         status('舞台没有加载成功，只播放角色和镜头。');
+    }
+}
+
+// Custom GLB actors (e.g. bdnc backup dancers) live directly inside host's scene
+// so they share the camera, depth buffer, shadows, and post-processing pass.
+const customModelActors = live.actors.filter(actor => actor.model);
+if (customModelActors.length && host.player.model?.parent) {
+    const gltfLoader = new GLTFLoader();
+    const modelScale = host.player.model.scale.x > 0 ? host.player.model.scale.x : 12.5;
+    for (const actor of customModelActors) {
+        try {
+            const gltf = await gltfLoader.loadAsync(DATA + actor.model);
+            const model = gltf.scene;
+            model.name = `gakumas-live-${actor.slot}`;
+            model.scale.setScalar(modelScale);
+            model.traverse(object => {
+                if (!object.isMesh) return;
+                object.frustumCulled = false;
+            });
+            const textureFiles = (actor.textures || []).map(rel => ({
+                name: rel.split('/').pop(),
+                url: DATA + rel,
+            }));
+            if (typeof host.player.applyGakumasToExternalModel === 'function') {
+                await host.player.applyGakumasToExternalModel(model, textureFiles);
+            }
+            host.player.model.parent.add(model);
+            const animationMixer = new THREE.AnimationMixer(model);
+            const shimPlayer = {
+                model,
+                animationMixer,
+                setActorPose({ x = 0, y = 0, z = 0, yaw = 0 } = {}) {
+                    model.position.set(x, y, z);
+                    model.rotation.set(0, THREE.MathUtils.degToRad(yaw), 0);
+                },
+            };
+            actors.push({ data: actor, entry: null, player: shimPlayer, action: null, applyFace: null });
+        } catch (error) {
+            console.warn('[GakumasLive] custom actor model failed', actor.slot, actor.model, error);
+        }
     }
 }
 
@@ -541,8 +654,17 @@ function applyActorShadow(resolved) {
     if (resolved?.activeComponents?.VLActorShadow) actorShadow.setVolume(resolved.stack.VLActorShadow);
     const models = actors.map(actor => actor.player.model).filter(Boolean);
     actorShadow.update(host.player.renderer, host.player.camera, models, stage.root);
+    // The actor shader and the set both receive the timeline's ActorShadowPass.
+    stage.liveActorShadow = resolved?.activeComponents?.VLActorShadow ? actorShadow : null;
 }
 
+// Actor volumes also drive the main light when the stage has no auxiliary lights.
+if (stage) {
+    stage.actorLightTint = 1;
+    stage.actorShadeTint = 1;
+    stage.actorLightPhysical = true;
+    stage.actorLightRaw = true;
+}
 let stageLights = null;
 let headBone = null;
 let hipsBone = null;
@@ -558,12 +680,6 @@ if (stage && live.lights) {
         const patched = stageLights.attach(stage.root);
         host.player.model?.traverse(object => { if (!headBone && object.name === 'Head') headBone = object; });
         host.player.model?.traverse(object => { if (!hipsBone && object.name === 'Hips') hipsBone = object; });
-        // Game-faithful idol light: the volume's main light and shade colours as they are, and
-        // the stage's real-time lights as additional lights (see applySceneActorUniforms).
-        stage.actorLightTint = 1;
-        stage.actorShadeTint = 1;
-        stage.actorLightPhysical = true;
-        stage.actorLightRaw = true;
         qs('glStage').dataset.liveLights = `${stageLights.timeline.length}+${stageLights.equipment.length}:${patched}`;
     } catch (error) {
         console.warn('[GakumasLive] stage lights failed', error);
@@ -583,9 +699,13 @@ function applyStageLights(time) {
     const cameraPoint = camera ? cameraStage.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(stageInverse) : null;
     const hips = hipsBone ? hipsStage.setFromMatrixPosition(hipsBone.matrixWorld).applyMatrix4(stageInverse) : head;
     stageLights.update(stage, time, { head, hips, camera, cameraStage: cameraPoint });
+    const shadowModels = actors.map(actor => actor.player.model).filter(Boolean);
+    stageLights.updateSpotShadow(host.player.renderer, shadowModels, stage.root);
     // The idol is lit by the same real-time lights (additional lights, URP attenuation),
-    // ranked at her hips, times the volume's additiveLightScale.
-    stage.sceneLightEntries = stageLights.actorEntries(hips || head);
+    // ranked at both head and hips, with a slot reserved for the directional key if present.
+    const dirLight = rig?.getDirectionalLight?.();
+    const actorLights = stageLights.actorEntries([hips, head], dirLight ? 7 : 8);
+    stage.sceneLightEntries = dirLight ? [dirLight, ...actorLights] : actorLights;
 }
 
 function renderReflections() {
@@ -618,6 +738,12 @@ function applyVolumes(time) {
     volumeKey = resolved.key;
     const { stack, activeComponents } = resolved;
     const post = scenePost(stack, activeComponents, stage.sidecar?.scene);
+    // Game3DManager's global volume enables GT (Uchimura) tonemapping even when a live's
+    // own volume timeline does not include a Tonemapping override; without it HDR highlights
+    // (> 1.0) hard-clip to flat white/magenta.
+    if (!activeComponents?.Tonemapping && post.grading?.tone) {
+        post.grading.tone.enabled = true;
+    }
     const lightmap = stack.VLLightmapVolume || {};
     if (activeComponents.VLLightmapVolume && lightmap.color) {
         const intensity = Number.isFinite(lightmap.intensity) ? lightmap.intensity : 1;
@@ -631,7 +757,7 @@ function applyVolumes(time) {
     depthFog.enabled = depthFog.enabled && depthFog.density > 0;
     stage.post = post;
     stage.grade = { ...post.grading, fog, depthFog, volumes: resolved.volumes };
-    stage.actorLight = sceneActorLight(stack);
+    stage.actorLight = sceneActorLight(stack, { live: true });
     stage.applyGrade(stage.grade);
     updatePostPass(host.player.postPass, post);
     return resolved;
@@ -641,13 +767,16 @@ for (const [index, actor] of actors.entries()) {
     if (!actor.data.motion) continue;
     status(`正在转换动作 ${index + 1}/${actors.length}…`);
     let restHipsY = 0;
-    actor.player.model.traverse(object => { if (!restHipsY && object.name === 'Hips') restHipsY = object.position.y; });
+    actor.player.model.traverse(object => {
+        if (!restHipsY && object.name === 'Hips') restHipsY = object.position.y;
+    });
     const motion = await loadMotionClip(actor.data, restHipsY);
     actor.travel = motion.travel;
     actor.travelFrames = motion.frames;
+    actor.motionClip = motion.clip;
     actor.action = takeOverMotion(actor.player, motion.clip);
 }
-actors.forEach((actor, index) => actor.entry.view.setOrder?.(index + 1));
+actors.forEach((actor, index) => actor.entry?.view?.setOrder?.(index + 1));
 
 // Microphone / stand from the motion define's prop constraints (actor-props.json).
 let actorProps = null;
@@ -655,7 +784,7 @@ const actorPropTargets = [];
 if (live.actorProps) {
     status('正在加载道具…');
     try {
-        actorProps = await LiveActorProps.load(DATA, live.actorProps);
+        actorProps = await LiveActorProps.load(DATA, live.actorProps, { monitorTexture: monitor?.target?.texture || null });
         host.player.model?.parent?.add(actorProps.group);
         for (const actor of actors) {
             const bones = {};
@@ -676,6 +805,66 @@ if (live.actorProps) {
 // --- Playback ----------------------------------------------------------------------
 const audio = new Audio(DATA + live.audio);
 audio.preload = 'auto';
+const vocals = (Array.isArray(live.vocals) ? live.vocals : []).filter(item => item?.file && item?.idol);
+const vocalSelect = qs('glVocal');
+async function useFaceFile(actor, file) {
+    if (!file || !actor.faceState || actor.faceState.file === file) return;
+    const response = await fetch(DATA + file);
+    if (!response.ok) throw new Error(`Face clip ${file}: HTTP ${response.status}`);
+    actor.faceState.clip = await response.json();
+    actor.faceState.file = file;
+    actor.faceState.model = null;
+    actor.data.face = file;
+}
+async function wearVocal(vocal) {
+    if (!vocal || actors.length !== 1 || !vocal.costume) return;
+    const actor = actors[0];
+    const player = actor.player;
+    if (player.idolId === vocal.idol && player.costumeId === vocal.costume) {
+        await useFaceFile(actor, vocal.face);
+        return;
+    }
+    player.ready = false;
+    player.model?.removeFromParent();
+    player.animationMixer?.stopAllAction();
+    player.model = null;
+    player.animationMixer = null;
+    const ready = await player.ensure(vocal.idol, vocal.costume);
+    if (!ready || !actor.motionClip) return;
+    actor.data.idol = vocal.idol;
+    actor.action = takeOverMotion(player, actor.motionClip);
+    await useFaceFile(actor, vocal.face);
+}
+let changingVocal = false;
+function useVocal(vocal) {
+    if (!vocal) return;
+    const time = audio.currentTime || 0;
+    const paused = audio.paused;
+    const resume = () => {
+        audio.removeEventListener('loadedmetadata', resume);
+        if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(time, Math.max(0, audio.duration - 0.05));
+        if (!paused) audio.play().catch(() => {});
+    };
+    audio.addEventListener('loadedmetadata', resume);
+    audio.src = new URL(vocal.file, new URL(DATA, location.href)).href;
+    changingVocal = vocalSelect.disabled = true;
+    wearVocal(vocal).catch(error => console.warn('[GakumasLive] vocal costume', error))
+        .finally(() => { changingVocal = vocalSelect.disabled = false; });
+}
+if (vocals.length > 1 && vocalSelect) {
+    vocalSelect.hidden = false;
+    const current = vocals.find(item => item.default) || vocals[0];
+    for (const vocal of vocals) {
+        const option = document.createElement('option');
+        option.value = vocal.idol;
+        option.textContent = NAME_BY_ID[vocal.idol] || vocal.idol;
+        option.selected = vocal === current;
+        vocalSelect.append(option);
+    }
+    vocalSelect.addEventListener('change', () => {
+        useVocal(vocals.find(item => item.idol === vocalSelect.value));
+    });
+}
 const seek = qs('glSeek');
 const playButton = qs('glPlay');
 let scrubbing = false;
@@ -740,8 +929,24 @@ void main() {
 // the others, the volume's focalPoint when the vcam has no target).
 const bokehDof = new BokehDepthOfField();
 const focusPoint = new THREE.Vector3();
+const focusOffsetVec = new THREE.Vector3();
 const focusCamera = new THREE.Vector3();
-function applyDepthOfField(resolved, pose) {
+function sampleCutFocusTrack(cut, time) {
+    const track = cut?.focus_track;
+    if (!track?.length) return null;
+    const count = Math.floor(track.length / 3);
+    if (!count) return null;
+    const x = Math.min(Math.max((time - (Number(cut.start) || 0)) * (camera.fps || 60), 0), count - 1);
+    const i = Math.floor(x);
+    const j = Math.min(i + 1, count - 1);
+    const u = x - i;
+    return [
+        track[i * 3] * (1 - u) + track[j * 3] * u,
+        track[i * 3 + 1] * (1 - u) + track[j * 3 + 1] * u,
+        track[i * 3 + 2] * (1 - u) + track[j * 3 + 2] * u,
+    ];
+}
+function applyDepthOfField(resolved, pose, time) {
     const post = host.player.postPass;
     if (!post) return;
     post.bokehDof = bokehDof;
@@ -756,9 +961,17 @@ function applyDepthOfField(resolved, pose) {
     const scale = rootScale.x || 1;
     let focus = Number(dof.focalPoint) || 0;
     let target = null;
-    if (cut.focus_target?.startsWith('VirtualActor') && headBone) {
+    const tracked = sampleCutFocusTrack(cut, time);
+    if ((cut.focus_mode === 'head' || cut.focus_target?.startsWith('VirtualActor')) && headBone) {
         headBone.updateWorldMatrix(true, false);
         target = focusPoint.setFromMatrixPosition(headBone.matrixWorld);
+        const offset = tracked || cut.focus_local_offset;
+        if (offset) {
+            focusOffsetVec.set(-offset[0], offset[1], offset[2]).multiplyScalar(scale).applyQuaternion(rootQuat);
+            target.add(focusOffsetVec);
+        }
+    } else if (tracked) {
+        target = unityPointToStage(tracked[0], tracked[1], tracked[2], focusPoint);
     } else if (cut.focus_position) {
         target = unityPointToStage(cut.focus_position[0], cut.focus_position[1], cut.focus_position[2], focusPoint);
     }
@@ -772,11 +985,14 @@ function applyDepthOfField(resolved, pose) {
     bokehDof.settings = curve ? { dof, ...curve, farDepth: far * scale, unit: scale, focus } : null;
 }
 
-function applyFrame(time, { physicsStep = 0, resetPhysics = false } = {}) {
-    copySceneDepth();
+function applyFrame(time, { physicsStep = 0, resetPhysics = false, warmup = false } = {}) {
+    if (!warmup) copySceneDepth();
     const frame = Math.min(Math.max(Math.round(time * live.fps), 0), live.frames - 1);
     const baseYaw = rootYawDegrees();
     for (const actor of actors) {
+        // Costume swaps drop the model for a moment. Skip that actor instead of
+        // throwing out of the frame loop.
+        if (!actor.player.model) continue;
         if (actor.player.secondaryMotionBound) {
             actor.player.secondaryMotion.restoreBeforeAnimation?.();
         }
@@ -817,9 +1033,11 @@ function applyFrame(time, { physicsStep = 0, resetPhysics = false } = {}) {
                 actor.player.secondaryMotion.update(physicsStep);
             }
         }
+        if (warmup) continue;
         actor.player.facialEffects?.update?.();
         actor.applyFace?.(time);
     }
+    if (warmup) return;
     actorProps?.update(time, actorPropTargets);
     let pose = null;
     for (const actor of actors) {
@@ -829,7 +1047,7 @@ function applyFrame(time, { physicsStep = 0, resetPhysics = false } = {}) {
     applyStageLights(time);
     const resolvedVolumes = applyVolumes(time);
     applyActorShadow(resolvedVolumes);
-    applyDepthOfField(resolvedVolumes, pose);
+    applyDepthOfField(resolvedVolumes, pose, time);
     applyDeco(time);
     effects?.update(time, host.player.camera);
     if (monitor && host.player.renderer) monitor.update(host.player.renderer, time);
@@ -840,12 +1058,13 @@ function applyFrame(time, { physicsStep = 0, resetPhysics = false } = {}) {
     if (!scrubbing) seek.value = String(time);
 }
 
+let exporting = false;
 let lastTickMs = 0;
 let lastAppliedTime = null;
 function tick(now) {
     const dt = lastTickMs > 0 ? Math.min(Math.max((now - lastTickMs) / 1000, 0), 0.05) : 0;
     lastTickMs = now;
-    if (!scrubbing) {
+    if (!exporting && !scrubbing) {
         const time = liveFromAudio(audio.currentTime);
         const jumped = lastAppliedTime === null || Math.abs(time - lastAppliedTime) > 0.25;
         applyFrame(time, { physicsStep: jumped ? 0 : dt, resetPhysics: jumped });
@@ -921,4 +1140,19 @@ status('');
 notifyParent('liveReady', { live: live.live, duration: Number(live.duration) || 0, costume: COSTUME, idol: live.actors[0]?.idol || '' });
 if (AUTOPLAY) void startLivePlayback();
 window.gakumasLive = { bokehDof, live, camera, actors, stage, rig, crowd, effects, volumeTimeline, decoTimeline, monitor, reflections, stageLights, actorShadow, actorProps, audio, applyFrame, cameraAt, liveFromAudio, audioFromLive };
+if (!EMBED) {
+    window.gakumasLive.exportVideo = mountLiveExport({
+        live, audio, audioOffset, stage: sharedStage, monitor, applyFrame,
+        controls: [playButton, seek, vocalSelect],
+        canRender: () => !changingVocal && actors.length > 0 && actors.every(a => a.player.model),
+        setBusy(value) {
+            exporting = value;
+            if (!value) {
+                lastAppliedTime = null;
+                lastTickMs = 0;
+                scrubbing = false;
+            }
+        },
+    });
+}
 requestAnimationFrame(tick);

@@ -14,7 +14,7 @@
 
 const FLAG = { intensity: 0x10, color: 0x20, v0: 0x80, v1: 0x100, v2: 0x200, v3: 0x400 };
 const THRESHOLD = 0.004;
-export const STREAM_STRIDE = 25;
+export const STREAM_STRIDE = 31;
 // Stream layout per fixture (Float32Array, STREAM_STRIDE floats):
 export const S = {
     intensity: 0, r: 1, g: 2, b: 3, a: 4,
@@ -22,8 +22,10 @@ export const S = {
     flareIndex: 9, spotAngle: 10,
     sideThickness: 11, flareScale: 12, rangeLimit: 13, noise: 14,
     specular: 15, realLight: 16, active: 17, v2: 18, v3: 19,
-    // LiveLaser (ConvertLaser / OnApply): beams, length and radius (m), fan angle (deg), u jitter speed.
+    // LiveLaser (ConvertLaser / OnApply): beams, length and radius (m), fan angle (deg), u jitter speed,
+    // plus laserType (0 plane / 1 cone), lightType (0 steady / 1 strobe), on/off/delay times and clip start.
     laserCount: 20, laserLength: 21, laserRadius: 22, laserAngle: 23, laserSpeed: 24,
+    laserType: 25, laserLightType: 26, laserOnTime: 27, laserOffTime: 28, laserDelay: 29, laserStart: 30,
 };
 
 // ---- Unity AnimationCurve ------------------------------------------------------------
@@ -150,10 +152,10 @@ export function clipWeight(clip, time) {
 }
 
 // ---- timeline --------------------------------------------------------------------------
-const ANIM = 28; // per id: flags, owner, intensity, rgba, v0..v3, valueInt(4), valueFloat(4), lightParam(2), laser(5)
+const ANIM = 34; // per id: flags, owner, intensity, rgba, v0..v3, valueInt(4), valueFloat(4), lightParam(2), laser(11)
 const A = { flags: 0, owner: 1, intensity: 2, r: 3, g: 4, b: 5, a: 6, v0: 7, v1: 8, v2: 9, v3: 10,
     vi0: 11, vi1: 12, vi2: 13, vi3: 14, vf0: 15, vf1: 16, vf2: 17, vf3: 18, lp0: 19, lp1: 20,
-    lc: 21, ll: 22, lr: 23, la: 24, ls: 25 };
+    lc: 21, ll: 22, lr: 23, la: 24, ls: 25, lt: 26, llt: 27, lon: 28, loff: 29, ldel: 30, lst: 31 };
 
 export class EquipmentTimeline {
     constructor(data) {
@@ -253,6 +255,12 @@ export class EquipmentTimeline {
                 anim[o + A.lr] += roundToInt(laser.radius * weight);
                 anim[o + A.la] += roundToInt(curveValue(laser.angle, phase(laser.angle)) * weight);
                 anim[o + A.ls] = laser.randomSpeed;
+                anim[o + A.lt] = laser.laserType || 0;
+                anim[o + A.llt] = laser.lightType || 0;
+                anim[o + A.lon] = laser.lightOnTime || 0;
+                anim[o + A.loff] = laser.lightOffTime || 0;
+                anim[o + A.ldel] = laser.lightDelay || 0;
+                anim[o + A.lst] = clip.start || 0;
             }
             const light = clip.light;
             if (main && light) {
@@ -307,6 +315,12 @@ export class EquipmentTimeline {
             stream[s + S.laserRadius] = anim[o + A.lr] * 0.001;
             stream[s + S.laserAngle] = anim[o + A.la];
             stream[s + S.laserSpeed] = anim[o + A.ls];
+            stream[s + S.laserType] = anim[o + A.lt];
+            stream[s + S.laserLightType] = anim[o + A.llt];
+            stream[s + S.laserOnTime] = anim[o + A.lon];
+            stream[s + S.laserOffTime] = anim[o + A.loff];
+            stream[s + S.laserDelay] = anim[o + A.ldel];
+            stream[s + S.laserStart] = anim[o + A.lst];
         });
     }
 }

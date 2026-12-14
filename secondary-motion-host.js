@@ -5,7 +5,7 @@
 // Loaded by secondary-motion-worker.js. It is a plain module so tests can drive
 // it directly, without a Worker.
 import { Bone, Object3D, Quaternion, Scene, Vector3 } from './vendor/three/build/three.module.js';
-import { QUARTZ_HAIR, SecondaryMotion } from './gakumas-secondary-motion.js?v=20261102-krnh-sleeve-gravity-v1';
+import { QUARTZ_HAIR, SecondaryMotion } from './gakumas-secondary-motion.js?v=20261212-hair-sheet-v1';
 import { NODE_STRIDE, OUTPUT_STRIDE, writeNodeTransforms } from './secondary-motion-snapshot.js?v=20261106-physics-worker-v1';
 
 export function buildMirror({ parents, kinds, names, local }) {

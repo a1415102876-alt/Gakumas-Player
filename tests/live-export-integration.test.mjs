@@ -38,9 +38,28 @@ test('local export route muxes validated 1080p60 video with WAV into MP4', { ski
         });
         const ready = await check('/audio.wav');
         assert.equal(ready.status, 204, await ready.text());
+        await ff('-i', audioPath, '-c:a', 'aac', path.join(root, 'audio.m4a'));
+        assert.equal((await check('/audio.m4a')).status, 204);
+        assert.equal((await check('/video.ivf')).status, 400);
         const missing = await check('/missing.wav');
         assert.equal(missing.status, 400);
         assert.match((await missing.json()).error, /WAV/);
+
+        const mux = audioAt => fetch(`http://127.0.0.1:${port}/api/live-export?${new URLSearchParams({ audio: '/audio.m4a', frames: '2', audioAt })}`, {
+            method: 'POST', headers: { Origin: `http://127.0.0.1:${port}`, 'Content-Type': 'application/x-ivf' },
+            body: fs.readFileSync(videoPath),
+        });
+        for (const invalid of ['NaN', 'Infinity', '-901', '1e50']) assert.equal((await mux(invalid)).status, 400);
+        for (const offset of ['0.25', '-0.25']) {
+            const result = await mux(offset);
+            assert.equal(result.status, 200);
+            const decoded = spawnSync(ffmpeg, ['-v', 'error', '-i', 'pipe:0', '-map', '0:a', '-f', 's16le', '-'],
+                { input: Buffer.from(await result.arrayBuffer()), windowsHide: true });
+            assert.equal(decoded.status, 0, decoded.stderr.toString());
+            assert.ok(decoded.stdout.length >= 2048);
+            const samples = new Int16Array(decoded.stdout.buffer, decoded.stdout.byteOffset, 1024);
+            assert.equal(samples.some(x => Math.abs(x) > 500), offset === '0.25');
+        }
 
         const body = fs.createReadStream(videoPath);
         const response = await new Promise((resolve, reject) => {

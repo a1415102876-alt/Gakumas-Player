@@ -2,12 +2,43 @@ import { resolveNpcPortrait } from './beat-npc-portraits.js?v=20261110-hkne-3d-v
 import { isProducerSpeaker } from './dialogue-reveal.js?v=producer-voice-v1';
 import { normalizeIrodoriCaption } from './irodori-tts.js?v=producer-voice-v1';
 import { sceneIdolId, SCENE_IDOLS, STAR_EYE_IDOLS } from './scene-protocol.js?v=20261111-hkne-motions-v1';
-import { BEAT_CUE_ALIASES, BEAT_CUE_IDS, BEAT_BODY_CUE_SPECS, BEAT_EFFECT_ALIASES, BEAT_EFFECT_IDS, BEAT_FACE_ALIASES, BEAT_FACE_IDS, BEAT_KEEP_CUE, BEAT_OVERLAY_CUE_IDS, isBeatMotionFile, resolveBeatCueAlias } from './beat-cues.js?v=beat-action-keep-v1';
-import { normalizeFaceCue, normalizeGestureCue } from './dialogue-intent.js?v=20261026-cue-words-v1';
+import { BEAT_CUE_ALIASES, BEAT_CUE_IDS, BEAT_BODY_CUE_SPECS, BEAT_EFFECT_ALIASES, BEAT_EFFECT_IDS, BEAT_FACE_ALIASES, BEAT_FACE_IDS, BEAT_KEEP_CUE, BEAT_OVERLAY_CUE_IDS, isBeatMotionFile, resolveBeatCueAlias } from './beat-cues.js?v=20261212-seated-posture-v1';
+import { normalizeFaceCue, normalizeGestureCue } from './dialogue-intent.js?v=20261212-seated-posture-v1';
 import { resolveBeatBackgroundAsset } from './beat-background-assets.js?v=20261029-bg-filename-v1';
 import { resolveBeatCostume } from './beat-costumes.js?v=20261123-outfits';
 import { BEAT_CAMERA_PRESETS, BEAT_SHOTS, beatActorId } from './beat-player-core.js?v=20261110-hkne-3d-v1';
 import { BEAT_SFX_SEPARATOR, normalizeBeatAudioName, normalizeBeatBgm, normalizeBeatSoundEffects } from './beat-audio.js';
+import { FORMATION_IDS, listFormations } from './stage-formation.js';
+import { CAMERA_MOTION_IDS } from './stage-camera-motion.js';
+import { locationSpots, matchLocationSpot, sceneFamily } from './stage-location-presets.js?v=20261208-location-spots-v1';
+
+const STAGING_FORMATION_SET = new Set(FORMATION_IDS);
+const STAGING_CAMERA_SET = new Set(listFormations().flatMap(f => f.cameras.map(c => c.id)));
+const STAGING_MOTION_SET = new Set(CAMERA_MOTION_IDS.filter(id => id !== 'glide_cut' && id !== 'whip_pan'));
+const STAGING_CAMERA_TRANSITIONS = Object.freeze({
+    glide_cut: 'glide_cut',
+    glide: 'glide_cut',
+    whip_pan: 'whip_pan',
+    whip: 'whip_pan',
+    hard_cut: 'none',
+    none: 'none',
+});
+const STAGING_RELATIONSHIPS = Object.freeze({
+    talking: 'talking',
+    conversation: 'talking',
+    dialogue: 'talking',
+    each_other: 'talking',
+    address_camera: 'address_camera',
+    camera: 'address_camera',
+    producer: 'address_camera',
+    to_camera: 'address_camera',
+    front_back: 'front_back',
+    depth: 'front_back',
+    one_vs_two: 'one_vs_two',
+    '1v2': 'one_vs_two',
+    '1_vs_2': 'one_vs_two',
+    versus: 'one_vs_two',
+});
 
 const DEFAULT_CUES = BEAT_CUE_IDS;
 const DEFAULT_SHOTS = BEAT_SHOTS;
@@ -25,6 +56,66 @@ const CUE_WORD_ALIASES = Object.freeze({
     疑惑: 'ask',
     困扰: 'talk-concerned',
     为难: 'talk-concerned',
+    坐下001: 'sit-001',
+    坐下1: 'sit-001',
+    坐椅子: 'sit-001',
+    坐椅: 'sit-001',
+    sit_001: 'sit-001',
+    sit001: 'sit-001',
+    'sit-chair': 'sit-001',
+    坐下002: 'sit-002',
+    坐下2: 'sit-002',
+    坐地上: 'sit-002',
+    席地而坐: 'sit-002',
+    sit_002: 'sit-002',
+    sit002: 'sit-002',
+    'sit-floor': 'sit-002',
+    吃东西: 'eat',
+    坐着吃: 'eat',
+    坐着吃东西: 'eat',
+    'eat-sit': 'eat',
+    eat_sit: 'eat',
+    吃东西1: 'eat-001',
+    吃东西01: 'eat-001',
+    吃东西001: 'eat-001',
+    eat_001: 'eat-001',
+    eat001: 'eat-001',
+    吃东西2: 'eat-002',
+    吃东西02: 'eat-002',
+    吃东西002: 'eat-002',
+    eat_002: 'eat-002',
+    eat002: 'eat-002',
+    吃东西3: 'eat-003',
+    吃东西03: 'eat-003',
+    吃东西003: 'eat-003',
+    eat_003: 'eat-003',
+    eat003: 'eat-003',
+    坐着喝: 'drink-sit',
+    坐着喝东西: 'drink-sit',
+    喝东西4: 'drink-sit',
+    喝东西04: 'drink-sit',
+    喝东西004: 'drink-sit',
+    drink_sit: 'drink-sit',
+    'drink-004': 'drink-sit',
+    'nomu-004': 'drink-sit',
+    站起001: 'standup-001',
+    站起1: 'standup-001',
+    起身001: 'standup-001',
+    起身1: 'standup-001',
+    standup_001: 'standup-001',
+    standup001: 'standup-001',
+    'stand-001': 'standup-001',
+    stand_001: 'standup-001',
+    'standup-chair': 'standup-001',
+    站起002: 'standup-002',
+    站起2: 'standup-002',
+    起身002: 'standup-002',
+    起身2: 'standup-002',
+    standup_002: 'standup-002',
+    standup002: 'standup-002',
+    'stand-002': 'standup-002',
+    stand_002: 'standup-002',
+    'standup-floor': 'standup-002',
 });
 const FACE_WORD_ALIASES = Object.freeze({
     高兴: 'happy',
@@ -76,7 +167,8 @@ export function normalizeBeatShot(value) {
 function resolveCueWord(value) {
     const raw = String(value || '').trim();
     if (!raw) return '';
-    return normalizeGestureCue(raw) || CUE_WORD_ALIASES[raw] || raw.toLowerCase();
+    const lower = raw.toLowerCase();
+    return CUE_WORD_ALIASES[raw] || CUE_WORD_ALIASES[lower] || normalizeGestureCue(raw) || lower;
 }
 
 function resolveFaceWord(value) {
@@ -228,6 +320,8 @@ export function parseBeatScript(source, options = {}) {
     let previousShot = 'keep';
     let previousBackground = '';
     let previousBackgroundAsset = null;
+    let previousSpot = '';
+    let previousSpotFamily = '';
     const costumeByActor = new Map();
     for (const [actor, value] of Object.entries(options.defaultCostumes || {})) {
         const idolId = sceneIdolId(actor) || (actor === 'kotone' ? 'fktn' : actor);
@@ -359,13 +453,34 @@ export function parseBeatScript(source, options = {}) {
         }
 
         let camera = canonToken(attributes.camera, CAMERA_WORDS);
-        if (camera && !cameraPresets.has(camera)) {
+        let stagingCamera = '';
+        if (camera && STAGING_CAMERA_SET.has(camera)) {
+            stagingCamera = camera;
+            camera = '';
+        } else if (camera && !cameraPresets.has(camera)) {
             addError(errors, 'unknown-camera', '未知 camera 景别：' + camera + '，已忽略。', openIndex, beatId);
             camera = '';
         }
-        if (attributes['camera-motion'] || attributes['camera-ease'] || attributes['camera-duration']) {
-            addError(errors, 'deprecated-camera-motion', 'camera-motion/camera-ease/camera-duration 已停用；camera 直接作用于 2D 和 3D 景别。', openIndex, beatId);
+
+        const rawFormation = String(attributes.formation || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+        let formation = '';
+        if (rawFormation) {
+            if (STAGING_FORMATION_SET.has(rawFormation)) formation = rawFormation;
+            else addError(errors, 'unknown-formation', `未知站位阵型：${rawFormation}，已交给导演自动选择。`, openIndex, beatId);
         }
+
+        const rawRelationship = String(attributes.relationship || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+        const relationship = rawRelationship ? (STAGING_RELATIONSHIPS[rawRelationship] || '') : '';
+
+        const rawMotion = String(attributes['camera-motion'] || attributes.motion || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+        let cameraMotion = '';
+        if (rawMotion) {
+            if (STAGING_MOTION_SET.has(rawMotion)) cameraMotion = rawMotion;
+            else addError(errors, 'unknown-camera-motion', `未知运镜预设：${rawMotion}，已忽略。`, openIndex, beatId);
+        }
+
+        const rawCamTransition = String(attributes['camera-transition'] || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+        let cameraTransition = rawCamTransition ? (STAGING_CAMERA_TRANSITIONS[rawCamTransition] || '') : '';
 
         const requestedLook = String(attributes.look || previousLook || 'auto').trim();
         const look = ['producer', '制作人'].includes(requestedLook.toLowerCase()) ? 'camera' : requestedLook;
@@ -393,14 +508,31 @@ export function parseBeatScript(source, options = {}) {
             }
         }
         const background = previousBackground;
+        // Map preset spot (stage-location-presets.js), kept while the scene stays on one map.
+        const spotFamily = sceneFamily(background);
+        if (spotFamily !== previousSpotFamily) {
+            previousSpot = '';
+            previousSpotFamily = spotFamily;
+        }
+        const requestedSpot = String(attributes.spot || '').trim();
+        if (requestedSpot && spotFamily) {
+            const matchedSpot = matchLocationSpot(background, requestedSpot);
+            if (matchedSpot) previousSpot = matchedSpot.spot;
+            else if (locationSpots(background).length > 1) {
+                addError(errors, 'unknown-spot', `未知站位点：${requestedSpot}，已沿用当前站位点。`, openIndex, beatId);
+            }
+        }
         let wait = attributes.wait || 'text';
         if (!waits.has(wait)) {
             addError(errors, 'unknown-wait', `未知等待方式：${wait}，已回退到 text。`, openIndex, beatId);
             wait = 'text';
         }
         const requestedTransition = String(attributes.transition || '').trim();
-        const transition = BEAT_TRANSITIONS[requestedTransition] || BEAT_TRANSITIONS[requestedTransition.toLowerCase()] || '';
-        if (requestedTransition && !transition) {
+        const transitionKey = requestedTransition.toLowerCase().replace(/[\s-]+/g, '_');
+        let transition = BEAT_TRANSITIONS[requestedTransition] || BEAT_TRANSITIONS[requestedTransition.toLowerCase()] || '';
+        if (!transition && STAGING_CAMERA_TRANSITIONS[transitionKey] && STAGING_CAMERA_TRANSITIONS[transitionKey] !== 'none') {
+            cameraTransition = STAGING_CAMERA_TRANSITIONS[transitionKey];
+        } else if (requestedTransition && !transition) {
             addError(errors, 'unknown-transition', `未知转场：${requestedTransition}，已忽略。`, openIndex, beatId);
         }
 
@@ -431,6 +563,12 @@ export function parseBeatScript(source, options = {}) {
         if (previousBackgroundAsset) beat.backgroundAsset = previousBackgroundAsset;
         if (position) beat.position = position;
         if (camera) beat.camera = camera;
+        if (stagingCamera) beat.stagingCamera = stagingCamera;
+        if (formation) beat.formation = formation;
+        if (previousSpot) beat.spot = previousSpot;
+        if (relationship) beat.relationship = relationship;
+        if (cameraMotion) beat.cameraMotion = cameraMotion;
+        if (cameraTransition && cameraTransition !== 'none') beat.cameraTransition = cameraTransition;
         const cameraPose = parseCameraPose(attributes['camera-pose']);
         if (String(attributes['camera-pose'] || '').trim() && !cameraPose) {
             addError(errors, 'invalid-camera-pose', 'camera-pose 需要 x,y,z,水平角,俯仰角 五个数字，已忽略。', openIndex, beatId);
@@ -685,13 +823,29 @@ function resolveActorId(value, nameMap) {
     return sceneIdolId(raw) || (entry ? sceneIdolId(entry[1]) || entry[0] : raw);
 }
 
+function isSceneSegmentBoundary(previousBeat, beat) {
+    if (!previousBeat || !beat) return false;
+    if (beat.transition === 'clock') return true;
+    if (!beat.backgroundExplicit) return false;
+    const prevBg = String(previousBeat.background || '').trim();
+    const nextBg = String(beat.background || '').trim();
+    return Boolean(prevBg && nextBg && prevBg !== nextBg);
+}
+
 /**
  * Convert parsed beats into the slide shape consumed by SceneDirector. The
  * player keeps dialogue and presentation intent separate: action cues are
  * played when the current beat is spoken, while these slides establish cast,
  * placement, and attention targets.
+ *
+ * When `preenterSceneCast` is true, each continuous scene segment pre-enters
+ * its full cast (up to 3 actors) before the first beat of that segment and
+ * exits actors who are no longer in the next segment. This prevents multi-actor
+ * staging from starting in a 1-actor formation and jumping 1 -> 2 -> 3 as each
+ * character speaks their first line.
  */
-export function buildStageSlides(beats, nameMap = {}) {
+export function buildStageSlides(beats, nameMap = {}, { preenterSceneCast = false } = {}) {
+    const list = Array.isArray(beats) ? beats : [];
     const slides = [];
     const beatIndexes = [];
     const entered = new Set();
@@ -717,7 +871,57 @@ export function buildStageSlides(beats, nameMap = {}) {
         }
     };
 
-    for (const beat of Array.isArray(beats) ? beats : []) {
+    const segmentStarts = new Map();
+    if (preenterSceneCast && list.length) {
+        let start = 0;
+        const collectSegment = (from, to) => {
+            const cast = [];
+            const firstPos = new Map();
+            const addCast = (id, pos) => {
+                if (!id) return;
+                if (!cast.includes(id)) cast.push(id);
+                if (pos && !firstPos.has(id)) firstPos.set(id, pos);
+            };
+            for (let idx = from; idx < to; idx++) {
+                const b = list[idx];
+                const name = nameMap[b.speaker] || b.speaker || '';
+                const id = sceneIdolId(name);
+                if (!id) continue;
+                const interactionTarget = ['pinch', 'pinch-receive', 'shake', 'shake-receive'].includes(String(b.cue || '').toLowerCase())
+                    ? targetId(b.look)
+                    : '';
+                if (interactionTarget && interactionTarget !== id && Object.values(SCENE_IDOLS).includes(interactionTarget)) {
+                    addCast(interactionTarget, b.position || '');
+                }
+                addCast(id, b.position || '');
+            }
+            segmentStarts.set(from, { cast, firstPos });
+        };
+        for (let idx = 1; idx < list.length; idx++) {
+            if (isSceneSegmentBoundary(list[idx - 1], list[idx])) {
+                collectSegment(start, idx);
+                start = idx;
+            }
+        }
+        collectSegment(start, list.length);
+    }
+
+    for (let idx = 0; idx < list.length; idx++) {
+        const beat = list[idx];
+        if (segmentStarts.has(idx)) {
+            const { cast, firstPos } = segmentStarts.get(idx);
+            const castSet = new Set(cast);
+            for (const existingId of [...entered]) {
+                if (!castSet.has(existingId)) {
+                    entered.delete(existingId);
+                    positionByActor.delete(existingId);
+                    slides.push({ type: 'stage', action: 'exit', idolId: existingId, speaker: '', text: '' });
+                }
+            }
+            for (const id of cast.slice(0, 3)) {
+                ensureActor(id, firstPos.get(id) || '');
+            }
+        }
         const speakerName = nameMap[beat.speaker] || beat.speaker || '';
         // A Beat may be spoken by a non-idol (for example producer). Keep the
         // dialogue slide and label, but only idols create stage actors.

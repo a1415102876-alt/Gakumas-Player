@@ -149,6 +149,8 @@ def live_bundles(manifest: Manifest, live: str) -> dict:
     stage = stages[0]
     face = f"mdl_chr_{idol}-base-0000_face"
     names = set(manifest.closure([main])) | set(manifest.closure([stage]))
+    if any(name.startswith("mot_live_chr_bdnc_") for name in names):
+        names |= set(manifest.closure([n for n in ("mdl_chr_bdnc-cstm-0000_body", "mdl_chr_bdnc-cstm-0000_face") if n in manifest.by_name]))
     names |= {name for name in (face, BASELINE_BUNDLE) if name in manifest.by_name}
     return {"main": main, "idol": idol, "stage": stage, "stages": stages, "face": face, "names": sorted(names)}
 

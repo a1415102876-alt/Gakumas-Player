@@ -1,16 +1,20 @@
 import { beatVoiceFingerprint, canExportBeatVoice, getExportedBeatVoice, listBeatJobs, listExportedBeatVoices, loadBeatJob, normalizeBeatJobName, saveBeatJob, synthesizeBeatVoice, writeExportedBeatVoice } from './beat-local-jobs.js';
 import { actorPoseFromObject, cameraPoseFromObject } from './scene-free-look.js?v=20261102-actor-pose-v1';
-import { BeatPlayerApp } from './beat-player.js?v=20261202-profile-bytes';
+import { BeatPlayerApp } from './beat-player.js?v=20261214-editor-player-v1';
 import { beatBackgroundLabel } from './beat-background-labels.js';
 import { BEAT_BGM_STOP, loadBeatAudioCatalog } from './beat-audio.js';
 import { BEAT_BACKGROUND_NAMES } from './beat-backgrounds.js?v=20261017-browser-cache-v1';
 import { BEAT_SCENE_ASSETS } from './beat-scene-assets.js?v=20261027-scene-library-v1';
-import { BEAT_CUES, BEAT_EFFECTS, BEAT_FACES, BEAT_OVERLAYS, BEAT_POSITIONS, BEAT_SHOTS, BEAT_CAMERA_PRESETS, BEAT_SPEAKER_NAMES, beatActorId } from './beat-player-core.js?v=beat-action-keep-v1';
-import { BEAT_BODY_CUE_SPECS, BEAT_CUE_ALIASES, BEAT_KEEP_CUE, beatMotionFileKey, isBeatMotionFile, isBeatPairedCue } from './beat-cues.js?v=beat-action-keep-v1';
+import { BEAT_CUES, BEAT_EFFECTS, BEAT_FACES, BEAT_OVERLAYS, BEAT_POSITIONS, BEAT_SHOTS, BEAT_CAMERA_PRESETS, BEAT_SPEAKER_NAMES, beatActorId } from './beat-player-core.js?v=20261214-editor-player-v1';
+import { BEAT_BODY_CUE_SPECS, BEAT_CUE_ALIASES, BEAT_KEEP_CUE, beatMotionFileKey, isBeatMotionFile, isBeatPairedCue } from './beat-cues.js?v=20261212-seated-posture-v1';
 import { MOTION_BUCKETS } from './core.js?v=20261011-stage-cue-rules-v4';
-import { createEditorBeat, cloneEditorBeat, editorPlaybackEntries, moveBeat, parseBeatEditorSource, serializeBeatEditorScript, updateBeat, validateEditorDocument } from './beat-editor-model.js?v=pr-merge-20261122';
+import { createEditorBeat, cloneEditorBeat, editorPlaybackEntries, moveBeat, parseBeatEditorSource, serializeBeatEditorScript, updateBeat, validateEditorDocument } from './beat-editor-model.js?v=20261214-editor-player-v1';
 import { createActorPoseGizmo } from './beat-actor-gizmo.js?v=20261103-actor-gizmo-v1';
 import { deleteCustomBackgroundItem, listCustomBackgrounds, prepareCustomBackgroundFile, saveCustomBackgroundItem } from './custom-background.js?v=20261112-custom-background-v3';
+import { FORMATION_IDS } from './stage-formation.js';
+import { CAMERA_MOTION_IDS } from './stage-camera-motion.js';
+import { locationSpots, sceneFamily } from './stage-location-presets.js?v=20261208-location-spots-v1';
+import { OUTFIT_GROUPS, OUTFIT_SHOP_ITEMS } from './sandbox/sandbox-shop-outfits.js?v=20261202-all-outfits-v1';
 
 const qs = (id) => document.getElementById(id);
 const unique = (values) => [...new Set((values || []).map(value => String(value ?? '').trim()).filter(Boolean))];
@@ -337,6 +341,90 @@ async function loadMotionCatalog() {
     }
 }
 
+const STAGING_RELATIONSHIP_OPTIONS = Object.freeze([
+    ['', '默认'],
+    ['talking', '面对面交谈 talking'],
+    ['address_camera', '面向制作人/镜头 address_camera'],
+    ['front_back', '前后纵深 front_back'],
+    ['one_vs_two', '一对二 one_vs_two'],
+]);
+const STAGING_TRANSITION_OPTIONS = Object.freeze([
+    ['', '默认'],
+    ['glide_cut', '平滑滑切 glide_cut'],
+    ['whip_pan', '快速甩镜 whip_pan'],
+    ['none', '直接硬切 none'],
+]);
+const OUTFIT_GROUP_LABEL = new Map(OUTFIT_GROUPS.map(g => [g.id, g.label]));
+
+function populatePairs(select, pairs) {
+    if (!select) return;
+    select.replaceChildren(...pairs.map(([val, text]) => new Option(text, val)));
+}
+
+function effectiveBackgroundForIndex(index) {
+    for (let i = index; i >= 0; i -= 1) {
+        const bg = String(state.document.beats[i]?.background || '').trim();
+        if (bg && bg.toLowerCase() !== 'none') return bg;
+    }
+    return '';
+}
+
+function renderCostumeOptions(beat) {
+    const select = qs('beatEditorCostumeSelect');
+    if (!select) return;
+    const speakerName = BEAT_SPEAKER_NAMES[beat?.speaker] || beat?.speaker || '';
+    const actorId = beatActorId(beat?.speaker);
+    const items = speakerName ? OUTFIT_SHOP_ITEMS.filter(item => item.idols?.includes(speakerName)) : [];
+    select.replaceChildren(new Option('（沿用 / 默认服装）', ''));
+    const seen = new Set(['']);
+    const pushOpt = (label, value, parent = select) => {
+        const clean = String(value || '').replace(/^outfit:/i, '').trim();
+        if (!clean || seen.has(clean)) return;
+        seen.add(clean);
+        parent.append(new Option(label, clean));
+    };
+    if (actorId === 'hkne') {
+        pushOpt('默认 Default', 'Default');
+        pushOpt('温泉服 Onsen', 'Onsen');
+    } else if (items.length) {
+        const byGroup = new Map();
+        for (const item of items) {
+            const g = item.group || 'other';
+            if (!byGroup.has(g)) byGroup.set(g, []);
+            byGroup.get(g).push(item);
+        }
+        for (const [groupId, groupItems] of byGroup.entries()) {
+            const group = document.createElement('optgroup');
+            group.label = OUTFIT_GROUP_LABEL.get(groupId) || groupId;
+            for (const item of groupItems) pushOpt(item.name, item.costume, group);
+            if (group.children.length) select.append(group);
+        }
+    } else if (actorId) {
+        pushOpt('默认 Default', 'Default');
+        pushOpt('演出服 Solo1', 'Solo1');
+    }
+    const current = String(beat?.costume || '').replace(/^outfit:/i, '').trim();
+    if (current && !seen.has(current)) select.append(new Option(`自定义：${current}`, current));
+    select.value = current;
+    select.disabled = !actorId;
+}
+
+function renderSpotOptions(beat) {
+    const select = qs('beatEditorSpot');
+    if (!select) return;
+    const bg = effectiveBackgroundForIndex(state.selectedIndex);
+    const family = bg ? sceneFamily(bg) : '';
+    const spots = family ? locationSpots(family) : [];
+    select.replaceChildren(new Option('默认点位', ''));
+    for (const spot of spots) {
+        const label = spot.label ? `${spot.label} (${spot.id})` : spot.id;
+        select.append(new Option(label, spot.id));
+    }
+    const current = String(beat?.spot || '').trim();
+    if (current && !spots.some(s => s.id === current)) select.append(new Option(current, current));
+    select.value = current;
+}
+
 function setupFields() {
     populateSelect(qs('beatEditorSpeakerField'), options.speaker);
     populateSelect(qs('beatEditorCue'), options.cue);
@@ -346,9 +434,16 @@ function setupFields() {
     populateSelect(qs('beatEditorLook'), options.look, true);
     populateSelect(qs('beatEditorShot'), options.shot);
     populateSelect(qs('beatEditorCamera'), options.camera, true);
+    populatePairs(qs('beatEditorFormation'), [['', '默认'], ...FORMATION_IDS.map(id => [id, id])]);
+    populatePairs(qs('beatEditorRelationship'), STAGING_RELATIONSHIP_OPTIONS);
+    populatePairs(qs('beatEditorCameraMotion'), [['', '默认（无）'], ...CAMERA_MOTION_IDS.filter(id => id !== 'glide_cut' && id !== 'whip_pan').map(id => [id, id])]);
+    populatePairs(qs('beatEditorCameraTransition'), STAGING_TRANSITION_OPTIONS);
     populateToggleGroup(qs('beatEditorOverlays'), options.overlay);
     populateToggleGroup(qs('beatEditorEffects'), options.effects);
     populateSelect(qs('beatEditorWait'), options.wait);
+    qs('beatEditorCostumeSelect')?.addEventListener('change', (e) => {
+        mutate({ costume: e.target.value });
+    });
 }
 
 function populateToggleGroup(group, values) {
@@ -446,9 +541,11 @@ function renderProperties() {
     const beat = state.document.beats[state.selectedIndex];
     const name = qs('beatEditorSelection'); if (name) name.textContent = beat ? `#${state.selectedIndex + 1}` : '—';
     if (!beat) return;
-    const map = { beatEditorId: beat.id, beatEditorSpeakerField: beat.speaker, beatEditorCue: beat.cue, beatEditorFace: isBeatMotionFile(beat.face) ? '' : beat.face, beatEditorPosition: beat.position, beatEditorLook: beat.look, beatEditorShot: beat.shot, beatEditorCostume: beat.costume, beatEditorCamera: beat.camera, beatEditorOverlays: beat.overlay, beatEditorEffects: beat.effects, beatEditorWait: beat.wait, beatEditorTransition: beat.transition, beatEditorTextField: beat.text, beatEditorTts: beat.ttsText, beatEditorIrodoriCaption: beat.irodoriCaption };
+    const map = { beatEditorId: beat.id, beatEditorSpeakerField: beat.speaker, beatEditorCue: beat.cue, beatEditorFace: isBeatMotionFile(beat.face) ? '' : beat.face, beatEditorPosition: beat.position, beatEditorLook: beat.look, beatEditorShot: beat.shot, beatEditorCostume: beat.costume, beatEditorCamera: beat.camera, beatEditorFormation: beat.formation, beatEditorRelationship: beat.relationship, beatEditorCameraMotion: beat.cameraMotion, beatEditorCameraTransition: beat.cameraTransition, beatEditorOverlays: beat.overlay, beatEditorEffects: beat.effects, beatEditorWait: beat.wait, beatEditorTransition: beat.transition, beatEditorTextField: beat.text, beatEditorTts: beat.ttsText, beatEditorIrodoriCaption: beat.irodoriCaption };
     Object.entries(map).forEach(([id, value]) => setField(qs(id), value));
     renderBackgroundField(beat.background);
+    renderCostumeOptions(beat);
+    renderSpotOptions(beat);
     const holdsAction = beat.cue === BEAT_KEEP_CUE && Boolean(beatActorId(beat.speaker));
     qs('beatEditorFace').disabled = holdsAction;
     qs('beatEditorFaceFile').disabled = holdsAction;

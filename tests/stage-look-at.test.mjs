@@ -1,152 +1,140 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+
 import {
     BODY_PITCH_FOLLOW_DEGREES,
     BODY_YAW_FOLLOW_DEGREES,
+    CHEST_PITCH_LIMIT_DEGREES,
+    CHEST_YAW_LIMIT_DEGREES,
     EYE_PITCH_COMFORT_DEGREES,
     EYE_YAW_COMFORT_DEGREES,
     HEAD_PITCH_LIMIT_DEGREES,
     HEAD_YAW_LIMIT_DEGREES,
     LOOK_AT_COMFORT,
+    LOOK_AT_TAU,
+    NECK_PITCH_LIMIT_DEGREES,
+    NECK_YAW_LIMIT_DEGREES,
+    createLookAtState,
     lookDirection,
     solveLayeredLookAt,
+    stepLookAtState,
     wrapDegrees,
 } from '../stage-look-at.js';
 
-function assertClose(actual, expected, epsilon = 1e-6) {
-    assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} is not within ${epsilon} of ${expected}`);
+function assertClose(actual, expected, tolerance = 1e-6) {
+    assert.ok(
+        Math.abs(actual - expected) <= tolerance,
+        `expected ${expected} ± ${tolerance}, got ${actual}`,
+    );
 }
 
-test('comfort constants are the tunable ranges the solver reads', () => {
+test('anatomical comfort constants are exposed and tunable', () => {
     assert.equal(LOOK_AT_COMFORT.eyeYawDegrees, EYE_YAW_COMFORT_DEGREES);
     assert.equal(LOOK_AT_COMFORT.eyePitchDegrees, EYE_PITCH_COMFORT_DEGREES);
     assert.equal(LOOK_AT_COMFORT.headYawDegrees, HEAD_YAW_LIMIT_DEGREES);
     assert.equal(LOOK_AT_COMFORT.headPitchDegrees, HEAD_PITCH_LIMIT_DEGREES);
+    assert.equal(LOOK_AT_COMFORT.neckYawDegrees, NECK_YAW_LIMIT_DEGREES);
+    assert.equal(LOOK_AT_COMFORT.neckPitchDegrees, NECK_PITCH_LIMIT_DEGREES);
+    assert.equal(LOOK_AT_COMFORT.chestYawDegrees, CHEST_YAW_LIMIT_DEGREES);
+    assert.equal(LOOK_AT_COMFORT.chestPitchDegrees, CHEST_PITCH_LIMIT_DEGREES);
     assert.equal(LOOK_AT_COMFORT.bodyYawDegrees, BODY_YAW_FOLLOW_DEGREES);
     assert.equal(LOOK_AT_COMFORT.bodyPitchDegrees, BODY_PITCH_FOLLOW_DEGREES);
-    assert.equal(EYE_YAW_COMFORT_DEGREES, 12);
-    assert.equal(EYE_PITCH_COMFORT_DEGREES, 8);
-    assert.equal(HEAD_YAW_LIMIT_DEGREES, 40);
-    assert.equal(HEAD_PITCH_LIMIT_DEGREES, 24);
-    assert.equal(BODY_YAW_FOLLOW_DEGREES, 10);
-    assert.equal(BODY_PITCH_FOLLOW_DEGREES, 4);
 });
 
-test('a target inside the eye comfort range moves the eyes only', () => {
-    const solved = solveLayeredLookAt({ targetYaw: 5, targetPitch: -3 });
-    assert.equal(solved.units, 'deg');
-    assert.deepEqual(solved.yaw, { eye: 5, head: 0, body: 0, total: 5 });
-    assert.deepEqual(solved.pitch, { eye: -3, head: 0, body: 0, total: -3 });
-    assert.equal(solved.clamped, false);
-
-    const edge = solveLayeredLookAt({ targetYaw: EYE_YAW_COMFORT_DEGREES, targetPitch: EYE_PITCH_COMFORT_DEGREES });
-    assert.deepEqual(edge.yaw, { eye: 12, head: 0, body: 0, total: 12 });
-    assert.deepEqual(edge.pitch, { eye: 8, head: 0, body: 0, total: 8 });
-    assert.equal(edge.clamped, false);
+test('small and medium turns recruit chest, neck, head, and eyes simultaneously with zero error', () => {
+    const result = solveLayeredLookAt({ facingYaw: 0, targetYaw: 35, targetPitch: 10 });
+    assert.equal(result.clamped, false);
+    assert.equal(result.behind, false);
+    assert.ok(result.yaw.chest > 0 && result.yaw.chest <= CHEST_YAW_LIMIT_DEGREES);
+    assert.ok(result.yaw.neck > 0 && result.yaw.neck <= NECK_YAW_LIMIT_DEGREES);
+    assert.ok(result.yaw.head > 0 && result.yaw.head <= HEAD_YAW_LIMIT_DEGREES);
+    assert.ok(result.yaw.eye > 0 && result.yaw.eye <= EYE_YAW_COMFORT_DEGREES);
+    assert.equal(result.yaw.body, 0);
+    assertClose(result.yaw.total, 35);
+    assertClose(result.pitch.total, 10);
 });
 
-test('past the eye range, the head brings the eyes back to the comfort boundary', () => {
-    const solved = solveLayeredLookAt({ targetYaw: 25, targetPitch: 0 });
-    assert.deepEqual(solved.yaw, { eye: 12, head: 13, body: 0, total: 25 });
-    assert.deepEqual(solved.pitch, { eye: 0, head: 0, body: 0, total: 0 });
-    assert.equal(solved.clamped, false);
-
-    const negative = solveLayeredLookAt({ targetYaw: -(EYE_YAW_COMFORT_DEGREES + 5) });
-    assert.deepEqual(negative.yaw, { eye: -12, head: -5, body: 0, total: -17 });
-    assert.equal(negative.yaw.body, 0);
-
-    const headEdge = solveLayeredLookAt({ targetYaw: EYE_YAW_COMFORT_DEGREES + HEAD_YAW_LIMIT_DEGREES });
-    assert.deepEqual(headEdge.yaw, { eye: 12, head: 40, body: 0, total: 52 });
-    assert.equal(headEdge.clamped, false);
+test('negative angles mirror symmetrically across all 5 layers', () => {
+    const pos = solveLayeredLookAt({ facingYaw: 0, targetYaw: 42, targetPitch: 14 });
+    const neg = solveLayeredLookAt({ facingYaw: 0, targetYaw: -42, targetPitch: -14 });
+    for (const layer of ['eye', 'head', 'neck', 'chest', 'body', 'total']) {
+        assertClose(neg.yaw[layer], -pos.yaw[layer]);
+        assertClose(neg.pitch[layer], -pos.pitch[layer]);
+    }
 });
 
-test('the body follows only after the head reaches its limit', () => {
-    const solved = solveLayeredLookAt({
-        targetYaw: EYE_YAW_COMFORT_DEGREES + HEAD_YAW_LIMIT_DEGREES + 6,
+test('body root follow engages only after upper body (eye+head+neck+chest) is exhausted', () => {
+    const upperMax = EYE_YAW_COMFORT_DEGREES + HEAD_YAW_LIMIT_DEGREES + NECK_YAW_LIMIT_DEGREES + CHEST_YAW_LIMIT_DEGREES;
+    const atEdge = solveLayeredLookAt({ facingYaw: 0, targetYaw: upperMax });
+    assert.equal(atEdge.yaw.body, 0);
+    assert.equal(atEdge.clamped, false);
+    assertClose(atEdge.yaw.total, upperMax);
+
+    const pastEdge = solveLayeredLookAt({ facingYaw: 0, targetYaw: upperMax + 6 });
+    assertClose(pastEdge.yaw.body, 6);
+    assert.equal(pastEdge.clamped, false);
+    assertClose(pastEdge.yaw.total, upperMax + 6);
+
+    const clamped = solveLayeredLookAt({ facingYaw: 0, targetYaw: upperMax + BODY_YAW_FOLLOW_DEGREES + 20 });
+    assertClose(clamped.yaw.body, BODY_YAW_FOLLOW_DEGREES);
+    assert.equal(clamped.clamped, true);
+    assertClose(clamped.yaw.total, upperMax + BODY_YAW_FOLLOW_DEGREES);
+});
+
+test('targets directly behind the actor softly relax gaze instead of straining backward', () => {
+    const behind = solveLayeredLookAt({ facingYaw: 0, targetYaw: 165 });
+    assert.equal(behind.behind, true);
+    assert.equal(behind.clamped, true);
+    assert.equal(behind.yaw.total, 0);
+    assert.equal(behind.yaw.head, 0);
+    assert.equal(behind.yaw.eye, 0);
+});
+
+test('world target direction and facing wrap cleanly across +-180 deg', () => {
+    assertClose(wrapDegrees(190), -170);
+    assertClose(wrapDegrees(-190), 170);
+    const dir = lookDirection({ x: 0, y: 1.4, z: 0 }, { x: 1, y: 1.4, z: 1 });
+    assertClose(dir.yaw, 45);
+    assertClose(dir.pitch, 0);
+
+    const result = solveLayeredLookAt({
+        origin: { x: 0, y: 1.4, z: 0 },
+        facingYaw: 170,
+        target: { x: -1, y: 1.4, z: -1 }, // -135 deg -> +55 deg from 170
     });
-    assert.deepEqual(solved.yaw, { eye: 12, head: 40, body: 6, total: 58 });
-    assert.equal(solved.clamped, false);
-    assert.ok(solved.yaw.body <= BODY_YAW_FOLLOW_DEGREES);
-
-    const full = solveLayeredLookAt({
-        targetYaw: EYE_YAW_COMFORT_DEGREES + HEAD_YAW_LIMIT_DEGREES + BODY_YAW_FOLLOW_DEGREES,
-    });
-    assert.deepEqual(full.yaw, { eye: 12, head: 40, body: 10, total: 62 });
-    assert.equal(full.clamped, false);
-
-    const past = solveLayeredLookAt({ targetYaw: 80 });
-    assert.deepEqual(past.yaw, { eye: 12, head: 40, body: 10, total: 62 });
-    assert.equal(past.clamped, true);
-    assert.equal(past.desired.yaw, 80);
-    assert.ok(Math.abs(past.yaw.eye) <= EYE_YAW_COMFORT_DEGREES);
-    assert.ok(Math.abs(past.yaw.head) <= HEAD_YAW_LIMIT_DEGREES);
-    assert.ok(Math.abs(past.yaw.body) <= BODY_YAW_FOLLOW_DEGREES);
+    assertClose(result.desired.yaw, 55);
+    assertClose(result.yaw.total, 55);
 });
 
-test('pitch uses the same cascade, including a slight body follow', () => {
-    const eyes = solveLayeredLookAt({ targetPitch: -4 });
-    assert.deepEqual(eyes.pitch, { eye: -4, head: 0, body: 0, total: -4 });
-    assert.equal(eyes.yaw.body, 0);
-
-    const head = solveLayeredLookAt({ targetPitch: EYE_PITCH_COMFORT_DEGREES + 10 });
-    assert.deepEqual(head.pitch, { eye: 8, head: 10, body: 0, total: 18 });
-
-    const body = solveLayeredLookAt({
-        targetPitch: EYE_PITCH_COMFORT_DEGREES + HEAD_PITCH_LIMIT_DEGREES + 1,
-    });
-    assert.deepEqual(body.pitch, { eye: 8, head: 24, body: 1, total: 33 });
-    assert.equal(body.clamped, false);
-
-    const past = solveLayeredLookAt({ targetPitch: 90 });
-    assert.equal(past.pitch.eye, EYE_PITCH_COMFORT_DEGREES);
-    assert.equal(past.pitch.head, HEAD_PITCH_LIMIT_DEGREES);
-    assert.equal(past.pitch.body, BODY_PITCH_FOLLOW_DEGREES);
-    assert.equal(past.pitch.total, 36);
-    assert.equal(past.clamped, true);
+test('comfort override replaces named defaults per call', () => {
+    const result = solveLayeredLookAt(
+        { facingYaw: 0, targetYaw: 20 },
+        { eyeYawDegrees: 5, headYawDegrees: 10, neckYawDegrees: 0, chestYawDegrees: 0, bodyYawDegrees: 0 },
+    );
+    assertClose(result.yaw.eye, 5);
+    assertClose(result.yaw.head, 10);
+    assert.equal(result.yaw.neck, 0);
+    assert.equal(result.yaw.chest, 0);
+    assert.equal(result.clamped, true);
+    assertClose(result.yaw.total, 15);
 });
 
-test('yaw and pitch recruit independently', () => {
-    const solved = solveLayeredLookAt({ targetYaw: 5, targetPitch: 20 });
-    assert.deepEqual(solved.yaw, { eye: 5, head: 0, body: 0, total: 5 });
-    assert.deepEqual(solved.pitch, { eye: 8, head: 12, body: 0, total: 20 });
-    assert.equal(solved.clamped, false);
-});
+test('stepLookAtState implements eye-leads-head exponential damping', () => {
+    const target = solveLayeredLookAt({ facingYaw: 0, targetYaw: 40 });
+    let state = createLookAtState();
+    state = stepLookAtState(state, target, 0.05);
 
-test('facing and a world target are measured in the same degrees', () => {
-    const local = solveLayeredLookAt({ facingYaw: 20, targetYaw: 25 });
-    assert.deepEqual(local.yaw, { eye: 5, head: 0, body: 0, total: 5 });
+    const eyeFrac = state.yaw.eye / target.yaw.eye;
+    const headFrac = state.yaw.head / target.yaw.head;
+    const chestFrac = state.yaw.chest / target.yaw.chest;
 
-    const wrapped = solveLayeredLookAt({ facingYaw: 170, targetYaw: -170 });
-    assert.equal(wrapped.desired.yaw, 20);
-    assert.deepEqual(wrapped.yaw, { eye: 12, head: 8, body: 0, total: 20 });
+    assert.ok(LOOK_AT_TAU.eye < LOOK_AT_TAU.head && LOOK_AT_TAU.head < LOOK_AT_TAU.chest);
+    assert.ok(eyeFrac > headFrac, `expected eyes (${eyeFrac}) to lead head (${headFrac})`);
+    assert.ok(headFrac > chestFrac, `expected head (${headFrac}) to lead chest (${chestFrac})`);
 
-    assert.equal(wrapDegrees(180), 180);
-    assert.equal(wrapDegrees(-180), 180);
-    assert.equal(wrapDegrees(190), -170);
-    assert.equal(wrapDegrees(-190), 170);
-
-    const ahead = lookDirection({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });
-    assert.deepEqual(ahead, { yaw: 0, pitch: 0 });
-    const diagonal = lookDirection(undefined, { x: 1, y: 0, z: 1 });
-    assertClose(diagonal.yaw, 45);
-    assertClose(diagonal.pitch, 0);
-
-    const fromVector = solveLayeredLookAt({ target: { x: 1, y: 0, z: 1 } });
-    assertClose(fromVector.desired.yaw, 45);
-    assert.equal(fromVector.yaw.eye, EYE_YAW_COMFORT_DEGREES);
-    assertClose(fromVector.yaw.head, 45 - EYE_YAW_COMFORT_DEGREES);
-    assert.equal(fromVector.yaw.body, 0);
-    assert.equal(fromVector.clamped, false);
-
-    const samePlace = solveLayeredLookAt({ target: { x: 0, y: 0, z: 0 }, origin: { x: 0, y: 0, z: 0 } });
-    assert.deepEqual(samePlace.yaw, { eye: 0, head: 0, body: 0, total: 0 });
-    assert.equal(samePlace.clamped, false);
-});
-
-test('a comfort override replaces the named defaults for that call', () => {
-    const solved = solveLayeredLookAt({ targetYaw: 20 }, { eyeYawDegrees: 30 });
-    assert.deepEqual(solved.yaw, { eye: 20, head: 0, body: 0, total: 20 });
-    const untouched = solveLayeredLookAt({ targetYaw: 20 });
-    assert.equal(untouched.yaw.eye, EYE_YAW_COMFORT_DEGREES);
-    assert.equal(untouched.yaw.head, 8);
+    // Converges cleanly over ~2 seconds
+    for (let i = 0; i < 120; i += 1) {
+        state = stepLookAtState(state, target, 1 / 60);
+    }
+    assertClose(state.yaw.total, target.yaw.total, 0.05);
 });

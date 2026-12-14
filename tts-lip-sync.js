@@ -85,8 +85,11 @@ export function talkProfileFromHint(hint) {
 }
 
 export function selectTalkMouthProfile({ dictionary = {}, influences = [], hint = '' } = {}) {
+    // TALK_MOUTH_PROFILES always defines `anchor` = closed/rest mouth and `driver` = open talk mouth.
+    // Never swap anchor/driver when an expression (like egao2 / mouth_003) starts with an open mouth,
+    // otherwise speaking drives the closed morph and silence snaps the mouth wide open!
     const hinted = PROFILE_BY_ID.get(talkProfileFromHint(hint));
-    if (hinted && profileAvailable(hinted, dictionary)) return orientProfile(hinted, dictionary, influences);
+    if (hinted && profileAvailable(hinted, dictionary)) return hinted;
 
     let best = null;
     let bestScore = 0.05;
@@ -96,18 +99,12 @@ export function selectTalkMouthProfile({ dictionary = {}, influences = [], hint 
         const driverWeight = sideWeight(profile.driver, dictionary, influences);
         const score = Math.max(anchorWeight, driverWeight);
         if (score > bestScore) {
-            // An open surprise mouth such as mouth_008 has no closed anchor
-            // weight. Keep that open morph as the talk driver instead of
-            // falling through to the first pair, which is the small smile.
-            best = driverWeight > Math.max(0.05, anchorWeight)
-                ? profile
-                : orientProfile(profile, dictionary, influences);
+            best = profile;
             bestScore = score;
         }
     }
     if (best) return best;
-    const fallback = TALK_MOUTH_PROFILES.find(profile => profileAvailable(profile, dictionary));
-    return fallback ? orientProfile(fallback, dictionary, influences) : null;
+    return TALK_MOUTH_PROFILES.find(profile => profileAvailable(profile, dictionary)) || null;
 }
 
 export function talkArticulationFromPhase(talkPower = 0, phase = 0, maxWeight = 0.92) {

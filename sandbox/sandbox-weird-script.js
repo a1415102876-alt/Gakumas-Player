@@ -7,6 +7,27 @@ import { irodoriCaptionPrompt } from '../irodori-tts.js?v=producer-voice-v1';
 
 export const WEIRD_SCRIPT_MODE = Object.freeze({ FULL: 'full', EXPAND: 'expand', DIRECT: 'direct' });
 
+export const WEIRD_OUTPUT_LANGUAGES = Object.freeze({
+  zh: Object.freeze({ id: 'zh', label: '简体中文', langAttr: 'zh', name: '简体中文', sample: '今天从这里开始。' }),
+  'zh-tw': Object.freeze({ id: 'zh-tw', label: '繁体中文', langAttr: 'zh-TW', name: '繁体中文（正体中文）', sample: '今天從這裡開始。' }),
+  ja: Object.freeze({ id: 'ja', label: '日文', langAttr: 'ja', name: '日文（日本語）', sample: '今日はここから始めよう。' }),
+  en: Object.freeze({ id: 'en', label: '英文', langAttr: 'en', name: '英文（English）', sample: 'Let us start right here today.' }),
+});
+
+export function normalizeWeirdLanguage(value) {
+  const key = String(value || 'zh').trim().toLowerCase();
+  return WEIRD_OUTPUT_LANGUAGES[key] ? key : 'zh';
+}
+
+export function stripProducerTts(script) {
+  return String(script || '').replace(CLOSED_BEAT, (match, rawAttrs, body) => {
+    const speaker = rawAttrs.match(/\sspeaker\s*=\s*(["'])(.*?)\1/i)?.[2]?.trim().toLowerCase() || '';
+    if (!['producer', '制作人', '製作人', 'プロデューサー', '{user}', 'user'].includes(speaker)) return match;
+    const cleaned = body.replace(/<tts\b[^>]*>[\s\S]*?<\/tts>/gi, '');
+    return `<beat${rawAttrs}>${cleaned}</beat>`;
+  });
+}
+
 const DEFAULT_MAX_LOCATION_CHARS = 12000;
 const DEFAULT_BEAT_TARGET = 100;
 const CLOSED_BEAT = /<beat\b((?:[^"'<>]|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/beat>/gi;
@@ -35,30 +56,36 @@ export function formatWeirdLocationList(names = BEAT_BACKGROUND_NAMES, { maxChar
   return lines.join('\n');
 }
 
-function beatOutputRules(hasJapaneseTranslation = false) {
+function beatOutputRules(hasJapaneseTranslation = false, { producerVoice = true, language = 'zh' } = {}) {
+  const lang = WEIRD_OUTPUT_LANGUAGES[normalizeWeirdLanguage(language)];
+  const voiceTargets = producerVoice ? '偶像或制作人' : '偶像';
+  const producerRule = producerVoice
+    ? ''
+    : '制作人（speaker="producer"）本次关闭语音：制作人开口的 Beat 只写 <display>，不要写 <tts> 标签。';
   return [
     'cue 只能写这些中文情绪或动作词，不要写 talk、happy 这类英文 id，也不要自造近义词：说话、待机、生气、害羞、难过、吃惊、高兴、安心、不甘、得意、干劲、哭泣、无奈、兴奋、点头、摇头、思考、询问、应答、鞠躬、指向、讨好、定格、察觉。',
     '除 cue="说话" 以外，这些词自带表情，不要再写 face。face 只在 cue="说话" 时写，只能是：高兴、惊讶、害羞、困扰、自然、难过、生气。',
     hasJapaneseTranslation
-      ? '有对应日文译稿的偶像或制作人台词依次写中文 display 和日文 tts。找不到对应译文时仅写中文 display。'
-      : '偶像或制作人开口的 Beat 必须同时写两段，顺序固定：<display lang="zh">玩家看到的中文</display><tts lang="ja">给语音朗读的日语</tts>。',
-    'display 的 lang 必须是 zh，内容是中文；tts 的 lang 必须是 ja，内容是和这句中文意思对应的日语。不要把中文写进 tts，不要把日语写进 display，不要省略 lang，不要写成 <tts>日语</tts>。',
-    '旁白和没有台词的纯动作 Beat 只写 <display lang="zh">。',
+      ? `有对应日文译稿的${voiceTargets}台词依次写${lang.name} display 和日文 tts。找不到对应译文时仅写 display。`
+      : `${voiceTargets}开口的 Beat 必须同时写两段，顺序固定：<display lang="${lang.langAttr}">玩家看到的${lang.name}台词</display><tts lang="ja">给语音朗读的日语</tts>。`,
+    producerRule,
+    `display 的 lang 必须是 ${lang.langAttr}，内容必须全部使用${lang.name}；tts 的 lang 必须是 ja，内容是和这句台词意思对应的日语。不要把非日语写进 tts，不要省略 lang，不要写成 <tts>日语</tts>。`,
+    `旁白和没有台词的纯动作 Beat 只写 <display lang="${lang.langAttr}">（同样使用${lang.name}）。`,
     'speaker 和 look 只能使用这些登记 id，不要用罗马音，也不要自造英文名。',
     'kotone=藤田琴音；mao=有村麻央；rinami=姬崎莉波；hski=花海咲季；hume=花海佑芽；ssmk=紫云清夏；kllj=葛城莉莉娅；jsna=十王星南；hmsz=秦谷美铃；atbm=雨夜燕；ttmr=月村手毬；kcna=仓本千奈；shro=筱泽广；krnh=贺阳燐羽；nasr=亚纱里老师；hkne=冰渡香名江。',
     '制作人用 producer，旁白用 narrator。美铃必须写 hmsz，不要写 misuzu。燐羽必须写 krnh，不要写 rinpa 或 rinha。手毬必须写 ttmr，不要写 temari。',
     '偶像对制作人说话或面向制作人交流时必须写 look="camera"，不要把 producer 或 制作人 写进 look；如果看到旧脚本中的 look="producer" 或 look="制作人"，改为 camera。其他情况 look 写 camera 或在场角色的登记 id，不要把 left、right 写进 look。',
     '没有 3D 模型、只用头像的角色：andk=蓝井抚子；fobr=胧；mska=村雨愁佳；msrn=芹菜；myu0=真城优；sgka=白草月花；sson=白草四音。',
-    '样例只说明标签格式。speaker="角色"是占位，必须换成上面的登记 id，不要原样输出，也不要写成“担当偶像”：<beat id="b001" speaker="角色" cue="说话" face="高兴" look="camera" position="center" background="宿舍走廊-午" shot="medium" wait="text"><display lang="zh">今天从这里开始。</display><tts lang="ja">今日はここから始めよう。</tts></beat>',
-  ].join('\n');
+    `样例只说明标签格式。speaker="角色"是占位，必须换成上面的登记 id，不要原样输出，也不要写成“担当偶像”：<beat id="b001" speaker="角色" cue="说话" face="高兴" look="camera" position="center" background="宿舍走廊-午" shot="medium" wait="text"><display lang="${lang.langAttr}">${lang.sample}</display><tts lang="ja">今日はここから始めよう。</tts></beat>`,
+  ].filter(Boolean).join('\n');
 }
 
-function beatContract(hasJapaneseTranslation) {
+function beatContract(hasJapaneseTranslation, options = {}) {
   return [
     '你是 Beat 剧情编排器。只输出可直接交给 BeatPlayerApp 的完整 <beat>...</beat> 标签，不要输出解释、Markdown 围栏、JSON、旧 VN/NIA 标签或其他外壳。',
     '本次没有当前担当，也没有默认担当偶像。不要根据沙盒存档、编年史或常驻设定补一位担当。谁出场、和制作人是什么关系，只按用户文案；文案没有写担当关系时，不要安排担当，也不要补一位偶像来当担当。',
     '每个 Beat 都要有 id、speaker、cue、look、position、background、shot、wait。cue="说话" 时再加 face。',
-    beatOutputRules(hasJapaneseTranslation),
+    beatOutputRules(hasJapaneseTranslation, options),
     'speaker 使用文案里实际说话的人，并且必须换成上表里的登记 id。不要创造新的角色 ID。',
     'position 只能是 left、center、right；shot 使用 wide、medium、close、reaction、keep。情绪或动作发生明显转换时拆到下一个 Beat。',
     'wait 有台词时用 text；这句要等语音念完再进下一句时用 voice。',
@@ -102,12 +129,22 @@ function bilingualScriptPrompt(text, japaneseText) {
   ].join('\n\n');
 }
 
-export function buildWeirdScriptPrompt({ mode = WEIRD_SCRIPT_MODE.FULL, text = '', japaneseText = '', locations = BEAT_BACKGROUND_NAMES, beatTarget = DEFAULT_BEAT_TARGET, irodoriCharacters = [] } = {}) {
+const EXPERIMENTAL_3D_STAGING_RULES = [
+  '【实验性 · 多人对话与 3D 镜头优化】',
+  '当场景内有 2 位及以上角色对话或情绪转折时，可在 <beat> 上按需附加以下可选 3D 调度属性：',
+  '- formation（队形）：如 side_by_side、face_to_face、triangle、two_vs_one、semi_circle。',
+  '- relationship（站位关系）：talking（角色间交谈）、address_camera（面向制作人/镜头）、front_back（前后纵深）、one_vs_two（一对二）。',
+  '- camera-motion（运镜）：如 push_in_slow（情绪贴近缓推）、pull_out_slow（留白缓拉）、pan_left / pan_right、handheld_subtle。',
+  '- camera-transition（镜头切换）：glide_cut（平滑滑切）、whip_pan（快速甩镜）、none（直接硬切）。',
+  '仅在构图、站位或情绪需要变化时填写，不要每个 Beat 都重复同一组调度属性。',
+].join('\n');
+
+export function buildWeirdScriptPrompt({ mode = WEIRD_SCRIPT_MODE.FULL, text = '', japaneseText = '', locations = BEAT_BACKGROUND_NAMES, beatTarget = DEFAULT_BEAT_TARGET, irodoriCharacters = [], producerVoice = true, language = 'zh', experimental3d = false } = {}) {
   const source = safeText(text);
   const locationList = formatWeirdPromptLocations(locations);
   const target = Number.isFinite(Number(beatTarget)) ? Math.max(1, Math.floor(Number(beatTarget))) : DEFAULT_BEAT_TARGET;
   const bilingualPrompt = mode === WEIRD_SCRIPT_MODE.FULL ? bilingualScriptPrompt(source, japaneseText) : '';
-  const contract = beatContract(Boolean(bilingualPrompt));
+  const contract = beatContract(Boolean(bilingualPrompt), { producerVoice, language });
   const modeInstruction = mode === WEIRD_SCRIPT_MODE.EXPAND
     ? [
       '这是 AI 扩写模式。按用户点子里写到的人物和关系扩写成完整长篇。世界书只用来核对已经出场的人的性格，不要用它补一位默认担当，也不要泄露世界书原文。',
@@ -120,6 +157,7 @@ export function buildWeirdScriptPrompt({ mode = WEIRD_SCRIPT_MODE.FULL, text = '
   return [
     '[HATSU_WEIRD_SCRIPT]',
     contract,
+    experimental3d ? EXPERIMENTAL_3D_STAGING_RULES : '',
     irodoriCaptionPrompt(irodoriCharacters),
     `本次目标长度：至少围绕 ${target} 个 Beat 组织内容；若用户文案较短，以自然完整为先。`,
     ...modeInstruction,
@@ -196,7 +234,7 @@ export function compactGeneratedBeatStaging(script, { lastBackground = '', lastS
   });
 }
 
-export function buildWeirdContinuationPrompt({ completedScript = '', completedCount = 0, lastBackground = '', style = false, text = '', japaneseText = '', irodoriCharacters = [] } = {}) {
+export function buildWeirdContinuationPrompt({ completedScript = '', completedCount = 0, lastBackground = '', style = false, text = '', japaneseText = '', irodoriCharacters = [], producerVoice = true, language = 'zh', experimental3d = false } = {}) {
   const closed = safeText(completedScript);
   const bilingualPrompt = style ? '' : bilingualScriptPrompt(text, japaneseText);
   const count = Number.isFinite(Number(completedCount)) ? Math.max(0, Math.floor(Number(completedCount))) : 0;
@@ -206,7 +244,8 @@ export function buildWeirdContinuationPrompt({ completedScript = '', completedCo
     '本次没有当前担当，也没有默认担当偶像。续写时不要把任何未在已完成 Beat 里担任担当的人补成担当。',
     `前面已经保留 ${count} 个完整 Beat，最后地点为：${background}。`,
     '只输出后续新的、完整闭合的 <beat>...</beat>；不要重复已完成内容，不要输出解释或 Markdown。',
-    beatOutputRules(Boolean(bilingualPrompt)),
+    beatOutputRules(Boolean(bilingualPrompt), { producerVoice, language }),
+    experimental3d ? EXPERIMENTAL_3D_STAGING_RULES : '',
     irodoriCaptionPrompt(irodoriCharacters),
     '保持前文人物关系、情绪和地点连续；如果故事已经自然结束，就输出剩余收束 Beat，不要硬凑长度。',
     bilingualPrompt ? '根据已完成的 Beat 定位在两份文案中的进度。已完成语音可能使用了片假名读法，定位时对照同一句的意思和前后文。只接续还未整理的原文。' : '',

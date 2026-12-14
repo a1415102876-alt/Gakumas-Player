@@ -7,7 +7,9 @@
 // target without hardware comparison, so each texel is compared by hand.
 const SHADOW_FILTER = `
 float gkCharacterShadowTap(vec2 uv, float depth, float bias) {
-    return (depth - unpackRGBAToDepth(texture2D(gkCharacterShadowMap, uv))) > bias ? 0.0 : 1.0;
+    vec4 stored = texture2D(gkCharacterShadowMap, uv);
+    float shadowDepth = gkCharacterShadowEnabled > 1.5 ? stored.r : unpackRGBAToDepth(stored);
+    return (depth - shadowDepth) > bias ? 0.0 : 1.0;
 }
 float gkCharacterShadowRow(vec2 uv, float depth, float bias, vec3 wx, float texel) {
     return wx.x * gkCharacterShadowTap(uv, depth, bias)
@@ -103,6 +105,7 @@ uniform float gkAddLightSpecularScale;
 uniform float gkAddLightPhysical;
 uniform float gkMatCapOffset;
 uniform float gkShadeApply;
+uniform vec3 gkShadeAdditive;
 uniform vec3 gkEyeHighlightColor;
 uniform vec3 gkEyeReflectionColor;
 uniform vec3 gkActorSH[9];
@@ -171,13 +174,6 @@ float gkHairFadeZ = clamp((abs(dot(gkHairHeadUp, gkHairViewWorld)) - gkHairFadeP
 float gkHairFade = max(max(gkHairFadeX, gkHairFadeZ), gkHairMinimumCoverage);
 diffuseColor.a = mix(1.0, gkHairFade, gkHairFadeMask) * opacity;
 #endif
-#ifdef GK_EYE_HIGHLIGHT
-// The exported m_ehl image is an RGB glow atlas with an opaque black
-// background. Unity's material used the shader mask to discard that black;
-// reconstruct the same mask here because the PNG alpha is fully opaque.
-float gkEyeHighlightMask = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b);
-diffuseColor.a *= smoothstep(0.015, 0.08, gkEyeHighlightMask);
-#endif
 #include <alphatest_fragment>`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `
 #include <lights_fragment_end>
@@ -225,7 +221,10 @@ float gkMetallic = gkDef.b <= 0.04045 ? gkDef.b / 12.92 : pow((gkDef.b + 0.055) 
 #ifdef GK_FACE
 vec3 gkReflectedWS = reflect(gkNormalWS, normalize(gkHeadRight));
 vec3 gkReflectedMat = vec3(dot(gkReflectedWS, gkViewSide), dot(gkReflectedWS, gkViewUp), dot(gkReflectedWS, gkViewWS));
-float gkFaceLight = clamp((dot(gkReflectedMat, gkLight) + gkOffset) * 0.5 + 0.5, 0.0, 1.0);
+// Live face normals use the same ramp offset on both sides. Omitting it
+// on the reflected side leaves isolated bright patches under the eyes.
+float gkFaceOffset = gkOffset - (gkAddLightPhysical > 0.5 ? gkLightTermOffset : 0.0);
+float gkFaceLight = clamp((dot(gkReflectedMat, gkLight) + gkFaceOffset) * 0.5 + 0.5, 0.0, 1.0);
 if (gkMainLightWorld < 0.5) gkLighting = mix(gkLighting, max(gkLighting, gkFaceLight), gkDef.b);
 gkMetallic = 0.0;
 #endif
@@ -236,10 +235,11 @@ if (gkCharacterShadowEnabled > 0.5 && gkCharacterShadowReceive > 0.5) {
         // Filtered like the game's four comparison taps. The curve below is the
         // game's own and only does anything on a filtered (non 0/1) value.
         gkShadow = gkCharacterShadowLit(gkShadowProj, gkCharacterShadowContact);
+        if (gkCharacterShadowEnabled > 1.5) gkShadow = mix(1.0, gkShadow, clamp(gkShadowStrength, 0.0, 1.0));
         gkShadow = clamp(gkShadow * ((4.0 * gkShadow - 6.0) * gkShadow + 3.0), 0.0, 1.0);
     }
 }
-float gkShadowForLighting = mix(1.0, gkShadow, clamp(gkShadowStrength, 0.0, 1.0));
+float gkShadowForLighting = gkCharacterShadowEnabled > 1.5 ? gkShadow : mix(1.0, gkShadow, clamp(gkShadowStrength, 0.0, 1.0));
 gkLighting = min(gkLighting, gkShadowForLighting);
 gkLighting = max(gkLighting, gkShadowFloor);
 float gkSpecMask = min(gkDef.a, gkShadowForLighting);
@@ -269,12 +269,19 @@ gkSkinMask = 0.0;
 #endif
 vec3 gkShadeTint = gkShade.rgb * gkShadeMultiply;
 vec3 gkSkinRamp = mix(gkRamp.rgb, gkRamp.rgb * gkShadeMultiply, gkRamp.a);
-vec3 gkNonSkin = mix(gkBase, gkShadeTint, gkRamp.a);
-vec3 gkSkin = gkBase * gkSkinRamp;
+// Campus/Actor/Default blends the ramped diffuse with the unshaded
+// albedo by _MatCapParam.z on both material paths, before specular.
+float gkShadeWeight = gkAddLightPhysical > 0.5 ? clamp(gkShadeApply, 0.0, 1.0) : 1.0;
+vec3 gkNonSkin = mix(gkBase, gkShadeTint, gkRamp.a * gkShadeWeight);
+vec3 gkSkin = gkBase * mix(vec3(1.0), gkSkinRamp, gkShadeWeight);
 gkSkin = min(gkSkin + vec3(gkSkinLift * gkLighting), vec3(1.0));
 vec3 gkActorColor = mix(gkNonSkin, gkSkin, gkSkinMask);
 #ifdef GK_EYE_HIGHLIGHT
-gkActorColor *= gkEyeHighlightColor;
+// GPA program 45, material type 5: sRGB texture decoded once, then
+// cb3[3].rgb (HDR material colour) and cb0[161].rgb (_EyeHighlightColor).
+// Black contributes zero with ONE + ONE. Atlas alpha differs across
+// exports, so only the runtime opacity gates the no-highlight expression.
+gkActorColor = diffuseColor.rgb * 2.99607849 * gkEyeHighlightColor * opacity;
 #endif
 float gkSat = mix(1.0, gkSkinSaturation, gkSkinMask);
 float gkLum = dot(gkActorColor, vec3(0.2126, 0.7152, 0.0722));
@@ -300,6 +307,11 @@ float gkNormalization = gkRoughness * 4.0 + 2.0;
 float gkGrazing = clamp(gkSmoothness + gkReflectivity, 0.0, 1.0);
 float gkFresnelTerm = pow(1.0 - clamp(gkMatNormal.z, 0.0, 1.0), 4.0);
 vec3 gkEnvBrdf = (1.0 / (gkRoughness2 + 1.0)) * mix(gkSpecF0, vec3(gkGrazing), gkFresnelTerm);
+#ifdef GK_EYE_HIGHLIGHT
+// The highlight card has a zero specular mask. Its black texels must
+// contribute neither the iris reflection nor a specular veil.
+gkEnvBrdf = vec3(0.0);
+#endif
 vec3 gkSky = gkActorSH[0] - gkActorSH[6];
 gkSky += gkActorSH[3] * gkSceneNormal.x + gkActorSH[1] * gkSceneNormal.y + gkActorSH[2] * gkSceneNormal.z;
 gkSky += gkActorSH[4] * (gkSceneNormal.x * gkSceneNormal.y) + gkActorSH[5] * (gkSceneNormal.y * gkSceneNormal.z) + gkActorSH[6] * (3.0 * gkSceneNormal.z * gkSceneNormal.z) + gkActorSH[7] * (gkSceneNormal.z * gkSceneNormal.x);
@@ -340,15 +352,14 @@ reflectedLight.directSpecular = gkSpecular * gkMainLight;
 reflectedLight.indirectSpecular = vec3(0.0);
 vec3 gkAdditional = vec3(0.0);
 if (gkAddLightCount > 0 && gkAddLightScale > 0.0) {
-    // Captured Campus/Actor/Default multiplies each additional light by the albedo
-    // (plus that light's specular) and adds the sum onto the main-lit colour.
-    // The article's reconstruction multiplies by the main-lit colour instead, which
-    // crushes stage lights whenever the volume main light is around 0.2.
-    // Other scenes keep the older path and also fold in the environment reflection.
+    // Campus/Actor/Default (GPA program 49): r0.yzw contains the shaded
+    // diffuse + specular before multiplying by the main light. Auxiliary
+    // lights reuse that BRDF, so a close fill preserves skin and hair shading.
     vec3 gkLit = reflectedLight.directDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular;
-    // Captured Campus/Actor/Default (GPA, live frame 2026-05-05): each light multiplies the BRDF
-    // diffuse (colour x 0.96 x (1 - metallic)) plus the environment specular, not the main-lit colour.
-    if (gkAddLightPhysical > 0.5) gkLit = gkDiffuse + gkEnvSpec;
+    if (gkAddLightPhysical > 0.5) gkLit = gkDiffuse + gkSpecular;
+#ifdef GK_EYE_HIGHLIGHT
+    gkLit = gkDiffuse;
+#endif
     for (int i = 0; i < 8; i++) {
         if (i >= gkAddLightCount) break;
         vec4 gkLp = gkAddLightPosition[i];
@@ -396,19 +407,26 @@ if (gkAddLightCount > 0 && gkAddLightScale > 0.0) {
         float gkAddDenom = gkAddNoH * gkAddNoH * (gkRoughness2 - 1.0) + 1.00001;
         float gkAddSpecTerm = gkRoughness2 / ((gkAddDenom * gkAddDenom) * max(0.1, gkAddLoH * gkAddLoH) * gkNormalization);
         vec3 gkAddSpecular = clamp(gkAddSpecTerm, 0.0, 100.0) * gkEnvBrdf * gkAddLightSpecularScale;
+        if (gkAddLightPhysical > 0.5) gkAddSpecular *= gkSpecMask;
         gkAdditional += gkRadiance * gkAddLightColor[i] * (gkLit + gkAddSpecular);
     }
 }
 reflectedLight.directDiffuse += gkAdditional * gkAddLightScale;
+#ifndef GK_EYE_HIGHLIGHT
 // Campus/Actor/Default dots the rim with the normal in camera space (side, up,
 // toward the camera - gkMatNormal) and saturates 1-dot before the power.
 // View-space 'normal' is a different basis, so on a camera looking down the
 // stage the whole silhouette evaluated as fully rim-lit.
 vec3 gkRimDir = gkRimDirection / max(length(gkRimDirection), 0.0001);
 float gkRim = pow(clamp(1.0 - dot(gkMatNormal, gkRimDir), 0.0, 1.0), max(gkRimPower, 0.0));
-gkRim = min(gkRim, 1.0) * min(gkDef.r * gkDef.r, 1.0) * gkRimMask;
-vec3 gkRimLit = mix(vec3(1.0), gkActorColor, clamp(gkRimAlbedo, 0.0, 1.0)) * gkRimColor * gkRimStrength * gkRim;
-reflectedLight.directDiffuse += gkRimLit;
+// Live uses the vertex mask times saturate(2 * def.r). Its HDR
+// colour already includes intensity, independent of the portrait rig.
+float gkRimWeight = gkAddLightPhysical > 0.5 ? min(2.0 * gkDef.r, 1.0)
+    : min(gkDef.r * gkDef.r, 1.0) * gkRimStrength;
+gkRim = min(gkRim, 1.0) * gkRimWeight * gkRimMask;
+vec3 gkRimLit = mix(vec3(1.0), gkActorColor, clamp(gkRimAlbedo, 0.0, 1.0)) * gkRimColor * gkRim;
+reflectedLight.directDiffuse += gkRimLit + gkShadeAdditive * gkRamp.a;
+#endif
 if (gkDebugView > 0) {
     vec3 gkDebugColor = diffuseColor.rgb;
     if (gkDebugView == 2) gkDebugColor = gkShade.rgb;

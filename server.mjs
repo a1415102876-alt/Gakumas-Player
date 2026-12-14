@@ -36,6 +36,7 @@ const types = {
   '.vmd': 'application/octet-stream',
   '.wasm': 'application/wasm',
   '.txt': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2',
 };
 
 function resolveRequest(urlPath, assetRoot) {

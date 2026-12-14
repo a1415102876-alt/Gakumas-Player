@@ -1,0 +1,482 @@
+[
+  {
+    "id": "head_bunny_dark",
+    "cat": "head",
+    "label": "黑粉蝴蝶结兔耳",
+    "src": "./assets/photo_stickers/head_bunny_dark.png",
+    "w": 142,
+    "h": 91
+  },
+  {
+    "id": "head_bunny_white",
+    "cat": "head",
+    "label": "白粉爱心兔耳",
+    "src": "./assets/photo_stickers/head_bunny_white.png",
+    "w": 133,
+    "h": 104
+  },
+  {
+    "id": "head_cat_ears",
+    "cat": "head",
+    "label": "蝴蝶结猫耳",
+    "src": "./assets/photo_stickers/head_cat_ears.png",
+    "w": 141,
+    "h": 80
+  },
+  {
+    "id": "head_bear",
+    "cat": "head",
+    "label": "小熊头饰",
+    "src": "./assets/photo_stickers/head_bear.png",
+    "w": 130,
+    "h": 78
+  },
+  {
+    "id": "head_cat_whiskers",
+    "cat": "head",
+    "label": "猫咪胡须",
+    "src": "./assets/photo_stickers/head_cat_whiskers.png",
+    "w": 135,
+    "h": 49
+  },
+  {
+    "id": "face_blush",
+    "cat": "head",
+    "label": "双侧腮红",
+    "src": "./assets/photo_stickers/face_blush.png",
+    "w": 128,
+    "h": 34
+  },
+  {
+    "id": "face_heart_sketch",
+    "cat": "head",
+    "label": "手绘粉心",
+    "src": "./assets/photo_stickers/face_heart_sketch.png",
+    "w": 48,
+    "h": 41
+  },
+  {
+    "id": "face_sparkle_sketch",
+    "cat": "head",
+    "label": "手绘双星",
+    "src": "./assets/photo_stickers/face_sparkle_sketch.png",
+    "w": 47,
+    "h": 47
+  },
+  {
+    "id": "head_heart_crown",
+    "cat": "head",
+    "label": "手绘爱心花环",
+    "src": "./assets/photo_stickers/head_heart_crown.png",
+    "w": 144,
+    "h": 72
+  },
+  {
+    "id": "head_angel_devil",
+    "cat": "head",
+    "label": "天使光环恶魔角",
+    "src": "./assets/photo_stickers/head_angel_devil.png",
+    "w": 128,
+    "h": 91
+  },
+  {
+    "id": "face_bandaid",
+    "cat": "head",
+    "label": "爱心创可贴",
+    "src": "./assets/photo_stickers/face_bandaid.png",
+    "w": 108,
+    "h": 77
+  },
+  {
+    "id": "heart_sparkle",
+    "cat": "heart",
+    "label": "闪光桃心",
+    "src": "./assets/photo_stickers/heart_sparkle.png",
+    "w": 77,
+    "h": 73
+  },
+  {
+    "id": "heart_layered",
+    "cat": "heart",
+    "label": "层叠粉心",
+    "src": "./assets/photo_stickers/heart_layered.png",
+    "w": 76,
+    "h": 73
+  },
+  {
+    "id": "heart_purple",
+    "cat": "heart",
+    "label": "紫色爱心",
+    "src": "./assets/photo_stickers/heart_purple.png",
+    "w": 75,
+    "h": 73
+  },
+  {
+    "id": "heart_lavender",
+    "cat": "heart",
+    "label": "浅紫爱心",
+    "src": "./assets/photo_stickers/heart_lavender.png",
+    "w": 76,
+    "h": 73
+  },
+  {
+    "id": "heart_magenta",
+    "cat": "heart",
+    "label": "玫红爱心",
+    "src": "./assets/photo_stickers/heart_magenta.png",
+    "w": 75,
+    "h": 73
+  },
+  {
+    "id": "heart_blue",
+    "cat": "heart",
+    "label": "冰蓝爱心",
+    "src": "./assets/photo_stickers/heart_blue.png",
+    "w": 75,
+    "h": 73
+  },
+  {
+    "id": "heart_yellow",
+    "cat": "heart",
+    "label": "嫩黄爱心",
+    "src": "./assets/photo_stickers/heart_yellow.png",
+    "w": 76,
+    "h": 73
+  },
+  {
+    "id": "heart_red",
+    "cat": "heart",
+    "label": "鲜红爱心",
+    "src": "./assets/photo_stickers/heart_red.png",
+    "w": 75,
+    "h": 73
+  },
+  {
+    "id": "heart_orbit",
+    "cat": "heart",
+    "label": "环绕双心",
+    "src": "./assets/photo_stickers/heart_orbit.png",
+    "w": 74,
+    "h": 74
+  },
+  {
+    "id": "heart_duo_purple",
+    "cat": "heart",
+    "label": "紫粉双心",
+    "src": "./assets/photo_stickers/heart_duo_purple.png",
+    "w": 77,
+    "h": 76
+  },
+  {
+    "id": "heart_shine",
+    "cat": "heart",
+    "label": "闪耀粉心",
+    "src": "./assets/photo_stickers/heart_shine.png",
+    "w": 78,
+    "h": 76
+  },
+  {
+    "id": "deco_gold_stars",
+    "cat": "heart",
+    "label": "金色三连星",
+    "src": "./assets/photo_stickers/deco_gold_stars.png",
+    "w": 76,
+    "h": 75
+  },
+  {
+    "id": "head_heart_arch1",
+    "cat": "heart",
+    "label": "粉紫爱心花环",
+    "src": "./assets/photo_stickers/head_heart_arch1.png",
+    "w": 159,
+    "h": 75
+  },
+  {
+    "id": "head_heart_arch2",
+    "cat": "heart",
+    "label": "双层爱心花环",
+    "src": "./assets/photo_stickers/head_heart_arch2.png",
+    "w": 178,
+    "h": 74
+  },
+  {
+    "id": "deco_three_hearts",
+    "cat": "deco",
+    "label": "线稿三粉心",
+    "src": "./assets/photo_stickers/deco_three_hearts.png",
+    "w": 86,
+    "h": 92
+  },
+  {
+    "id": "deco_black_hearts",
+    "cat": "deco",
+    "label": "黑线双心",
+    "src": "./assets/photo_stickers/deco_black_hearts.png",
+    "w": 91,
+    "h": 77
+  },
+  {
+    "id": "deco_cupid",
+    "cat": "deco",
+    "label": "丘比特箭心",
+    "src": "./assets/photo_stickers/deco_cupid.png",
+    "w": 93,
+    "h": 77
+  },
+  {
+    "id": "deco_dashed_heart",
+    "cat": "deco",
+    "label": "虚线飞心",
+    "src": "./assets/photo_stickers/deco_dashed_heart.png",
+    "w": 94,
+    "h": 68
+  },
+  {
+    "id": "deco_sparkle_hearts",
+    "cat": "deco",
+    "label": "星芒粉双心",
+    "src": "./assets/photo_stickers/deco_sparkle_hearts.png",
+    "w": 94,
+    "h": 86
+  },
+  {
+    "id": "deco_pastel_hearts",
+    "cat": "deco",
+    "label": "梦幻彩虹三心",
+    "src": "./assets/photo_stickers/deco_pastel_hearts.png",
+    "w": 90,
+    "h": 85
+  },
+  {
+    "id": "deco_pastel_star",
+    "cat": "deco",
+    "label": "梦幻星芒",
+    "src": "./assets/photo_stickers/deco_pastel_star.png",
+    "w": 80,
+    "h": 81
+  },
+  {
+    "id": "deco_ribbon_pink",
+    "cat": "deco",
+    "label": "粉色蝴蝶结",
+    "src": "./assets/photo_stickers/deco_ribbon_pink.png",
+    "w": 69,
+    "h": 58
+  },
+  {
+    "id": "deco_ribbon_purple",
+    "cat": "deco",
+    "label": "紫色蝴蝶结",
+    "src": "./assets/photo_stickers/deco_ribbon_purple.png",
+    "w": 68,
+    "h": 58
+  },
+  {
+    "id": "deco_twinkle_gold",
+    "cat": "deco",
+    "label": "金色双闪",
+    "src": "./assets/photo_stickers/deco_twinkle_gold.png",
+    "w": 56,
+    "h": 57
+  },
+  {
+    "id": "deco_twinkle_fine",
+    "cat": "deco",
+    "label": "精致星闪",
+    "src": "./assets/photo_stickers/deco_twinkle_fine.png",
+    "w": 60,
+    "h": 59
+  },
+  {
+    "id": "deco_spark_dots",
+    "cat": "deco",
+    "label": "星点装饰",
+    "src": "./assets/photo_stickers/deco_spark_dots.png",
+    "w": 85,
+    "h": 57
+  },
+  {
+    "id": "deco_tears",
+    "cat": "deco",
+    "label": "瀑布泪流",
+    "src": "./assets/photo_stickers/deco_tears.png",
+    "w": 68,
+    "h": 48
+  },
+  {
+    "id": "deco_love_arrow",
+    "cat": "deco",
+    "label": "love箭头",
+    "src": "./assets/photo_stickers/deco_love_arrow.png",
+    "w": 102,
+    "h": 43
+  },
+  {
+    "id": "deco_love_bubble",
+    "cat": "deco",
+    "label": "love气泡",
+    "src": "./assets/photo_stickers/deco_love_bubble.png",
+    "w": 73,
+    "h": 58
+  },
+  {
+    "id": "deco_kyun",
+    "cat": "deco",
+    "label": "きゅん♡",
+    "src": "./assets/photo_stickers/deco_kyun.png",
+    "w": 70,
+    "h": 45
+  },
+  {
+    "id": "deco_bubbles",
+    "cat": "deco",
+    "label": "梦幻泡泡链",
+    "src": "./assets/photo_stickers/deco_bubbles.png",
+    "w": 281,
+    "h": 41
+  },
+  {
+    "id": "txt_cansta",
+    "cat": "text",
+    "label": "キャンスタ♡",
+    "src": "./assets/photo_stickers/txt_cansta.png",
+    "w": 237,
+    "h": 69
+  },
+  {
+    "id": "txt_okaeri",
+    "cat": "text",
+    "label": "おかえり〜♡",
+    "src": "./assets/photo_stickers/txt_okaeri.png",
+    "w": 213,
+    "h": 50
+  },
+  {
+    "id": "txt_sjk_last",
+    "cat": "text",
+    "label": "Sjkラスト1日",
+    "src": "./assets/photo_stickers/txt_sjk_last.png",
+    "w": 231,
+    "h": 82
+  },
+  {
+    "id": "txt_munimuni",
+    "cat": "text",
+    "label": "むにむに〜♡",
+    "src": "./assets/photo_stickers/txt_munimuni.png",
+    "w": 227,
+    "h": 58
+  },
+  {
+    "id": "txt_suki",
+    "cat": "text",
+    "label": "すき〜！",
+    "src": "./assets/photo_stickers/txt_suki.png",
+    "w": 134,
+    "h": 56
+  },
+  {
+    "id": "txt_sukipi",
+    "cat": "text",
+    "label": "すきぴ♡",
+    "src": "./assets/photo_stickers/txt_sukipi.png",
+    "w": 136,
+    "h": 51
+  },
+  {
+    "id": "txt_gekikawa",
+    "cat": "text",
+    "label": "激カワ💗💜",
+    "src": "./assets/photo_stickers/txt_gekikawa.png",
+    "w": 181,
+    "h": 49
+  },
+  {
+    "id": "txt_owaranaide",
+    "cat": "text",
+    "label": "おわらないでーっ！",
+    "src": "./assets/photo_stickers/txt_owaranaide.png",
+    "w": 290,
+    "h": 52
+  },
+  {
+    "id": "txt_houkago",
+    "cat": "text",
+    "label": "放課後",
+    "src": "./assets/photo_stickers/txt_houkago.png",
+    "w": 115,
+    "h": 47
+  },
+  {
+    "id": "txt_houkago_date",
+    "cat": "text",
+    "label": "放課後デート",
+    "src": "./assets/photo_stickers/txt_houkago_date.png",
+    "w": 175,
+    "h": 46
+  },
+  {
+    "id": "txt_uchira",
+    "cat": "text",
+    "label": "うちら最強♡",
+    "src": "./assets/photo_stickers/txt_uchira.png",
+    "w": 205,
+    "h": 56
+  },
+  {
+    "id": "txt_moreta",
+    "cat": "text",
+    "label": "盛れた！",
+    "src": "./assets/photo_stickers/txt_moreta.png",
+    "w": 134,
+    "h": 53
+  },
+  {
+    "id": "txt_omoide",
+    "cat": "text",
+    "label": "✨思い出✨",
+    "src": "./assets/photo_stickers/txt_omoide.png",
+    "w": 146,
+    "h": 54
+  },
+  {
+    "id": "txt_majimuri",
+    "cat": "text",
+    "label": "まじむりㅠㅠ",
+    "src": "./assets/photo_stickers/txt_majimuri.png",
+    "w": 168,
+    "h": 46
+  },
+  {
+    "id": "txt_chu",
+    "cat": "text",
+    "label": "chu♡",
+    "src": "./assets/photo_stickers/txt_chu.png",
+    "w": 102,
+    "h": 51
+  },
+  {
+    "id": "txt_love",
+    "cat": "text",
+    "label": "love〜",
+    "src": "./assets/photo_stickers/txt_love.png",
+    "w": 125,
+    "h": 53
+  },
+  {
+    "id": "txt_nakayoshi",
+    "cat": "text",
+    "label": "なかよし",
+    "src": "./assets/photo_stickers/txt_nakayoshi.png",
+    "w": 127,
+    "h": 45
+  },
+  {
+    "id": "txt_date_stamp",
+    "cat": "text",
+    "label": "日期印章",
+    "src": "./assets/photo_stickers/txt_date_stamp.png",
+    "w": 187,
+    "h": 40
+  }
+]

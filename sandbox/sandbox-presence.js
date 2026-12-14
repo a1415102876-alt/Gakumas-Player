@@ -1,7 +1,7 @@
 // Reuse the original frontend's roster, weights and seeded timetable. These
 // modules only register pure helpers; they do not load the old app or save.
 import './world/events-pool.js';
-import './world/campus-behavior.js';
+import './world/campus-behavior.js?v=20261213-all-present-v1';
 import { canonicalSandboxLocationId, getSandboxLocation, locationAreaFor } from './sandbox-world.js?v=20261125-scenes-v2';
 import { idolVisible } from './sandbox-orders.js';
 import { canonicalCastIdol, mergeSandboxCampusPresence, normalizeSceneCast, sameCastIdol } from './sandbox-cast.js?v=20261125-scenes-v2';
@@ -9,8 +9,18 @@ import { storyGuidePlacements } from './sandbox-story-guide.js?v=20261125-calend
 import { HUB_LOCATION_ID, slotIndexAtMinutes, soloFallbackSpot } from './sandbox-slots.js?v=20261125-calendar-v1';
 
 const LOCATION_IDS = Object.freeze({
-  school_entrance: 'toschool', club_room: 'club_building', auditorium: 'hall_exterior',
-  gymnasium: 'gymnasium', producer_classroom: 'home_classroom', courtyard: 'inner_garden',
+  school_entrance: 'toschool',
+  club_room: 'club_building',
+  auditorium: 'hall_exterior',
+  outstage: 'hall_exterior',
+  gymnasium: 'gymnasium',
+  playground: 'school_ground',
+  producer_classroom: 'home_classroom',
+  idol_classroom: 'idol_classroom',
+  courtyard: 'inner_garden',
+  dining_hall: 'school_cafeteria',
+  student_store: 'school_store',
+  special_education: 'dance_room',
 });
 const ACTIVITY_LABELS = Object.freeze({
   group_lesson: '上课或课后复习', solo_training: '自主练习', rest_tea: '休息片刻',
@@ -26,7 +36,7 @@ export const isSandboxCampusLocation = id => {
 export function resolveSandboxCampusPresence(state = {}) {
   const day = Math.max(1, Math.round(Number(state.day) || 1));
   const minutes = Math.max(0, Math.min(1440, Number(state.time?.clockMinutes) || 480));
-  const idolName = String(state.idolId || '藤田琴音');
+  const idolName = state.idolId === '' ? '' : String(state.idolId || '藤田琴音');
   const phase = minutes < 12 * 60 ? 'morning' : minutes < 14 * 60 ? 'midday' : minutes < 18 * 60 ? 'afternoon' : 'evening';
   const slotKey = `${day}@${phase}`;
   const api = globalThis.HatsuWorld.campusBehavior;
@@ -55,7 +65,7 @@ export function resolveSandboxCampusPresence(state = {}) {
  * （比如小卖部）或正好是家教室时，用这个时段的默认去处。
  */
 export function producedIdolSoloSpot(state = {}) {
-  const idolName = String(state.idolId || '藤田琴音');
+  const idolName = state.idolId === '' ? '' : String(state.idolId || '藤田琴音');
   const minutes = Math.max(0, Math.min(1440, Number(state.time?.clockMinutes) || 480));
   const slotIndex = slotIndexAtMinutes(minutes);
   let locationId = '';

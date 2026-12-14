@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateCurve, LiveEffects, minMax, minMaxColor } from '../gakumas-live-effects.js';
+import { evaluateCurve, LiveEffects, minMax, minMaxColor, parseLiveEffects } from '../gakumas-live-effects.js';
 
 const close = (actual, expected, epsilon = 1e-6) => assert.ok(Math.abs(actual - expected) < epsilon, `${actual} != ${expected}`);
 const constant = s => ({ m: 0, s, n: 0, max: null, min: null });
@@ -70,6 +70,35 @@ test('a clip simulates at clip-local time, is deterministic on seek and hides ou
     effects.update(6.2);
     assert.equal(sim.particles.length, 0);
     assert.equal(effects.group.children.every(mesh => !mesh.visible), true);
+});
+
+test('legacy and JSON-safe infinite lifetimes preserve the clip and have a finite warmup on seek', () => {
+    const system = burstSystem();
+    Object.assign(system, { looping: true, prewarm: true });
+    system.modules.InitialModule.startLifetime = constant('Infinity');
+    const json = JSON.stringify({
+        clips: [{ track: 'Infinity', start: 0, duration: 10, clipIn: 0, timeScale: 1, seed: 1, systems: [0] }],
+        systems: [system],
+        materials: { m: { texture: null, blend: 'add', color: [1, 1, 1, 1], baseColor: [1, 1, 1, 1], tiling: [1, 1, 0, 0] } },
+    });
+    for (const text of [json, json.replace('"s":"Infinity"', '"s":Infinity')]) {
+        const data = parseLiveEffects(text);
+        assert.equal(data.clips[0].track, 'Infinity');
+        const effects = new LiveEffects(data, {});
+        const sim = effects.clips[0].sims[0];
+        assert.equal(sim.maxLifetime, Infinity);
+        assert.equal(sim.prewarm, 1);
+        effects.update(6.9);
+        const count = sim.particles.length;
+        assert.ok(count > 5);
+        effects.update(0.5);
+        assert.ok(sim.particles.length < count);
+        effects.update(6.9);
+        assert.equal(sim.particles.length, count);
+        effects.update(10.5);
+        assert.equal(sim.particles.length, 0);
+    }
+    assert.throws(() => parseLiveEffects('{"other":Infinity}'), SyntaxError);
 });
 
 test('prewarmed looping systems are already populated when their clip starts', () => {

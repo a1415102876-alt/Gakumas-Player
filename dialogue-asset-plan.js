@@ -2,7 +2,7 @@ import { findIdlePlaylistIndex, indexMotionFiles, isIdleMotion } from './core.js
 import { motionAssetUrls, motionAvailability } from './library-client.js';
 import { idolCostumeVariant } from './beat-costumes.js';
 import { secondaryMotionProfileForModel } from './secondary-motion-profile.js?v=20261119-agitato';
-import { parsePortraitCue, selectPortraitPerformance } from './portrait-cues.js?v=20261103-paired-face-v1';
+import { parsePortraitCue, selectPortraitPerformance } from './portrait-cues.js?v=20261212-seated-posture-v1';
 import { SCENE_IDOLS } from './scene-protocol.js';
 import { textureDescriptor, GAKUMAS_ACTIVE_TEXTURE_KINDS } from './gakumas-materials.js';
 import { isBeatScene, resolveBeatBackgroundAsset } from './beat-background-assets.js';

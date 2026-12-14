@@ -19,7 +19,7 @@ test('特殊教室是一组场景：入口大厅、舞蹈、声乐、视觉、�
 });
 
 test('大堂、部室栋、运动场、宿舍也有子场景；校内地图和单独地点自成一组', () => {
-  assert.deepEqual(sceneGroupFor('hall_exterior').scenes.map((scene) => scene.locationId), ['hall_exterior', 'hall_seats', 'hall_offstage', 'hall_waiting']);
+  assert.deepEqual(sceneGroupFor('hall_exterior').scenes.map((scene) => scene.locationId), ['hall_exterior', 'hall_offstage', 'hall_waiting']);
   assert.ok(sceneGroupFor('club_building').scenes.some((scene) => scene.locationId === 'student_council'));
   assert.ok(sameSceneGroup('school_pool', 'school_ground'));
   assert.ok(sameSceneGroup('dorm_laundry', 'dorm_terrace'));

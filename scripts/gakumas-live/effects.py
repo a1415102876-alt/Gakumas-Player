@@ -26,7 +26,8 @@ from unity_assets import AssetSet
 SKIP_GROUPS = ("sweat",)
 SUPPORTED_MODULES = {"InitialModule", "ShapeModule", "EmissionModule", "SizeModule", "RotationModule", "ColorModule",
                      "ColorBySpeedModule", "VelocityModule", "ClampVelocityModule", "NoiseModule", "UVModule",
-                     "TrailModule", "ForceModule", "RotationBySpeedModule", "SizeBySpeedModule", "InheritVelocityModule"}
+                     "TrailModule", "ForceModule", "RotationBySpeedModule", "SizeBySpeedModule", "InheritVelocityModule",
+                     "SubModule"}
 MAIN_FIELDS = ("lengthInSec", "simulationSpeed", "looping", "prewarm", "startDelay", "moveWithTransform", "scalingMode",
                "randomSeed", "autoRandomSeed")
 RENDER_FIELDS = {"m_RenderMode": "mode", "m_LengthScale": "lengthScale", "m_VelocityScale": "velocityScale",
@@ -65,7 +66,10 @@ def compact(value):
         if set(value) == {"m_FileID", "m_PathID"}:
             return None
         if "minMaxState" in value and "scalar" in value:
-            return {"m": value["minMaxState"], "s": round(value["scalar"], 6), "n": round(value["minScalar"], 6),
+            # Infinite particle lifetimes are legal in Unity, but bare Infinity
+            # causes browsers to reject the entire effects timeline.
+            scalar = value["scalar"]
+            return {"m": value["minMaxState"], "s": "Infinity" if scalar == math.inf else round(scalar, 6), "n": round(value["minScalar"], 6),
                     "max": _keys(value.get("maxCurve")), "min": _keys(value.get("minCurve"))}
         if "minMaxState" in value and "minColor" in value:
             return {"m": value["minMaxState"], "max": _color(value["maxColor"]), "min": _color(value["minColor"]),
@@ -176,8 +180,12 @@ class EffectExporter:
         rtree = assets.tree(renderer) if renderer is not None else {}
         materials = [assets.resolve(m, renderer) for m in rtree.get("m_Materials", [])] if renderer is not None else []
         modules = {}
+        raw_sub = None
         for name, value in tree.items():
             if not (isinstance(value, dict) and value.get("enabled")):
+                continue
+            if name == "SubModule":
+                raw_sub = value
                 continue
             if name not in SUPPORTED_MODULES:
                 self.issues.append(f"{path}: {name} not simulated")
@@ -194,9 +202,26 @@ class EffectExporter:
                  **world_transform(assets.parent_chain(game_object)),
                  **{k: compact(tree[k]) for k in MAIN_FIELDS if k in tree},
                  "modules": modules, "renderer": render}
-        self.system_index[path] = len(self.systems)
+        idx = len(self.systems)
+        self.system_index[path] = idx
         self.systems.append(entry)
-        return self.system_index[path]
+        if raw_sub is not None:
+            resolved_subs = []
+            for se in raw_sub.get("subEmitters") or []:
+                sub_ps = assets.resolve(se.get("emitter"), ps)
+                if sub_ps is None:
+                    continue
+                sub_idx = self.system(sub_ps)
+                self.systems[sub_idx]["subEmitter"] = True
+                resolved_subs.append({
+                    "emitter": sub_idx,
+                    "type": int(se.get("type", 0)),
+                    "properties": int(se.get("properties", 0)),
+                    "emitProbability": round(float(se.get("emitProbability", 1.0)), 6),
+                })
+            if resolved_subs:
+                modules["SubModule"] = {"subEmitters": resolved_subs}
+        return idx
 
     def hierarchy(self, game_object, out: list[int], depth: int = 0):
         """Particle systems under an object, parents first; inactive children are skipped."""
@@ -248,6 +273,15 @@ def export_effects(assets: AssetSet, bundle: str, out_dir: Path) -> tuple[dict |
                         continue
                     systems: list[int] = []
                     exporter.hierarchy(source, systems)
+                    seen_sys = set(systems)
+                    i_sys = 0
+                    while i_sys < len(systems):
+                        for se in exporter.systems[systems[i_sys]].get("modules", {}).get("SubModule", {}).get("subEmitters", []):
+                            sub_idx = se.get("emitter")
+                            if isinstance(sub_idx, int) and sub_idx not in seen_sys:
+                                seen_sys.add(sub_idx)
+                                systems.append(sub_idx)
+                        i_sys += 1
                     if not systems:
                         continue
                     clips.append({"track": label, "name": clip["m_DisplayName"], "start": round(clip["m_Start"], 6),

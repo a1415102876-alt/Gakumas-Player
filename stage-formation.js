@@ -23,6 +23,9 @@ export const FORMATION_SPACING = Object.freeze({
     trioVDepthMeters: 1.0,
     trioVWidthMeters: 1.1,
     trioVInwardToeDegrees: 8,
+    trioRowWidthMeters: 1.84,
+    trioRowDepthMeters: 0.40,
+    trioRowInwardToeDegrees: 12,
 });
 
 /** Rough camera angles. Fake OTS stays inside fakeOtsYawLimitDegrees. */
@@ -46,6 +49,7 @@ export const FORMATION_IDS = Object.freeze([
     'trio_one_vs_two',
     'duo_staggered',
     'trio_v_shape',
+    'trio_row',
 ]);
 
 const DOF_NONE = Object.freeze({ intent: 'none' });
@@ -60,15 +64,13 @@ const DOF_FOREGROUND_BLUR_BACKGROUND_FOCUS = Object.freeze({
     focus: 'background',
 });
 
-// 3D-only layouts fall back to the 2D picture of the same relationship, and
-// the 2D-only layouts fall back the other way. One step, no chains.
+// 3D-only layouts fall back to the 2D picture of the same relationship.
+// duo_staggered (ref #4) and trio_v_shape (ref #3) are native on both 3D and 2D.
 const FORMATION_FALLBACK = Object.freeze({
     duo_face_to_face: Object.freeze({ '2d': 'duo_staggered' }),
     duo_front_back: Object.freeze({ '2d': 'duo_staggered' }),
     trio_circle: Object.freeze({ '2d': 'trio_v_shape' }),
     trio_one_vs_two: Object.freeze({ '2d': 'trio_v_shape' }),
-    duo_staggered: Object.freeze({ '3d': 'duo_face_to_face' }),
-    trio_v_shape: Object.freeze({ '3d': 'trio_circle' }),
 });
 
 const VARIANTS = Object.freeze({
@@ -127,6 +129,7 @@ function makeCamera({
     id,
     framing,
     subjectSlot = null,
+    foregroundSlot = null,
     size,
     family,
     orbitYawDegrees = 0,
@@ -138,6 +141,7 @@ function makeCamera({
         id,
         framing,
         subjectSlot,
+        foregroundSlot,
         size,
         family,
         orbitYawDegrees,
@@ -201,6 +205,23 @@ function buildSingle() {
                 family: 'closeup',
                 dof: DOF_BACKGROUND_BLUR,
                 speakerShot: true,
+            }),
+            makeCamera({
+                id: 'medium_bust',
+                framing: 'standard chest-up medium close',
+                subjectSlot: 'center',
+                size: 'medium',
+                family: 'medium',
+                dof: DOF_BACKGROUND_BLUR,
+            }),
+            makeCamera({
+                id: 'oblique_medium',
+                framing: 'three-quarter oblique medium with soft background blur',
+                subjectSlot: 'center',
+                size: 'medium',
+                family: 'oblique',
+                orbitYawDegrees: -28,
+                dof: DOF_BACKGROUND_BLUR,
             }),
             makeCamera({
                 id: 'side_half_body',
@@ -309,6 +330,13 @@ function buildDuoFaceToFace() {
                 family: 'ots',
                 dof: DOF_BACKGROUND_BLUR,
             }),
+            makeCamera({
+                id: 'side_two_shot_low',
+                framing: 'side two-shot framing both actors with slight low angle',
+                size: 'wide',
+                family: 'two_shot',
+                orbitPitchDegrees: -8,
+            }),
         ],
     });
 }
@@ -375,6 +403,22 @@ function buildTrioCircle() {
                 family: 'orbit',
                 speakerShot: true,
             })),
+            ...slots.map(slot => makeCamera({
+                id: `ots_over_${slot.id}_to_pair`,
+                framing: `over ${slot.id}'s blurred shoulder framing the other two actors`,
+                foregroundSlot: slot.id,
+                size: 'medium',
+                family: 'ots_pair',
+                dof: DOF_BACKGROUND_BLUR,
+            })),
+            ...slots.map(slot => makeCamera({
+                id: `between_two_to_${slot.id}`,
+                framing: `telephoto medium-close on ${slot.id} framed between the other two actors' blurred shoulders`,
+                subjectSlot: slot.id,
+                size: 'medium',
+                family: 'between_pair',
+                dof: DOF_BACKGROUND_BLUR,
+            })),
         ],
     });
 }
@@ -401,8 +445,18 @@ function buildTrioOneVsTwo() {
             makeCamera({
                 id: 'ots_on_pair',
                 framing: 'over-the-shoulder of the single, both of the pair in frame',
+                foregroundSlot: 'single',
                 size: 'medium',
                 family: 'ots_pair',
+                dof: DOF_BACKGROUND_BLUR,
+            }),
+            makeCamera({
+                id: 'behind_single_center',
+                framing: 'centered behind the single actor with the pair flanking left and right',
+                foregroundSlot: 'single',
+                size: 'medium',
+                family: 'behind_center',
+                dof: DOF_BACKGROUND_BLUR,
             }),
             makeCamera({
                 id: 'ots_on_pair_left',
@@ -421,6 +475,15 @@ function buildTrioOneVsTwo() {
                 speakerShot: true,
             }),
             makeCamera({
+                id: 'between_pair_to_single',
+                framing: 'telephoto medium-close on the single actor framed between both pair shoulders',
+                subjectSlot: 'single',
+                size: 'medium',
+                family: 'between_pair',
+                dof: DOF_BACKGROUND_BLUR,
+                speakerShot: true,
+            }),
+            makeCamera({
                 id: 'pair_pov_low_on_single',
                 framing: 'two-person POV, slight low angle on the single',
                 subjectSlot: 'single',
@@ -428,7 +491,6 @@ function buildTrioOneVsTwo() {
                 family: 'pov',
                 orbitPitchDegrees: FORMATION_CAMERA.lowAnglePitchDegrees,
                 dof: DOF_BACKGROUND_BLUR,
-                speakerShot: true,
             }),
         ],
     });
@@ -447,7 +509,7 @@ function buildDuoStaggered() {
     return finish({
         id: 'duo_staggered',
         variant: null,
-        media: ['2d'],
+        media: ['3d', '2d'],
         summary: 'Left-front and right-back, 1.0 m of depth, three-quarter faces looking at each other.',
         defaultCameraId: 'depth_dual_medium',
         slots,
@@ -503,7 +565,7 @@ function buildTrioV(variant) {
     return finish({
         id: 'trio_v_shape',
         variant,
-        media: ['2d'],
+        media: ['3d', '2d'],
         summary,
         defaultCameraId: 'trio_front_wide',
         slots,
@@ -527,6 +589,49 @@ function buildTrioV(variant) {
     });
 }
 
+function buildTrioRow() {
+    const halfWidth = FORMATION_SPACING.trioRowWidthMeters / 2;
+    const halfDepth = FORMATION_SPACING.trioRowDepthMeters / 2;
+    const toe = FORMATION_SPACING.trioRowInwardToeDegrees;
+    const slots = indexSlots([
+        makeSlot('left', -halfWidth, halfDepth, toe),
+        makeSlot('center', 0, -halfDepth, 0),
+        makeSlot('right', halfWidth, halfDepth, -toe),
+    ]);
+    return finish({
+        id: 'trio_row',
+        variant: null,
+        media: ['3d', '2d'],
+        summary: 'Three actors in a shallow concave arc facing the camera/producer (left & right slightly forward, center slightly recessed).',
+        defaultCameraId: 'trio_row_wide',
+        slots,
+        cameras: [
+            makeCamera({
+                id: 'trio_row_wide',
+                framing: 'trio shallow-arc row wide facing the camera',
+                size: 'wide',
+                family: 'wide',
+            }),
+            makeCamera({
+                id: 'trio_row_oblique',
+                framing: 'oblique three-quarter wide of the trio arc',
+                size: 'wide',
+                family: 'oblique',
+                orbitYawDegrees: 18,
+            }),
+            ...slots.map(slot => makeCamera({
+                id: `telephoto_closeup_${slot.id}`,
+                framing: `telephoto close-up with background blur on ${slot.id}`,
+                subjectSlot: slot.id,
+                size: 'close',
+                family: 'closeup',
+                dof: DOF_BACKGROUND_BLUR,
+                speakerShot: true,
+            })),
+        ],
+    });
+}
+
 const BUILDERS = Object.freeze({
     single: () => buildSingle(),
     duo_side_by_side: () => buildDuoSideBySide(),
@@ -536,6 +641,7 @@ const BUILDERS = Object.freeze({
     trio_one_vs_two: () => buildTrioOneVsTwo(),
     duo_staggered: () => buildDuoStaggered(),
     trio_v_shape: variant => buildTrioV(variant || 'one_front'),
+    trio_row: () => buildTrioRow(),
 });
 
 function normalizeMedium(medium) {

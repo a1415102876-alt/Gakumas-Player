@@ -248,7 +248,9 @@ void main() {
     if (gkHasMap > 0.5) base *= texture2D(gkMap, vGkUv);
     if (base.a < gkAlphaCutoff) discard;
     if (gkUnlit > 0.5) {
-        gl_FragColor = linearToOutputTexel(vec4(gkGrade(gkApplyFog(base.rgb * gkEmissionColor)), base.a));
+        vec3 unlitCol = gkGrade(gkApplyFog(base.rgb * gkEmissionColor));
+        if (gkPremultiply > 0.5) unlitCol *= base.a;
+        gl_FragColor = linearToOutputTexel(vec4(unlitCol, base.a));
         return;
     }
 
@@ -732,7 +734,10 @@ export class GakumasSceneStage {
         const vegetation = shader === 'Environment/Vegetation';
         const water = shader === 'Environment/SimpleWaterFlow' && this.riverbedAssets;
         const defValue = unity.colors?._DefValue || [1, 1, 1, 1];
-        const emissionColor = hdrLinearColor(unity.colors?._EmissionColor || [0, 0, 0]);
+        const isCloud = shader === 'Campus/Cloud';
+        const emissionColor = isCloud
+            ? hdrLinearColor(unity.colors?._CloudColor || [1, 1, 1])
+            : hdrLinearColor(unity.colors?._EmissionColor || [0, 0, 0]);
         const normalMap = source.normalMap || null;
         const atlas = probe?.probe.atlas;
         const sh = shCoefficients(info.lightProbe) || shCoefficients(this.sidecar.environment?.ambientProbe) || Array.from({ length: 9 }, (_, i) => (i === 0 ? [1, 1, 1] : [0, 0, 0]));
@@ -775,7 +780,7 @@ export class GakumasSceneStage {
                 gkSurface: { value: new THREE.Vector2(floats._Metallic ?? 0, floats._Smoothness ?? 0.5) },
                 gkEmissionColor: { value: new THREE.Vector3(...emissionColor) },
                 gkEmissionAlbedoScale: { value: floats._EmissionAlbedoScale ?? 0 },
-                gkUnlit: { value: shader === 'Environment/Emission' ? 1 : 0 },
+                gkUnlit: { value: (shader === 'Environment/Emission' || isCloud) ? 1 : 0 },
                 gkPremultiply: { value: premultiply ? 1 : 0 },
                 gkVegetation: { value: vegetation ? 1 : 0 },
                 gkSSSColor: { value: new THREE.Vector3(...(vegetation ? linearColor(unity.colors?._SSSColor || [0, 0, 0]) : [0, 0, 0])) },

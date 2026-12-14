@@ -22,6 +22,29 @@
 
 播放页：仓库根目录的 `gakumas-live-player.html` / `gakumas-live-player.js`；灯光设备由 `gakumas-live-equipment-core.js`（纯求值，`node --test tests/live-equipment-core.test.mjs`）和 `gakumas-live-equipment.js`（three.js 渲染）实现。
 
+## 离线录制与分段导出
+
+启动本机 `node server.mjs` 后，用 Chrome 或 Edge 打开 [美铃 Solo 1 片段示例](http://127.0.0.1:4173/gakumas-live-player.html?data=./output/gakumas-live/hmsz-001/&costume=Solo1&start=139.4&end=143.4)。右下角点「导出」，填入起止秒数，或拖动进度条后点「取当前」。点「开始导出」，合成完再点「下载 MP4」。不设范围时默认整曲。自由沙盒内嵌演出不显示录制按钮。
+
+- 需要项目目录下完整的 Live 数据和同源的 M4A 或 WAV 音轨。只填远程曲目 ID 时请换成本地 `data` 路径。播放器仍须能加载角色和服装。修改服务代码后重启服务。
+- 本机 FFmpeg 需提供 `libopenh264` 与 `aac`，可用 `FFMPEG_PATH` 指定可执行文件。浏览器需支持 WebCodecs 的 VP9 或 VP8 编码。
+- 输出 1920 × 1080、60 fps、H.264 + AAC，只录舞台画布，使用当前演唱音轨。起止秒数四舍五入到最近一帧，包含起点，排除终点。截取中段时会提前模拟最多一秒的物理，因此发丝等细节可能与从头播放有差别。单次最多 15 分钟，中间视频限 512 MB。可加 `&quality=high` 沿用高画质预览设置。
+
+批量导出是可选功能，需要本机 Chrome 和 Node 能解析的 `playwright-core`，也可以把 `PLAYWRIGHT_CORE` 环境变量指向已安装的模块目录。使用 Edge 时设置 `LIVE_BROWSER=msedge`。把片段列表保存为 UTF-8 的 `clips.json`。
+
+```json
+[
+  { "id": "hmsz-001", "name": "01-intro", "start": 139.4, "end": 143.4, "costume": "Solo1" },
+  { "id": "hski-001", "name": "02-saki", "start": 103.05, "end": 105.4, "costume": "Solo1", "quality": "high" }
+]
+```
+
+```powershell
+node scripts/gakumas-live/export-clips.mjs clips.json output/live-clips http://127.0.0.1:4173
+```
+
+每项从 `output/gakumas-live/<id>/` 读取，写到目标目录的 `<name>.mp4`。已有同名文件会跳过，要重剪请更换名字或输出目录。一个片段失败后仍处理后续片段，最后以非零退出码提示失败。
+
 ## 一键转换（convert_live.py）
 
 ```powershell

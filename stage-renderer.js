@@ -248,17 +248,20 @@ void main(){
         this.invalidate();
     }
 
-    // Every actor's shadow light renders into the same map: three redraws it at
-    // the start of each actor's own render call.
-    bindShadowMap(light) {
+    // Actors drawn in their own render calls share slot 0: three redraws the map
+    // at the start of each call. Actors drawn together in one call (a merged
+    // host and its guests) need a slot each, or the last light's depth
+    // overwrites the others and they sample a map made for someone else.
+    bindShadowMap(light, slot = 0) {
         const shadow = light?.shadow;
         if (!shadow) return;
         const size = shadow.mapSize.x;
-        let map = this.shadowMaps.get(size);
+        const key = slot > 0 ? `${size}:${slot}` : size;
+        let map = this.shadowMaps.get(key);
         if (!map) {
             map = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-            map.texture.name = `stage.shadowMap.${size}`;
-            this.shadowMaps.set(size, map);
+            map.texture.name = slot > 0 ? `stage.shadowMap.${size}.${slot}` : `stage.shadowMap.${size}`;
+            this.shadowMaps.set(key, map);
         }
         if (shadow.map !== map) {
             shadow.map = map;
@@ -637,7 +640,11 @@ void main(){
         this.composing = true;
         try {
             this.syncSize();
-            const actors = this.visibleActors();
+            // Merged guests (drawn inside their host's scene pass) update first so
+            // the host draws their current pose; they add no layer of their own.
+            const visible = this.visibleActors();
+            const guests = visible.filter(actor => actor.isMergedGuest?.());
+            const actors = guests.length ? visible.filter(actor => !guests.includes(actor)) : visible;
             if (this.renderer?.info) {
                 // Aggregate renderer counters only while at least one visible
                 // actor requests diagnostics. Otherwise preserve Three's
@@ -666,6 +673,7 @@ void main(){
                 else this.lookPass.presentTexture(background);
             }
             this.layerStarted = false;
+            for (const actor of guests) drawActor(actor);
             for (const actor of actors) drawActor(actor);
             // Scene parts nearer the camera than every actor (props in the
             // foreground, camera-locked decorations) go over the actor layers.

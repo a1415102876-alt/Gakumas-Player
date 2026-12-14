@@ -154,6 +154,18 @@
                 </div>
                 <textarea id="gpJapaneseText" class="gp-textarea" rows="5" maxlength="200000" placeholder="粘贴对应的日文译稿。留空时由 AI 生成日文台词。" lang="ja"></textarea>
               </div>
+              <div class="gp-script-source" style="margin-top:10px;gap:12px;flex-wrap:wrap;align-items:center;">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;">台词语言
+                  <select id="gpOutputLanguage" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(36,48,54,.2);background:#fff;font-size:13px;">
+                    <option value="zh">简体中文</option>
+                    <option value="zh-tw">繁体中文</option>
+                    <option value="ja">日文</option>
+                    <option value="en">英文</option>
+                  </select>
+                </label>
+                <label class="gp-switch" style="margin:0;"><input id="gpGenerateProducerVoice" type="checkbox" checked><span>开启制作人语音（关闭则制作人台词不填 TTS）</span></label>
+                <label class="gp-switch" style="margin:0;"><input id="gpExperimental3dStaging" type="checkbox"><span>（实验性）多人对话与 3D 镜头优化</span></label>
+              </div>
               <footer class="gp-card-foot">
                 <p id="gpComposeStatus" class="gp-status" role="status"></p>
                 <button id="gpGenerateBtn" class="gp-capsule gp-capsule-main" type="button"><span>整理成 Beat 脚本</span><svg aria-hidden="true"><use href="#gpArrow"/></svg></button>
@@ -365,8 +377,9 @@
       <fieldset>
         <legend>角色语音</legend>
         <label class="gp-switch"><input id="gpTtsEnabled" type="checkbox"><span>启用角色语音</span></label>
+        <label class="gp-switch"><input id="gpProducerVoiceEnabled" type="checkbox" checked><span>启用制作人语音（关闭后改为播台词音效）</span></label>
         <label>语音代理 URL<input id="gpTtsProxy" type="url" placeholder="https://example.com/api/fish-tts" autocomplete="off" spellcheck="false"></label>
-        <label>语音模型<input id="gpTtsModel" type="text" placeholder="s2.1-pro-free" autocomplete="off" spellcheck="false"></label>
+        <label>语音模型<input id="gpTtsModel" type="text" placeholder="s3-pro-free" autocomplete="off" spellcheck="false"></label>
         <label>Fish API Key<input id="gpTtsKey" type="password" placeholder="只保存在本机" autocomplete="off"></label>
       </fieldset>
       <fieldset id="gpIrodoriSettings" hidden>
@@ -402,13 +415,13 @@
           <label for="gpDialogueFontSize" class="gp-aa-name">台词字号</label>
           <div class="gp-font-size-row">
             <span aria-hidden="true">小</span>
-            <input id="gpDialogueFontSize" type="range" min="14" max="30" step="1" value="23" aria-describedby="gpDialogueFontNote">
+            <input id="gpDialogueFontSize" type="range" min="23" max="45" step="1" value="30" aria-describedby="gpDialogueFontNote">
             <span aria-hidden="true">大</span>
-            <output id="gpDialogueFontSizeValue" for="gpDialogueFontSize">23 px</output>
+            <output id="gpDialogueFontSizeValue" for="gpDialogueFontSize">30 px</output>
           </div>
           <p id="gpDialogueFontPreview" class="gp-font-preview" aria-hidden="true">制作人，今天也一起加油吧。</p>
         </div>
-        <p id="gpDialogueFontNote" class="gp-settings-note">播放和闲聊时对话框里台词的大小，拖动后立即生效。默认 23 px。</p>
+        <p id="gpDialogueFontNote" class="gp-settings-note">播放和闲聊时对话框里台词的大小（23–45 px），拖动后立即生效。默认 30 px。</p>
       </fieldset>
       <fieldset class="gp-custom-bg">
         <legend>自定义背景</legend>
@@ -438,6 +451,6 @@
   <script src="./fish-tts.js?v=producer-voice-v1"></script>
   <script type="module" src="./gakumas-player/notices.js?v=1"></script>
   <script type="module" src="./gakumas-player/gakumas-gakuen.js?v=20261107-gakuen-v1"></script>
-  <script type="module" src="./gakumas-player/gakumas-player.js?v=20261202-profile-bytes"></script>
+  <script type="module" src="./gakumas-player/gakumas-player.js?v=20261214-editor-player-v2"></script>
 </body>
 </html>

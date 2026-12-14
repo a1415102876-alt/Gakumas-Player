@@ -11,13 +11,18 @@ import {
     cameraPoseFromFormation,
     installLookFrameHook,
     lookTargetForMode,
+    measureSlotEyeHeights,
+    placeFormation,
     resolveStagingState,
     scaleCameraPose,
     stageWorldScale,
-    worldFromLocalMeters,
     solveActorLook,
-} from './staging-hookup.js?v=20261208-local-preview-v11';
+} from './staging-hookup.js?v=20261208-head-height-v1';
 import { applyCameraPose } from './scene-free-look.js?v=20261103-camera-lens-v1';
+import { evaluateCameraMotion } from './stage-camera-motion.js?v=20261208-camera-motion-v1';
+import { getFormation } from './stage-formation.js';
+import { rotateSlotOffset } from './stage-map-presets.js?v=20261208-map-editor-v1';
+import { createStagingMapEditor } from './staging-map-editor.js?v=20261208-occlusion-v1';
 
 const FG_BLUR_VERTEX = `
 varying vec2 vUv;
@@ -130,6 +135,11 @@ class ForegroundDefocusPass {
 }
 
 const BACKGROUND = '3d-adv-councilroom-00-00-noon';
+let editor = null;
+
+function currentBackground() {
+    return editor?.background || BACKGROUND;
+}
 
 const ui = {
     boot: document.getElementById('bootLine'),
@@ -138,10 +148,13 @@ const ui = {
     relationship: document.getElementById('relationship'),
     formation: document.getElementById('formation'),
     camera: document.getElementById('camera'),
+    motion: document.getElementById('motion'),
+    transition: document.getElementById('transition'),
     speaker: document.getElementById('speaker'),
     lookMode: document.getElementById('lookMode'),
     applyBtn: document.getElementById('applyBtn'),
     nextSpeakerBtn: document.getElementById('nextSpeakerBtn'),
+    replayMotionBtn: document.getElementById('replayMotionBtn'),
 };
 
 const state = {
@@ -155,11 +168,12 @@ const state = {
     assignment: [],
     bokehDof: null,
     fgDefocus: null,
+    motion: null,
 };
 
-function scriptForCount(count) {
+function scriptForCount(count, background = currentBackground()) {
     const lines = [
-        `<beat speaker="kotone" cue="idle" look="mao" position="left" background="${BACKGROUND}" shot="medium" wait="none">站位预览</beat>`,
+        `<beat speaker="kotone" cue="idle" look="mao" position="left" background="${background}" shot="medium" wait="none">站位预览</beat>`,
     ];
     if (count >= 2) {
         lines.push('<beat speaker="mao" cue="idle" look="kotone" position="right" shot="medium" wait="none">站位预览</beat>');
@@ -250,7 +264,27 @@ function measureHeadViewDepth(player) {
     return depth > 0 ? depth : null;
 }
 
-function syncCameras(app, host, pose, dof, scale = 12.5) {
+function resolveFocusDepthUnits(app, host, assignment, cameraMeta, dof, pose) {
+    const bySlot = new Map();
+    for (const item of assignment || []) {
+        const entry = app.director.entries.get(item.idolId);
+        const depth = measureHeadViewDepth(entry?.player);
+        if (depth != null) bySlot.set(item.slot.id, depth);
+    }
+    if (cameraMeta?.subjectSlot && bySlot.has(cameraMeta.subjectSlot)) {
+        return bySlot.get(cameraMeta.subjectSlot);
+    }
+    if (cameraMeta?.foregroundSlot && bySlot.size >= 2) {
+        const others = [...bySlot.entries()].filter(([id]) => id !== cameraMeta.foregroundSlot).map(([, d]) => d);
+        if (others.length) return others.reduce((a, b) => a + b, 0) / others.length;
+    }
+    if (dof?.focusTarget === 'background' && bySlot.size) {
+        return Math.max(...bySlot.values());
+    }
+    return measureHeadViewDepth(host) || Number(dof?.focus) || Number(pose?.focusDistance);
+}
+
+function syncCameras(app, host, pose, dof, scale = 12.5, assignment = null, cameraMeta = null) {
     if (!host?.camera || !pose) return null;
     applyFormationCamera(host.camera, pose);
     const useBokeh = dof?.mode === 'bokeh';
@@ -276,21 +310,21 @@ function syncCameras(app, host, pose, dof, scale = 12.5) {
         return dof;
     }
 
-    // Lock focal plane directly onto the host subject's real head view-Z depth
+    // Lock focal plane directly onto the active subject's real head view-Z depth
     // (in stage units, then divided by stage scale into metres for URP bokeh).
-    const liveFocusUnits = measureHeadViewDepth(host) || Number(dof.focus) || Number(pose.focusDistance);
+    const liveFocusUnits = resolveFocusDepthUnits(app, host, assignment, cameraMeta, dof, pose);
     const unit = Number(scale) > 0 ? Number(scale) : 12.5;
     const focusMeters = liveFocusUnits / unit;
     const nearMeters = Math.max(0.05, (host.camera.near || 0.1) / unit);
     const farMeters = Math.max(nearMeters + 1, (host.camera.far || 1000) / unit);
     const focalLength = Number(dof.focalLength)
-        || (24 / (2 * Math.tan(THREE.MathUtils.degToRad(host.camera.fov || 18) / 2)));
+        || (24 / (2 * Math.tan(THREE.MathUtils.degToRad(host.camera.fov || 24) / 2)));
     const vlDof = {
         quality: 3,
         useFNumber: true,
         fNumber: Number(dof.aperture) || 2.4,
-        maxBlurSpread: Number(dof.maxBlurSpread) || 0.85,
-        foregroundBlurExtrude: 1.0,
+        maxBlurSpread: Number(dof.maxBlurSpread) || 0.7,
+        foregroundBlurExtrude: Number.isFinite(dof.foregroundBlurExtrude) ? Number(dof.foregroundBlurExtrude) : 0.6,
         bladeCount: 6,
         bladeCurvature: 1.0,
         bladeRotation: 0,
@@ -314,18 +348,19 @@ function syncCameras(app, host, pose, dof, scale = 12.5) {
         host.postPass.bokehDof = state.bokehDof;
     }
 
-    // Softly defocus closer foreground actor layers (RGB + alpha feathered).
-    const fgBlurFraction = Number(dof.fgBlurFraction) || 0.006;
-    for (const entry of app.director.entries.values()) {
-        const player = entry.player;
-        if (!player || player === host || !entry.present || !player.postPass) continue;
-        const actorDepth = measureHeadViewDepth(player);
-        if (actorDepth != null && actorDepth < liveFocusUnits * 0.82) {
-            // Scale foreground blur gently with how far in front of the focus plane the actor stands.
-            const relDefocus = Math.min(1.25, Math.max(0.4, (liveFocusUnits - actorDepth) / (liveFocusUnits * 0.42)));
-            state.fgDefocus ||= new ForegroundDefocusPass();
-            state.fgDefocus.settings = { sigmaFraction: fgBlurFraction * relDefocus };
-            player.postPass.bokehDof = state.fgDefocus;
+    // Softly defocus closer foreground actor layers when foreground blur is requested.
+    const fgBlurFraction = Number(dof.fgBlurFraction) || 0;
+    if (fgBlurFraction > 0) {
+        for (const entry of app.director.entries.values()) {
+            const player = entry.player;
+            if (!player || player === host || !entry.present || !player.postPass) continue;
+            const actorDepth = measureHeadViewDepth(player);
+            if (actorDepth != null && actorDepth < liveFocusUnits * 0.85) {
+                const relDefocus = Math.min(1.25, Math.max(0.4, (liveFocusUnits - actorDepth) / (liveFocusUnits * 0.42)));
+                state.fgDefocus ||= new ForegroundDefocusPass();
+                state.fgDefocus.settings = { sigmaFraction: fgBlurFraction * relDefocus };
+                player.postPass.bokehDof = state.fgDefocus;
+            }
         }
     }
 
@@ -341,8 +376,37 @@ function syncCameras(app, host, pose, dof, scale = 12.5) {
 function presentHostScene(app, host, shot, cameraOptions) {
     if (!host) return false;
     const beat = app.compiled?.beats?.[Math.max(0, app.state.current)] || app.compiled?.beats?.[0];
-    const background = beat?.background || BACKGROUND;
+    const background = beat?.background || currentBackground();
     return app.scenePool.present(background, host, shot, 'center', cameraOptions);
+}
+
+function currentStageEntry(app) {
+    const entries = app.scenePool?.entries;
+    const named = entries?.get?.(currentBackground());
+    if (named?.loaded) return named;
+    return [...(entries?.values?.() || [])].find(entry => entry.loaded) || null;
+}
+
+/** Formation slots in stage units for an anchor (metres) plus per-slot offsets (anchor-local metres). */
+function placeSlots(formation, anchor, offsets, scale) {
+    const placed = placeFormation(formation, anchor);
+    return placed.slots.map(slot => {
+        const offset = rotateSlotOffset(offsets?.[slot.id], anchor.yaw);
+        return {
+            ...slot,
+            yaw: slot.yaw + offset.yaw,
+            metres: {
+                x: slot.position.x + offset.x,
+                y: slot.position.y + offset.y,
+                z: slot.position.z + offset.z,
+            },
+            position: {
+                x: (slot.position.x + offset.x) * scale,
+                y: (slot.position.y + offset.y) * scale,
+                z: (slot.position.z + offset.z) * scale,
+            },
+        };
+    });
 }
 
 async function loadCast(app, count) {
@@ -378,7 +442,9 @@ function applyPreview(app) {
         const controls = currentControls();
         const staging = resolveStagingState({
             actorCount: controls.actorCount,
-            relationship: controls.relationship,
+            // The relationship select already picks the formation select's value;
+            // an explicit relationship would override a hand-picked formation.
+            relationship: controls.formation ? undefined : controls.relationship,
             formation: controls.formation || state.lastFormationId || undefined,
             camera: controls.camera || undefined,
             speaker: controls.speaker || undefined,
@@ -394,25 +460,41 @@ function applyPreview(app) {
         if (ui.camera && staging.cameraId) ui.camera.value = staging.cameraId;
         if (ui.speaker && staging.speakerSlot) ui.speaker.value = staging.speakerSlot;
 
-        const stageEntry = [...(app.scenePool?.entries?.values?.() || [])].find(entry => entry.loaded);
-        const stage = stageEntry?.stage;
-        // Station is already at the world origin facing +Z. Use local formation
-        // metres scaled into stage units — do not re-add the anchor yaw.
+        const stage = currentStageEntry(app)?.stage;
+        // The layout's actor station is the stage origin facing +Z. The map
+        // editor moves the formation anchor (metres) and single slots from there.
         const scale = stageWorldScale(stage);
-        const placed = {
-            ...staging.formation,
-            slots: staging.formation.slots.map(slot => ({
-                ...slot,
-                position: worldFromLocalMeters(stage, slot.position),
-            })),
-        };
-        const cameraPose = scaleCameraPose(
-            cameraPoseFromFormation(staging.formation, staging.camera, { yaw: 0 }),
+        const anchor = editor ? editor.anchor() : { x: 0, y: 0, z: 0, yaw: 0 };
+        const offsets = editor ? editor.offsets() : {};
+        const slots = placeSlots(staging.formation, anchor, offsets, scale);
+        const placed = { ...staging.formation, slots };
+        const headHeightBySlot = measureSlotEyeHeights(director, staging.idols, slots, scale);
+        const idealPose = scaleCameraPose(
+            cameraPoseFromFormation(
+                { ...staging.formation, slots: slots.map(slot => ({ ...slot, position: slot.metres })) },
+                staging.camera,
+                anchor,
+                { headHeightBySlot },
+            ),
             scale,
         );
-        const dof = beatDofFromFormationCamera(staging.camera, cameraPose?.focusDistance, cameraPose?.fov);
+        const inspecting = Boolean(editor?.inspecting);
+        // Occlusion handling (same solver as Beat v2 playback): nearby framing,
+        // hidden props near the lens, near clip, and a motion path check.
+        const willSwitch = state.lastCameraId !== staging.cameraId || state.lastFormationId !== staging.formationId;
+        const solvedShot = editor?.solveShot({
+            stage,
+            scale,
+            pose: idealPose,
+            slots,
+            camera: staging.camera,
+            motionId: inspecting ? 'none' : (ui.motion?.value || 'none'),
+            transitionId: willSwitch ? (ui.transition?.value || 'none') : 'none',
+            fromPose: state.motion?.activePose || state.motion?.basePose || null,
+        }) || null;
+        const cameraPose = solvedShot?.pose || idealPose;
+        const dof = inspecting ? null : beatDofFromFormationCamera(staging.camera, cameraPose?.focusDistance, cameraPose?.fov);
         const shot = beatShotFromFormationCamera(staging.camera);
-        const anchor = { x: 0, y: 0, z: 0, yaw: 0 };
 
         const lookByIdol = {};
         for (let index = 0; index < placed.slots.length; index += 1) {
@@ -442,8 +524,26 @@ function applyPreview(app) {
             layout: stage?.sidecar?.layouts?.['calibrated-councilroom'] ? 'calibrated-councilroom' : '',
             dof: dof?.mode === 'bokeh' ? undefined : (dof || undefined),
         };
-        presentHostScene(app, host, shot, cameraOptions);
-        const appliedDof = syncCameras(app, host, cameraPose, dof, scale);
+        const prevPose = state.motion?.activePose || state.motion?.basePose || null;
+        const isCameraSwitch = Boolean(prevPose && (state.lastCameraId !== staging.cameraId || state.lastFormationId !== staging.formationId));
+        // Present the room with a fixed medium/center layout: on maps without a
+        // calibrated station the shot picks the generic layout, and the station
+        // (the anchor's origin) must not move when the camera changes.
+        presentHostScene(app, host, editor ? 'medium' : shot, cameraOptions);
+        const appliedDof = syncCameras(app, host, cameraPose, dof, scale, assignment, staging.camera);
+        const motionId = inspecting || solvedShot?.motionDropped ? 'none' : (ui.motion?.value || 'none');
+        const transitionId = isCameraSwitch && !inspecting && !solvedShot?.motionDropped ? (ui.transition?.value || 'none') : 'none';
+        startCameraMotion(app, {
+            host,
+            basePose: cameraPose,
+            fromPose: prevPose,
+            dof: appliedDof,
+            scale,
+            assignment,
+            cameraMeta: staging.camera,
+            motionId,
+            transitionId,
+        });
 
         for (const item of assignment) {
             const entry = app.director.entries.get(item.idolId);
@@ -458,15 +558,29 @@ function applyPreview(app) {
         state.lastFormationId = staging.formationId;
         state.lastCameraId = staging.cameraId;
         state.previousSpeaker = staging.speakerSlot || ui.speaker.value || '';
+        state.lastStaging = staging;
+
+        const baseSlots = Object.fromEntries(placeSlots(staging.formation, anchor, {}, scale)
+            .map(slot => [slot.id, { ...slot.position, yaw: slot.yaw }]));
+        editor?.afterApply({
+            stage,
+            scale,
+            host,
+            assignment,
+            cameraPose,
+            solved: solvedShot,
+            baseSlots,
+            placeSlots: (nextAnchor, nextOffsets) => placeSlots(staging.formation, nextAnchor, nextOffsets, scale),
+        });
 
         const lookSummary = assignment.map(item => {
             const look = lookByIdol[item.idolId];
             if (!look) return `${item.idolId}: —`;
-            return `${item.idolId}: eye ${look.yaw.eye.toFixed(1)}° / head ${look.yaw.head.toFixed(1)}° / body ${look.yaw.body.toFixed(1)}°`;
+            return `${item.idolId}: eye ${look.yaw.eye.toFixed(1)}° / head ${look.yaw.head.toFixed(1)}° / neck ${look.yaw.neck.toFixed(1)}° / chest ${look.yaw.chest.toFixed(1)}° / body ${look.yaw.body.toFixed(1)}°`;
         }).join('\n');
 
         const dofLine = appliedDof?.mode === 'bokeh'
-            ? `bokeh f/${appliedDof.aperture} · ${appliedDof.focalLength.toFixed(0)}mm · focus ${appliedDof.focusMeters.toFixed(2)}m (${appliedDof.focus.toFixed(2)}u) · fg blur`
+            ? `bokeh f/${appliedDof.aperture} · ${appliedDof.focalLength.toFixed(0)}mm · focus ${appliedDof.focusMeters.toFixed(2)}m (${appliedDof.focus.toFixed(2)}u)${appliedDof.fgBlurFraction > 0 ? ' · fg blur' : ' · bg only'}`
             : (appliedDof ? `f/${appliedDof.aperture} focus ${Number(appliedDof.focus).toFixed(2)}` : 'none');
 
         setStatus([
@@ -477,7 +591,7 @@ function applyPreview(app) {
             `dof: ${dofLine}`,
             `look (${controls.lookMode}):`,
             lookSummary,
-            'bones: head/eyes when present on the GLB; body via root yaw (attention held)',
+            'bones: Spine2/Neck/Head/Eyes with undo-apply + eye-leads-head damping; body via root yaw',
         ].join('\n'));
         setBoot(`就绪 · ${staging.formationId} / ${staging.cameraId}`);
     } catch (error) {
@@ -488,6 +602,93 @@ function applyPreview(app) {
     }
 }
 
+function stopCameraMotion() {
+    if (state.motion?.rafId) {
+        cancelAnimationFrame(state.motion.rafId);
+        state.motion.rafId = 0;
+    }
+}
+
+function updateLiveCamerasOnly(app, host, pose, dof, scale, assignment, cameraMeta) {
+    if (!host?.camera || !pose) return;
+    applyFormationCamera(host.camera, pose);
+    for (const entry of app.director.entries.values()) {
+        const player = entry.player;
+        if (!player?.camera) continue;
+        applyFormationCamera(player.camera, pose);
+        player.camera.fov = host.camera.fov;
+        player.camera.near = host.camera.near;
+        player.camera.far = host.camera.far;
+        player.camera.updateProjectionMatrix?.();
+    }
+    if (dof?.mode === 'bokeh' && host.postPass?.bokehDof === state.bokehDof && state.bokehDof?.settings) {
+        const liveFocusUnits = resolveFocusDepthUnits(app, host, assignment, cameraMeta, dof, pose);
+        const unit = Number(scale) > 0 ? Number(scale) : 12.5;
+        const focusMeters = liveFocusUnits / unit;
+        const nearMeters = Math.max(0.05, (host.camera.near || 0.1) / unit);
+        const farMeters = Math.max(nearMeters + 1, (host.camera.far || 1000) / unit);
+        const focalLength = 24 / (2 * Math.tan(THREE.MathUtils.degToRad(host.camera.fov || 24) / 2));
+        const vlDof = state.bokehDof.settings.dof;
+        const curve = dofCurve(vlDof, { focus: focusMeters, near: nearMeters, far: farMeters, focalLength });
+        if (curve) {
+            state.bokehDof.settings = { ...state.bokehDof.settings, ...curve, focus: focusMeters };
+        }
+    }
+}
+
+function startCameraMotion(app, { host, basePose, fromPose, dof, scale, assignment, cameraMeta, motionId, transitionId }) {
+    stopCameraMotion();
+    const useTransition = Boolean(transitionId && transitionId !== 'none' && fromPose);
+    const phase = useTransition ? 'transition' : 'motion';
+    const activeId = useTransition ? transitionId : (motionId || 'none');
+    const runner = {
+        app,
+        host,
+        basePose,
+        fromPose,
+        dof,
+        scale,
+        assignment,
+        cameraMeta,
+        motionId: motionId || 'none',
+        transitionId: transitionId || 'none',
+        phase,
+        activeId,
+        startMs: performance.now(),
+        activePose: basePose,
+        rafId: 0,
+    };
+    state.motion = runner;
+
+    if (activeId === 'none') return;
+
+    const tick = now => {
+        if (state.motion !== runner) return;
+        const elapsed = (now - runner.startMs) / 1000;
+        const res = evaluateCameraMotion(runner.activeId, runner.basePose, elapsed, {
+            fromPose: runner.phase === 'transition' ? runner.fromPose : null,
+            scale: runner.scale,
+        });
+        if (res.pose) {
+            runner.activePose = res.pose;
+            updateLiveCamerasOnly(runner.app, runner.host, res.pose, runner.dof, runner.scale, runner.assignment, runner.cameraMeta);
+        }
+        if (res.finished) {
+            if (runner.phase === 'transition' && runner.motionId !== 'none') {
+                runner.phase = 'motion';
+                runner.activeId = runner.motionId;
+                runner.startMs = now;
+                runner.rafId = requestAnimationFrame(tick);
+                return;
+            }
+            runner.rafId = 0;
+            return;
+        }
+        runner.rafId = requestAnimationFrame(tick);
+    };
+    runner.rafId = requestAnimationFrame(tick);
+}
+
 function pickFormationForCount(count, relationship) {
     if (count <= 1) return 'single';
     if (count === 2) {
@@ -496,6 +697,7 @@ function pickFormationForCount(count, relationship) {
         return 'duo_side_by_side';
     }
     if (relationship === 'one_vs_two') return 'trio_one_vs_two';
+    if (relationship === 'address_camera') return 'trio_v_shape';
     return 'trio_circle';
 }
 
@@ -509,6 +711,7 @@ function wireControls(app) {
         try {
             const count = Number(ui.actorCount.value) || 2;
             ui.formation.value = pickFormationForCount(count, ui.relationship.value);
+            editor?.resetPlacement();
             await loadCast(app, count);
             state.ready = true;
             applyPreview(app);
@@ -527,6 +730,24 @@ function wireControls(app) {
         applyPreview(app);
     });
     ui.camera.addEventListener('change', () => applyPreview(app));
+    ui.motion?.addEventListener('change', () => {
+        if (!state.motion?.basePose) return applyPreview(app);
+        startCameraMotion(app, {
+            ...state.motion,
+            fromPose: null,
+            motionId: ui.motion.value || 'none',
+            transitionId: 'none',
+        });
+    });
+    ui.replayMotionBtn?.addEventListener('click', () => {
+        if (!state.motion?.basePose) return;
+        startCameraMotion(app, {
+            ...state.motion,
+            fromPose: null,
+            motionId: ui.motion?.value || 'none',
+            transitionId: 'none',
+        });
+    });
     ui.lookMode.addEventListener('change', () => applyPreview(app));
     ui.speaker.addEventListener('change', () => applyPreview(app));
     ui.nextSpeakerBtn.addEventListener('click', () => {
@@ -564,6 +785,54 @@ async function main() {
     };
 
     wireControls(app);
+    editor = createStagingMapEditor({
+        app,
+        defaultBackground: BACKGROUND,
+        async reload({ background, actorCount, keepPlacement = false }) {
+            setBoot(`切换地图 ${background}，重新加载…`);
+            state.ready = false;
+            state.previousSpeaker = '';
+            stopCameraMotion();
+            if (!keepPlacement) editor.resetPlacement();
+            if (Number(actorCount) && Number(ui.actorCount.value) !== Number(actorCount)) {
+                ui.actorCount.value = String(actorCount);
+                ui.formation.value = pickFormationForCount(Number(actorCount), ui.relationship.value);
+            }
+            try {
+                await loadCast(app, Number(ui.actorCount.value) || 2);
+                state.ready = true;
+                applyPreview(app);
+            } catch (error) {
+                console.error(error);
+                setBoot('加载失败');
+                setStatus(`加载失败：${error?.message || error}`);
+                throw error;
+            }
+        },
+        apply: () => applyPreview(app),
+        applyStaging(choice) {
+            if (choice.relationship) ui.relationship.value = choice.relationship;
+            if (choice.lookMode) ui.lookMode.value = choice.lookMode;
+            const formation = choice.formationId ? getFormation(choice.formationId) : null;
+            if (formation) {
+                ui.formation.value = choice.formationId;
+                fillCameraOptions(formation, choice.cameraId);
+                fillSpeakerOptions(formation, [], choice.speakerSlot);
+            }
+            state.previousSpeaker = '';
+            applyPreview(app);
+        },
+        stopCameraMotion,
+        currentStaging: () => ({
+            actorCount: Number(ui.actorCount.value) || 2,
+            relationship: ui.relationship.value,
+            formationId: state.lastFormationId || ui.formation.value,
+            cameraId: state.lastCameraId || ui.camera.value,
+            speakerSlot: ui.speaker.value,
+            lookMode: ui.lookMode.value,
+        }),
+    });
+    window.stagingPreview.editor = editor;
 
     try {
         const count = Number(ui.actorCount.value) || 2;

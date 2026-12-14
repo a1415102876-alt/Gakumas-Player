@@ -10,7 +10,7 @@
 // Checked against an F9 capture's deferred light globals (_LightPosWS, _LightColor,
 // _LightAttenuation). The stage shader gets URP's attenuation for them: inverse square with
 // the smooth range window, spot cone saturate(dot * scale + offset)^2.
-import * as THREE from 'three';
+import * as THREE from './vendor/three/build/three.module.js';
 import { STREAM_STRIDE, S } from './gakumas-live-equipment-core.js?v=20261130-equipment-v2';
 
 // lights.bin channels per light per frame (older data has 12, without `anchor`).
@@ -26,7 +26,7 @@ const DEFAULT_INTENSITY = 0.6;
 // m_RenderingLayers include the actor layer (4). The stage lights (layer 1 only: Spot Light_S,
 // every equipment light) never reach the idol. An earlier version used every visible light
 // and needed 0.4 here to keep fktn-001 from washing out.
-const ACTOR_LIGHT_SCALE = 1;
+const ACTOR_LIGHT_SCALE = 0.35;
 const STAGE_LAYER = 1;
 const ACTOR_LAYER = 4;
 const TYPE = { point: 1, spot: 2 };
@@ -38,16 +38,36 @@ const ATTENUATION_OLD = `            float lightRange = inversesqrt(max(params.x
             lightEdge = lightEdge * lightEdge * (3.0 - 2.0 * lightEdge);
             attenuation = (1.0 - lightEdge) * 0.08;`;
 // URP DistanceAttenuation: 1 / d^2 x saturate(1 - (d^2 / range^2)^2)^2.
+// CustomLightingType == 1 (Gobo projectors & Spot Light_S backlit silhouette lights) skips 1/d^2
+// so low-intensity (0.5..3.3) projectors stay bright across 3..100 m range.
 const ATTENUATION_URP = `            float lightFactor = distanceSqr * params.x;
             float lightSmooth = clamp(1.0 - lightFactor * lightFactor, 0.0, 1.0);
-            attenuation = lightSmooth * lightSmooth / distanceSqr;`;
+            attenuation = gkLightCustom[i] > 0.5 ? (lightSmooth * lightSmooth) : (lightSmooth * lightSmooth / distanceSqr);`;
 
 const COOKIE_DECL_ANCHOR = `uniform vec4 gkLightParams[GK_MAX_LIGHTS];`;
 const COOKIE_DECL_PATCH = `uniform vec4 gkLightParams[GK_MAX_LIGHTS];
 uniform sampler2D gkCookieAtlas;
 uniform vec4 gkCookieAtlasInfo;
 uniform vec4 gkLightUp[GK_MAX_LIGHTS];
-uniform float gkLightTanHalf[GK_MAX_LIGHTS];`;
+uniform float gkLightTanHalf[GK_MAX_LIGHTS];
+uniform float gkLightCustom[GK_MAX_LIGHTS];
+uniform sampler2D gkSpotShadowMap;
+uniform mat4 gkSpotShadowMatrix;
+uniform vec4 gkSpotShadowParams;
+float gkSpotShadow(vec3 scenePosition) {
+    vec4 p = gkSpotShadowMatrix * vec4(scenePosition, 1.0);
+    if (p.w <= 0.0) return 0.0;
+    vec3 uvz = p.xyz / p.w;
+    if (any(lessThan(uvz, vec3(0.0))) || any(greaterThan(uvz, vec3(1.0)))) return 0.0;
+    float shadow = 0.0;
+    for (int y = -2; y <= 2; y++) {
+        for (int x = -2; x <= 2; x++) {
+            float depth = texture2D(gkSpotShadowMap, uvz.xy + vec2(float(x), float(y)) * gkSpotShadowParams.y).r;
+            shadow += (uvz.z - gkSpotShadowParams.z > depth) ? 1.0 : 0.0;
+        }
+    }
+    return shadow / 25.0;
+}`;
 
 const COOKIE_LOOP_ANCHOR = `        float attenuation = 1.0;`;
 const COOKIE_LOOP_PATCH = `        float attenuation = 1.0;
@@ -89,8 +109,22 @@ const COOKIE_SPOT_PATCH = `            if (lp.w > 1.5) {
                 }
             }`;
 
+const NL_ANCHOR = `        float nl = clamp(dot(n, l), 0.0, 1.0);
+        if (nl <= 0.0 || attenuation <= 0.0) continue;`;
+const NL_PATCH = `        float rawNl = dot(n, l);
+        float nl = gkLightCustom[i] > 0.5 ? abs(rawNl) : clamp(rawNl, 0.0, 1.0);
+        if (nl <= 0.0 || attenuation <= 0.0) continue;
+        if (gkSpotShadowParams.w > 0.0 && abs(float(i) - gkSpotShadowParams.x) < 0.5) {
+            attenuation *= 1.0 - gkSpotShadowParams.w * gkSpotShadow(vGkPosition);
+            if (attenuation <= 0.0) continue;
+        }`;
+
 const COOKIE_DIRECT_ANCHOR = `        direct += min((diffuse + specular * specularTerm * gkLightDirection[i].w * gkSpecularScale) * gkLightColor[i] * (attenuation * nl), vec3(100.0));`;
-const COOKIE_DIRECT_PATCH = `        direct += min((diffuse + specular * specularTerm * gkLightDirection[i].w * gkSpecularScale) * gkLightColor[i] * cookieColor * (attenuation * nl), vec3(100.0));`;
+const COOKIE_DIRECT_PATCH = `        float specSide = rawNl > 0.0 ? 1.0 : 0.0;
+        direct += min((diffuse + specular * specularTerm * gkLightDirection[i].w * gkSpecularScale * specSide) * gkLightColor[i] * cookieColor * (attenuation * nl), vec3(100.0));`;
+
+const SPOT_SHADOW_BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+const _spotTarget = new THREE.Vector3();
 
 function fallbackCookieTexture() {
     const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
@@ -198,11 +232,22 @@ export class LiveStageLights {
         const cookies = meta.cookies;
         const hasCookies = Boolean(cookieMap && cookies?.cols && cookies?.rows);
         const tileSize = cookies?.tileSize || 256;
+        const spotShadowSize = 512;
+        this.spotShadowTarget = new THREE.WebGLRenderTarget(spotShadowSize, spotShadowSize, { depthBuffer: true });
+        this.spotShadowTarget.depthTexture = new THREE.DepthTexture(spotShadowSize, spotShadowSize, THREE.UnsignedIntType);
+        this.spotShadowTarget.depthTexture.minFilter = THREE.NearestFilter;
+        this.spotShadowTarget.depthTexture.magFilter = THREE.NearestFilter;
+        this.spotShadowCamera = new THREE.PerspectiveCamera(60, 1, 0.2, 20);
+        this.spotShadowMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
         this.cookieUniforms = {
             gkCookieAtlas: { value: cookieMap || fallbackCookieTexture() },
             gkCookieAtlasInfo: { value: new THREE.Vector4(cookies?.cols || 1, cookies?.rows || 1, hasCookies ? 1 : 0, 0.5 / tileSize) },
             gkLightUp: { value: Array.from({ length: maxLights }, () => new THREE.Vector4(0, 1, 0, -1)) },
             gkLightTanHalf: { value: new Float32Array(maxLights).fill(0.5) },
+            gkLightCustom: { value: new Float32Array(maxLights).fill(0) },
+            gkSpotShadowMap: { value: this.spotShadowTarget.depthTexture },
+            gkSpotShadowMatrix: { value: new THREE.Matrix4() },
+            gkSpotShadowParams: { value: new THREE.Vector4(-1, 1.5 / spotShadowSize, 0.0005, 0) },
         };
         this.equipment = (meta.equipment || []).map(entry => {
             const fixture = equipment?.fixtures?.[entry.fixture];
@@ -224,7 +269,7 @@ export class LiveStageLights {
         this.pool = Array.from({ length: this.timeline.length + this.equipment.length }, () => ({
             position: new THREE.Vector3(), forward: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0),
             color: [0, 0, 0], range: 10, spot: 30, inner: 20, type: 'point', score: 0,
-            path: '', layers: STAGE_LAYER, cookie: -1,
+            path: '', layers: STAGE_LAYER, cookie: -1, customLighting: 0, shadow: null,
         }));
         this.active = [];
         this.stats = { candidates: 0, used: 0 };
@@ -268,12 +313,13 @@ export class LiveStageLights {
                         .replace(COOKIE_DECL_ANCHOR, COOKIE_DECL_PATCH)
                         .replace(COOKIE_LOOP_ANCHOR, COOKIE_LOOP_PATCH)
                         .replace(COOKIE_SPOT_ANCHOR, COOKIE_SPOT_PATCH)
+                        .replace(NL_ANCHOR, NL_PATCH)
                         .replace(COOKIE_DIRECT_ANCHOR, COOKIE_DIRECT_PATCH);
                     Object.assign(material.uniforms, this.cookieUniforms);
                 }
                 material.fragmentShader = fs;
                 const previousKey = material.customProgramCacheKey?.call(material) || '';
-                material.customProgramCacheKey = () => `${previousKey}|gakumas-live-urp-lights-v2-cookies`;
+                material.customProgramCacheKey = () => `${previousKey}|gakumas-live-urp-lights-v3-spotshadow`;
                 material.needsUpdate = true;
                 patched += 1;
             }
@@ -315,6 +361,8 @@ export class LiveStageLights {
                 light.type = info.type;
                 light.layers = info.layers ?? STAGE_LAYER;
                 light.cookie = Number.isInteger(info.cookie) ? info.cookie : -1;
+                light.customLighting = info.customLighting || 0;
+                light.shadow = info.shadow || null;
                 light.position.set(v(0), v(1), v(2));
                 light.forward.set(v(3), v(4), v(5));
                 if (this.channels >= 16) light.up.set(v(13), v(14), v(15));
@@ -370,6 +418,8 @@ export class LiveStageLights {
                 light.type = entry.type;
                 light.layers = entry.layers ?? STAGE_LAYER;
                 light.cookie = Number.isInteger(entry.cookie) ? entry.cookie : -1;
+                light.customLighting = 0;
+                light.shadow = null;
                 light.position.copy(entry.position);
                 light.forward.copy(entry.forward);
                 light.up.copy(entry.up);
@@ -441,6 +491,7 @@ export class LiveStageLights {
             if (index < this.cookieUniforms.gkLightUp.value.length) {
                 this.cookieUniforms.gkLightUp.value[index].set(light.up.x, light.up.y, light.up.z, isSpot ? light.cookie : -1);
                 this.cookieUniforms.gkLightTanHalf.value[index] = isSpot ? Math.tan(Math.min(THREE.MathUtils.degToRad(light.spot) * 0.5, 1.48)) : 0.5;
+                this.cookieUniforms.gkLightCustom.value[index] = light.customLighting ? 1 : 0;
             }
         });
         uniforms.gkLightCount.value = used.length;
@@ -526,30 +577,110 @@ export class LiveStageLights {
     }
 
     /**
+     * Render a real-time depth shadow map of the idols for the strongest active shadow-casting
+     * spotlight (e.g. shro-004 Spot Light_S backlit silhouette on Geo_flame1).
+     */
+    updateSpotShadow(renderer, models, stageRoot) {
+        const params = this.cookieUniforms.gkSpotShadowParams.value;
+        if (!this.enabled || !renderer || !models?.length || !stageRoot || !this.active?.length) {
+            params.x = -1;
+            params.w = 0;
+            return;
+        }
+        let chosenIndex = -1;
+        let chosen = null;
+        for (let i = 0; i < this.active.length; i += 1) {
+            const light = this.active[i];
+            if (light.type === 'spot' && light.shadow && (light.shadow.layers & ACTOR_LAYER) && light.shadow.strength > 0) {
+                chosenIndex = i;
+                chosen = light;
+                break;
+            }
+        }
+        if (!chosen) {
+            params.x = -1;
+            params.w = 0;
+            return;
+        }
+        const units = Math.abs(stageRoot.scale.x) || 12.5;
+        const cam = this.spotShadowCamera;
+        cam.fov = Math.min(Math.max(chosen.spot, 5), 140);
+        cam.aspect = 1;
+        cam.near = 0.2 * units;
+        cam.far = Math.max(chosen.range, 1) * units;
+        cam.position.copy(chosen.position).applyMatrix4(stageRoot.matrixWorld);
+        _spotTarget.copy(chosen.position).add(chosen.forward).applyMatrix4(stageRoot.matrixWorld);
+        cam.up.copy(chosen.up).transformDirection(stageRoot.matrixWorld).normalize();
+        if (cam.up.lengthSq() < 1e-4) cam.up.set(0, 1, 0);
+        cam.lookAt(_spotTarget);
+        cam.updateProjectionMatrix();
+        cam.updateMatrixWorld();
+
+        const previousTarget = renderer.getRenderTarget();
+        const autoClear = renderer.autoClear;
+        const shadowAuto = renderer.shadowMap.autoUpdate;
+        renderer.shadowMap.autoUpdate = false;
+        const swapped = [];
+        for (const model of models) {
+            model.updateMatrixWorld();
+            model.traverse(object => {
+                if (!object.isMesh) return;
+                swapped.push([object, object.material]);
+                object.material = this.spotShadowMaterial;
+            });
+        }
+        try {
+            renderer.setRenderTarget(this.spotShadowTarget);
+            renderer.autoClear = true;
+            renderer.clear(true, true, true);
+            for (const model of models) renderer.render(model, cam);
+        } finally {
+            for (const [object, material] of swapped) object.material = material;
+            renderer.setRenderTarget(previousTarget);
+            renderer.autoClear = autoClear;
+            renderer.shadowMap.autoUpdate = shadowAuto;
+        }
+        this.cookieUniforms.gkSpotShadowMatrix.value
+            .copy(SPOT_SHADOW_BIAS)
+            .multiply(cam.projectionMatrix)
+            .multiply(cam.matrixWorldInverse)
+            .multiply(stageRoot.matrixWorld);
+        params.x = chosenIndex;
+        params.w = chosen.shadow.strength;
+    }
+
+    /**
      * Lights for the idol shader's additional lights (scene-light entry format, stage metres):
      * the camera's visible lights on the actor layer (SetupActorLighting), ranked by what they
-     * add at `point`, raw intensities (the idol takes the volume's additiveLightScale on top).
+     * add at either the head or the hips. A head-anchored fill can have a range
+     * of just 0.28 m (ttmr-004), well short of the hips. Keep one entry per
+     * light and leave the actual per-pixel attenuation to the actor shader.
      */
-    actorEntries(point, max = 8, scale = ACTOR_LIGHT_SCALE) {
-        if (!this.enabled || !point) return [];
+    actorEntries(points, max = 8, scale = ACTOR_LIGHT_SCALE) {
+        const targets = Array.isArray(points) ? points.filter(Boolean) : [points].filter(Boolean);
+        if (!this.enabled || !targets.length) return [];
         const lightScale = scale;
         const ranked = [];
         const toPoint = new THREE.Vector3();
         for (const light of this.visibleLights || this.candidates || []) {
             if (!(light.layers & ACTOR_LAYER)) continue;
-            const d2 = Math.max(light.position.distanceToSquared(point), 1e-4);
             const range2 = light.range * light.range;
-            const factor = d2 / range2;
-            if (factor >= 1) continue;
-            let att = (1 - factor * factor) ** 2 / d2;
             const isSpot = light.type === 'spot';
             const [scale, offset] = isSpot ? spotTerms(light.spot, light.inner) : [0, 1];
-            if (isSpot) {
-                toPoint.subVectors(point, light.position).normalize();
-                const cone = Math.min(Math.max(light.forward.dot(toPoint) * scale + offset, 0), 1);
-                att *= cone * cone;
+            let best = 0;
+            for (const target of targets) {
+                const d2 = Math.max(light.position.distanceToSquared(target), 1e-4);
+                if (d2 >= range2) continue;
+                const factor = d2 / range2;
+                let att = (1 - factor * factor) ** 2 / d2;
+                if (isSpot) {
+                    toPoint.subVectors(target, light.position).normalize();
+                    const cone = Math.min(Math.max(light.forward.dot(toPoint) * scale + offset, 0), 1);
+                    att *= cone * cone;
+                }
+                best = Math.max(best, att);
             }
-            const score = Math.max(...light.color) * att;
+            const score = Math.max(...light.color) * best;
             if (score > 1e-4) ranked.push({ light, scale, offset, isSpot, range2, score });
         }
         ranked.sort((a, b) => b.score - a.score);

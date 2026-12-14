@@ -75,13 +75,13 @@ async function resolveAudio(root, audioRef) {
     const rootReal = await fsp.realpath(root);
     const requested = path.resolve(root, `.${audioRef}`);
     const requestedRelative = path.relative(root, requested);
-    if (!requestedRelative || requestedRelative.startsWith('..') || path.isAbsolute(requestedRelative) || path.extname(requested).toLowerCase() !== '.wav') {
-        throw new LiveExportInputError('只允许读取项目目录中的 WAV 音频');
+    if (!requestedRelative || requestedRelative.startsWith('..') || path.isAbsolute(requestedRelative) || !['.wav', '.m4a'].includes(path.extname(requested).toLowerCase())) {
+        throw new LiveExportInputError('只允许读取项目目录中的 WAV 或 M4A 音频');
     }
     let audioPath;
     try { audioPath = await fsp.realpath(requested); }
     catch (error) {
-        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') throw new LiveExportInputError('找不到导出所需的本地 WAV 音频');
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') throw new LiveExportInputError('找不到导出所需的本地 WAV 或 M4A 音频');
         throw error;
     }
     const realRelative = path.relative(rootReal, audioPath);
@@ -89,7 +89,7 @@ async function resolveAudio(root, audioRef) {
         throw new LiveExportInputError('音频必须位于项目目录中');
     }
     const stat = await fsp.stat(audioPath);
-    if (!stat.isFile() || stat.size > MAX_AUDIO_BYTES) throw new LiveExportInputError('WAV 音频文件无效或过大');
+    if (!['.wav', '.m4a'].includes(path.extname(audioPath).toLowerCase()) || !stat.isFile() || stat.size > MAX_AUDIO_BYTES) throw new LiveExportInputError('音频文件无效或过大');
     return audioPath;
 }
 
@@ -115,6 +115,13 @@ export async function handleLiveExport(request, response, { root, port, ffmpegPa
     const expectedFrames = Number(url.searchParams.get('frames'));
     if (!Number.isInteger(expectedFrames) || expectedFrames < 1 || expectedFrames > MAX_FRAMES) {
         sendError(response, 400, '导出帧数无效');
+        request.resume();
+        return true;
+    }
+    // Signed source time in seconds. Older, unaligned Live tracks may start after the picture.
+    const offset = Number(url.searchParams.get('audioAt') ?? 0);
+    if (!Number.isFinite(offset) || Math.abs(offset) > MAX_FRAMES / 60) {
+        sendError(response, 400, '音频起点无效');
         request.resume();
         return true;
     }
@@ -151,7 +158,10 @@ export async function handleLiveExport(request, response, { root, port, ffmpegPa
         await pipeline(Readable.from(validateIvfBody(request, { expectedFrames })), fs.createWriteStream(videoPath));
         child = spawn(ffmpegPath, [
             '-hide_banner', '-loglevel', 'error', '-nostdin', '-y',
-            '-f', 'ivf', '-i', videoPath, '-i', audioPath,
+            '-f', 'ivf', '-i', videoPath,
+            ...(offset > 0 ? ['-ss', offset.toFixed(8)] : []),
+            '-protocol_whitelist', 'file', '-f', path.extname(audioPath).toLowerCase() === '.wav' ? 'wav' : 'mov', '-i', audioPath,
+            '-af', offset < 0 ? `adelay=${(-1000 * offset).toFixed(4)}:all=1,apad` : 'apad',
             '-map', '0:v:0', '-map', '1:a:0',
             '-c:v', 'libopenh264', '-b:v', '16M', '-maxrate', '22M', '-bufsize', '32M', '-g', '120', '-pix_fmt', 'yuv420p',
             '-c:a', 'aac', '-b:a', '192k', '-t', (expectedFrames / 60).toFixed(6), '-movflags', '+faststart',

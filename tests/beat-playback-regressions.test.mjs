@@ -7,6 +7,7 @@ import { MOTION_FADE, playlistClipIds, fadeDurationForClip, fadeDurationForTrans
 import { parsePortraitCue, selectPortraitPerformance } from '../portrait-cues.js';
 import { parseBeatScript, resolveBeatCue } from '../beat-protocol.js';
 import { BEAT_SPEAKER_NAMES, beatBackgroundChanged } from '../beat-player-core.js';
+import { SEATED_POSTURE_SPECS, composeSeatedBodyTracks, filterUpperBodyTracks, normalizeSeatedPosture, postureActionFromCue } from '../seated-posture.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 function methods(source, first, next) {
@@ -25,6 +26,7 @@ const Runtime = runInNewContext(`(class {
 })`, {
     THREE, MOTION_FADE, playlistClipIds, fadeDurationForClip, fadeDurationForTransition,
     parsePortraitCue, selectPortraitPerformance,
+    SEATED_POSTURE_SPECS, composeSeatedBodyTracks, filterUpperBodyTracks, normalizeSeatedPosture, postureActionFromCue,
     portraitMotionLoops: runInNewContext(`(${source.slice(source.indexOf('function portraitMotionLoops('), source.indexOf('\nexport function createSceneDirector('))}\n)`),
     motionAssetUrls: item => ['body', 'face'].filter(kind => item[kind]).map(kind => ({ id: item[kind], kind })),
 });

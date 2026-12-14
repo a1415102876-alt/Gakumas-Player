@@ -1,9 +1,10 @@
-import { formatActorMove, formatActorPose, formatCameraMove, formatCameraPose, formatDepthOfField, formatFocalLength, parseActorMove, parseActorPose, parseBeatScript, parseCameraMove, parseCameraPose, parseCameraWalk, parseDepthOfField, parseFocalLength } from './beat-protocol.js?v=pr-merge-20261122';
+import { formatActorMove, formatActorPose, formatCameraMove, formatCameraPose, formatDepthOfField, formatFocalLength, parseActorMove, parseActorPose, parseBeatScript, parseCameraMove, parseCameraPose, parseCameraWalk, parseDepthOfField, parseFocalLength } from './beat-protocol.js?v=20261214-editor-player-v1';
 import { BEAT_SFX_SEPARATOR, normalizeBeatBgm, normalizeBeatSoundEffects } from './beat-audio.js';
 import { normalizeIrodoriCaption } from './irodori-tts.js?v=producer-voice-v1';
 
 const STANDARD_ATTRIBUTES = Object.freeze(new Set([
   'id', 'speaker', 'cue', 'face', 'overlay', 'effect', 'look', 'position',
+  'formation', 'spot', 'relationship', 'camera-transition',
   'background', 'shot', 'wait', 'transition', 'camera', 'focal', 'dof', 'camera-pose', 'camera-move', 'camera-walk', 'actor-pose', 'actor-move', 'camera-motion', 'camera-ease',
   'camera-duration', 'costume', 'irodori-caption', 'hide-dialogue', 'hide-actors', 'bgm', 'sfx',
 ]));
@@ -17,6 +18,9 @@ const FIELD_TO_ATTRIBUTE = Object.freeze({
   effects: 'effect',
   look: 'look',
   position: 'position',
+  formation: 'formation',
+  spot: 'spot',
+  relationship: 'relationship',
   background: 'background',
   bgm: 'bgm',
   sfx: 'sfx',
@@ -31,6 +35,7 @@ const FIELD_TO_ATTRIBUTE = Object.freeze({
   actorPose: 'actor-pose',
   actorMove: 'actor-move',
   cameraMotion: 'camera-motion',
+  cameraTransition: 'camera-transition',
   cameraEase: 'camera-ease',
   cameraDuration: 'camera-duration',
   costume: 'costume',
@@ -46,7 +51,7 @@ function readFlag(source, field, attribute) {
   if (Object.hasOwn(source, field)) return source[field] === true;
   return parseCameraWalk(source.rawAttributes?.[attribute]) === true;
 }
-const LEGACY_CAMERA_ATTRIBUTES = new Set(['camera-motion', 'camera-ease', 'camera-duration']);
+const LEGACY_CAMERA_ATTRIBUTES = new Set(['camera-ease', 'camera-duration']);
 
 const ARRAY_FIELDS = new Set(['overlay', 'effects']);
 
@@ -171,7 +176,11 @@ function sanitizeBeat(beat, index = 0) {
     actorMove: Object.hasOwn(source, 'actorMove')
       ? parseActorMove(source.actorMove)
       : parseActorMove(source.rawAttributes?.['actor-move']),
-    cameraMotion: trimText(source.cameraMotion),
+    cameraMotion: trimText(Object.hasOwn(source, 'cameraMotion') ? source.cameraMotion : source.rawAttributes?.['camera-motion']),
+    cameraTransition: trimText(Object.hasOwn(source, 'cameraTransition') ? source.cameraTransition : source.rawAttributes?.['camera-transition']),
+    formation: trimText(Object.hasOwn(source, 'formation') ? source.formation : source.rawAttributes?.formation),
+    spot: trimText(Object.hasOwn(source, 'spot') ? source.spot : source.rawAttributes?.spot),
+    relationship: trimText(Object.hasOwn(source, 'relationship') ? source.relationship : source.rawAttributes?.relationship),
     cameraEase: trimText(source.cameraEase),
     cameraDuration: Number.isFinite(Number(source.cameraDuration)) && Number(source.cameraDuration) > 0 ? Number(source.cameraDuration) : 0,
     costume: trimText(source.costume),
@@ -268,7 +277,7 @@ function attributesText(beat, index) {
   values.id = trimText(beat.id) || makeId(index);
   values.speaker = trimText(beat.speaker);
   values.cue = trimText(beat.cue) || 'talk';
-  const preferredOrder = ['id', 'speaker', 'cue', 'face', 'overlay', 'effect', 'look', 'position', 'actor-pose', 'actor-move', 'background', 'shot', 'wait', 'transition', 'camera', 'focal', 'dof', 'camera-pose', 'camera-move', 'camera-walk', 'camera-motion', 'camera-ease', 'camera-duration', 'costume', 'hide-dialogue', 'hide-actors'];
+  const preferredOrder = ['id', 'speaker', 'cue', 'face', 'overlay', 'effect', 'look', 'position', 'formation', 'relationship', 'spot', 'actor-pose', 'actor-move', 'background', 'shot', 'wait', 'transition', 'camera', 'focal', 'dof', 'camera-pose', 'camera-move', 'camera-walk', 'camera-motion', 'camera-transition', 'camera-ease', 'camera-duration', 'costume', 'hide-dialogue', 'hide-actors'];
   const keys = [...new Set([...preferredOrder, ...Object.keys(values)])].filter(key => values[key] != null && values[key] !== '');
   return keys.map(key => `${key}="${escapeAttribute(values[key])}"`).join(' ');
 }

@@ -114,3 +114,14 @@ test('写入失败的本轮仍然留在页面上下文里，不会被旧档案�
     await bridge.send(prompt('继续'), { requestId: 'third' });
     assert.match(JSON.stringify(sent.messages), /暂时无法写入的新信息/);
 });
+
+test('expectBeats:false 接受纯文本和 JSON（剧情总结、每日支线），空回复和默认模式照旧报错', async () => {
+    const reply = (content) => async () => ({ ok: true, json: async () => ({ choices: [{ message: { content }, finish_reason: 'stop' }] }) });
+    const make = (content) => createLocalChatBridge({ getSettings: () => settings, fetchImpl: reply(content) });
+    const plain = '制作人和琴音约好放学后练歌。';
+    const res = await make(plain).send('总结', { useHistory: false, expectBeats: false });
+    assert.equal(res.rawText, plain);
+    assert.equal((await make('[{"title":"a"}]').send('支线', { useHistory: false, expectBeats: false })).rawText, '[{"title":"a"}]');
+    await assert.rejects(make('').send('总结', { useHistory: false, expectBeats: false }), /空内容/);
+    await assert.rejects(make(plain).send('总结', { useHistory: false }), /Beat/);
+});

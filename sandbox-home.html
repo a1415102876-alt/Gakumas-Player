@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#f4d7b0">
   <title>初星日常沙盒</title>
   <link rel="stylesheet" href="./beat-player.css?v=20261106-hide-2d-floor-v1">
-  <link rel="stylesheet" href="./sandbox-home.css?v=20261203-phone-ui-v1">
+  <link rel="stylesheet" href="./sandbox-home.css?v=20261208-phone-notify-v1">
   <link rel="stylesheet" href="./sandbox/sandbox-smash.css?v=20261204-smash-v1">
   <link rel="stylesheet" href="./sandbox/sandbox-day-flip.css?v=20261205-day-flip-v1">
+  <link rel="stylesheet" href="./sandbox/sandbox-start.css?v=20261209-home-v1">
   <script type="importmap">
     {
       "imports": {
@@ -20,13 +21,63 @@
 </head>
 <body class="sandbox-home-page">
   <main class="sandbox-home-app">
-    <section id="sandboxStart" class="sandbox-start" hidden>
-      <h1>初星日常</h1>
-      <p>选择要担当的偶像</p>
-      <div id="sandboxStartIdols" class="sandbox-start-idols" role="listbox" aria-label="担当偶像"></div>
-      <button id="sandboxStartBtn" class="sandbox-start-go" type="button">开始育成</button>
-      <button id="sandboxStartImportBtn" class="sandbox-start-player-link" type="button">导入已有存档 (.json)</button>
-      <a id="sandboxStartPlayerLink" class="sandbox-start-player-link" href="./gakumas-player.html">怪文书制作 · Gakumas Player</a>
+    <section id="sandboxStart" class="sandbox-start sh-home" data-mode="produce" hidden>
+      <div class="sh-home-crest" aria-hidden="true"></div>
+      <figure class="sh-home-hero" id="sandboxStartHero">
+        <img id="sandboxStartArt" class="sh-hero-art" alt="" draggable="false">
+        <div id="sandboxStartCrowd" class="sh-hero-crowd" aria-hidden="true"></div>
+        <figcaption class="sh-hero-caption">
+          <small id="sandboxStartHeroTag">YOUR IDOL</small>
+          <strong id="sandboxStartHeroName">藤田琴音</strong>
+          <q id="sandboxStartHeroLine">制作人，今天也一起加油吧。</q>
+        </figcaption>
+      </figure>
+      <div class="sh-home-panel">
+        <header class="sh-home-brand">
+          <img src="./assets/ui/crest-coral.webp" alt="" draggable="false">
+          <div>
+            <small>GAKUEN IDOLM@STER · DAILY</small>
+            <h1>初星日常</h1>
+            <p>和偶像一起度过的初星学园生活</p>
+          </div>
+        </header>
+        <div class="sh-home-modes" role="tablist" aria-label="游戏模式">
+          <button type="button" class="sh-mode-card" role="tab" data-start-mode="produce" data-glyph="P">
+            <span class="sh-mode-en">PRODUCE</span>
+            <strong>育成模式</strong>
+            <em>选一位担当，按日程上课、训练、约会，一起迎接初 Live。</em>
+            <span class="sh-mode-tags"><i>育成日历</i><i>3D 日常</i><i>初星圈</i></span>
+          </button>
+          <button type="button" class="sh-mode-card" role="tab" data-start-mode="free" data-glyph="F">
+            <span class="sh-mode-en">FREE ROAM</span>
+            <strong>自由沙盒</strong>
+            <em>时间按分钟流动，在学园里自由走动、偶遇偶像，签下多位担当。</em>
+            <span class="sh-mode-tags"><i>分钟制</i><i>多担当</i><i>关系网</i></span>
+            <b id="sandboxStartFreeBadge" class="sh-mode-save" hidden>存档中</b>
+          </button>
+        </div>
+        <div class="sh-home-pane" data-start-pane="produce" role="tabpanel">
+          <div class="sh-pane-head"><strong>选择担当偶像</strong><span>当前：<b id="sandboxStartPicked">藤田琴音</b></span></div>
+          <div id="sandboxStartIdols" class="sandbox-start-idols sh-idol-grid" role="listbox" aria-label="担当偶像"></div>
+          <button id="sandboxStartBtn" class="sandbox-start-go" type="button">开始育成</button>
+          <div class="sh-pane-links">
+            <button id="sandboxStartImportBtn" class="sh-text-btn" type="button">导入育成存档 (.json)</button>
+          </div>
+        </div>
+        <div class="sh-home-pane" data-start-pane="free" role="tabpanel" hidden>
+          <div class="sh-pane-head"><strong>自由沙盒玩法</strong><span>和育成模式的存档互不影响</span></div>
+          <ul class="sh-free-points">
+            <li><span>🕒</span><span><b>时间按分钟流动</b>每个行动都会花费时间，日程由你自己安排。</span></li>
+            <li><span>🗺️</span><span><b>在学园里偶遇偶像</b>先结识她们、熟悉起来，再邀请她成为你的担当。</span></li>
+            <li><span>💞</span><span><b>群像与关系网</b>偶像之间也有亲疏和心结，你的行动会改变她们的关系。</span></li>
+          </ul>
+          <div id="sandboxStartFreeSave" class="sh-free-save" hidden></div>
+          <a id="sandboxStartFreeLink" class="sandbox-start-go sh-free-go" href="./sandbox-free.html">进入自由沙盒</a>
+        </div>
+        <footer class="sh-home-foot">
+          <a id="sandboxStartPlayerLink" href="./gakumas-player.html">怪文书制作 · Gakumas Player</a>
+        </footer>
+      </div>
     </section>
     <header class="sandbox-topbar">
       <button type="button" class="sandbox-day-chip" data-panel="calendar" aria-label="打开育成日历"><small>DAY</small><strong id="sandboxDay">1</strong></button>
@@ -199,7 +250,7 @@
           <label for="sandboxTtsProxy">语音代理 URL</label>
           <input id="sandboxTtsProxy" type="url" placeholder="https://example.com/api/fish-tts" autocomplete="off" spellcheck="false">
           <label for="sandboxTtsModel">语音模型</label>
-          <input id="sandboxTtsModel" type="text" placeholder="s2.1-pro-free" autocomplete="off" spellcheck="false">
+          <input id="sandboxTtsModel" type="text" placeholder="s3-pro-free" autocomplete="off" spellcheck="false">
           <label for="sandboxTtsKey">Fish API Key</label>
           <input id="sandboxTtsKey" type="password" placeholder="只保存在本机" autocomplete="off">
         </section>
@@ -217,9 +268,9 @@
           <p class="sandbox-settings-note">2D 背景时让角色边缘更利。关掉后更接近三维舞台的观感。</p>
           <div class="sandbox-settings-range-row">
             <label for="sandboxDialogueFontSize">横屏对话框字体</label>
-            <output id="sandboxDialogueFontSizeValue" for="sandboxDialogueFontSize">23px</output>
+            <output id="sandboxDialogueFontSizeValue" for="sandboxDialogueFontSize">30px</output>
           </div>
-          <input id="sandboxDialogueFontSize" type="range" min="14" max="30" step="1" value="23">
+          <input id="sandboxDialogueFontSize" type="range" min="23" max="45" step="1" value="30">
           <p class="sandbox-settings-note">只影响电脑横屏布局，手机竖屏仍使用原来的字号。</p>
         </section>
         <section class="sandbox-settings-section">
@@ -385,6 +436,6 @@
   <span id="beatProgress" hidden></span><span id="beatShot" hidden></span><span id="beatStatus" hidden></span><ul id="beatDiagnostics" hidden></ul>
   <script src="./fish-tts.js?v=20261106-tts-host-v1"></script>
   <script src="./playlist-data.js?v=20261027-phone-v1"></script>
-  <script type="module" src="./sandbox/sandbox-home.js?v=20261205-line-lore"></script>
+  <script type="module" src="./sandbox/sandbox-home.js?v=20261209-home-v1"></script>
 </body>
 </html>

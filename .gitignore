@@ -17,3 +17,9 @@ tmp-*.png
 !/assets/jobs/.gitkeep
 /assets/tts-output/*
 !/assets/tts-output/.gitkeep
+
+# VA-11 HALL-A crossover shift: fan content + local game art, kept on this machine only
+/va11-crossover/
+
+# Signature-song lyrics (copyrighted): kept on this machine only
+/lyrics/

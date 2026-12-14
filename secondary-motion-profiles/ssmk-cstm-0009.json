@@ -18876,6 +18876,13 @@
   ],
   "hairRootColliderSkip": [],
   "stableHairContacts": true,
+  "hairChainStretchByDepth": {
+    "13": 1,
+    "14": 1,
+    "15": 1.5,
+    "16": 1.5,
+    "17": 1.5
+  },
   "hairStaticCollisionMargin": {
     "colliders": [
       "Head_Face"

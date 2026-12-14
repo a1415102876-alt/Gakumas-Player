@@ -78,7 +78,11 @@ def export_motion(assets, live_bundle, model):
             continue
         for segment in assets.tree(track)["m_Clips"]:
             asset = assets.resolve(segment["m_Asset"], track)
-            behaviour = assets.tree(asset)["behaviour"]
+            # Some tracks carry a placeholder clip whose script did not load, so the
+            # typetree has no behaviour. The playable clips on the same live still do.
+            behaviour = assets.tree(asset).get("behaviour") if asset is not None else None
+            if not isinstance(behaviour, dict) or "crowdMotionDefine" not in behaviour:
+                continue
             definition = assets.resolve(behaviour["crowdMotionDefine"], asset)
             names = []
             for entry in assets.tree(definition)["_animationDataArray"]:
@@ -133,16 +137,36 @@ def _variant_material(assets: AssetSet, owner, pointer, out_dir: Path | None, wr
     return result
 
 
-def build_crowd(assets: AssetSet, live_bundle: str, layout_bundle: str, model_bundle: str, out_dir: Path | None = None) -> dict | None:
-    if not all(name in assets.bundles for name in (live_bundle, layout_bundle, model_bundle)):
+def build_crowd(assets: AssetSet, live_bundle: str, layout_bundle: str | None = None, model_bundle: str | None = None, out_dir: Path | None = None) -> dict | None:
+    if live_bundle not in assets.bundles:
         return None
     layout_assets = assets
-    crowd_data = next((o for o in layout_assets.objects(layout_bundle)
-                       if o.type.name == "MonoBehaviour" and layout_assets.script_name(o).endswith(".CrowdData")), None)
-    model_data = next((o for o in layout_assets.objects(model_bundle)
-                       if o.type.name == "MonoBehaviour" and layout_assets.script_name(o).endswith(".CrowdModelData")), None)
+    crowd_data = None
+    model_data = None
+    for obj in layout_assets.objects(live_bundle):
+        if obj.type.name != "MonoBehaviour" or not layout_assets.script_name(obj).endswith(".CrowdVolume"):
+            continue
+        tree = layout_assets.tree(obj)
+        if crowd_data is None:
+            resolved = layout_assets.resolve(tree.get("crowdData"), obj)
+            if resolved is not None and layout_assets.script_name(resolved).endswith(".CrowdData"):
+                crowd_data = resolved
+        if model_data is None:
+            resolved = layout_assets.resolve(tree.get("modelData"), obj)
+            if resolved is not None and layout_assets.script_name(resolved).endswith(".CrowdModelData"):
+                model_data = resolved
+    if crowd_data is None and layout_bundle and layout_bundle in assets.bundles:
+        crowd_data = next((o for o in layout_assets.objects(layout_bundle)
+                           if o.type.name == "MonoBehaviour" and layout_assets.script_name(o).endswith(".CrowdData")), None)
+    if model_data is None and model_bundle and model_bundle in assets.bundles:
+        model_data = next((o for o in layout_assets.objects(model_bundle)
+                           if o.type.name == "MonoBehaviour" and layout_assets.script_name(o).endswith(".CrowdModelData")), None)
     if crowd_data is None or model_data is None:
         return None
+    resolved_layout_bundle = getattr(crowd_data.assets_file, "parent", None)
+    resolved_layout_name = layout_bundle or (getattr(resolved_layout_bundle, "name", None) if resolved_layout_bundle else None)
+    resolved_model_bundle = getattr(model_data.assets_file, "parent", None)
+    resolved_model_name = model_bundle or (getattr(resolved_model_bundle, "name", None) if resolved_model_bundle else None)
     layout = layout_assets.tree(crowd_data)
     model = layout_assets.tree(model_data)
     packed = model["crowdMeshData"]
@@ -161,8 +185,11 @@ def build_crowd(assets: AssetSet, live_bundle: str, layout_bundle: str, model_bu
         idx = handler.m_IndexBuffer[index_start:index_start + index_count]
         joints = []
         for word, *_ in handler.m_UV3[start:end]:
+            # The high half is 0xFFFF on almost every vertex. A few vertices on
+            # newer crowd meshes use another flag there, while the low half is
+            # still variant * boneCount + local joint.
             joint = (word & 65535) - variant * len(model["bones"])
-            if word >> 16 != 65535 or not 0 <= joint < len(model["bones"]):
+            if not 0 <= joint < len(model["bones"]):
                 raise ValueError(f"Unsupported packed crowd influence {word:#x}")
             joints.append(joint)
         variants.append({
@@ -211,7 +238,7 @@ def build_crowd(assets: AssetSet, live_bundle: str, layout_bundle: str, model_bu
                            "normal": [round(v, 5) for row in ph.m_Normals for v in (-row[0], row[1], row[2])],
                            "uv": [round(v, 6) for row in ph.m_UV0 for v in row],
                            "index": [int(v) for v in ph.m_IndexBuffer]},
-              "penlightColors": color_segments, "source": {"layout": layout_bundle, "model": model_bundle}}
+              "penlightColors": color_segments, "source": {"layout": resolved_layout_name, "model": resolved_model_name}}
     if look_at_target is not None:
         result["lookAtTarget"] = look_at_target
     return result

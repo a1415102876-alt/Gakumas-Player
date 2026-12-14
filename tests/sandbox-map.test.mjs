@@ -155,7 +155,8 @@ test('special classroom and idol classroom open onto their entry scenes', () => 
   assert.equal(sandboxLocationBackground('idol_rooftop', 12 * 60), 'env_3d_adv_rooftop-00-00-noon');
   assert.equal(sandboxLocationBackground('idol_rooftop', 19 * 60), 'env_3d_adv_rooftop-00-00-noon');
   assert.match(sandboxLocationBackground('idol_corridor', 19 * 60), /night/);
-  assert.match(sandboxLocationBackground('idol_classroom', 19 * 60), /school-classroom-00-noon/);
+  // 3D first: the classroom's 3D scene has a night version.
+  assert.equal(sandboxLocationBackground('idol_classroom', 19 * 60), 'env_3d_adv_schoolroom-00-00-night');
 });
 
 test('producer classroom returns to the home camera and other locations release it', () => {

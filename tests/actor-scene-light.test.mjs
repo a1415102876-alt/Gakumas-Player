@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.js';
-import { linearColor, resolveVolumeStack, sceneActorLight } from '../gakumas-scene-core.js';
+import { hdrLinearColor, linearColor, resolveVolumeStack, sceneActorLight } from '../gakumas-scene-core.js';
 import { GAKUMAS_LOOK, applyGakumasLookUniforms, applySceneActorUniforms, createGakumasLookUniformValues, matcapKeyDirection } from '../gakumas-look.js';
 
 test('resolved character volume supplies main light, shade and rim parameters', () => {
@@ -23,7 +23,9 @@ test('resolved character volume supplies main light, shade and rim parameters', 
     assert.equal(actor.matCapOffset, 0);
     assert.equal(actor.rimBaseColorRatio, 0);
     assert.deepEqual(actor.shadeMultiply, linearColor([0.57, 0.46, 0.70]));
-    assert.deepEqual(actor.rimColor, linearColor([1.24, 0.67, 0.29]));
+    // Ordinary scenes decode the HDR picker base while keeping its peak intensity.
+    assert.deepEqual(actor.rimColor, hdrLinearColor([1.24, 0.67, 0.29]));
+    assert.equal(Math.max(...actor.rimColor), 1.24);
     assert.deepEqual(actor.rimAngle, [-20, 20]);
 
     const uniforms = {
