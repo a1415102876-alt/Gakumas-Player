@@ -8,6 +8,28 @@ export { normalizeBeatJobName };
 
 const JOBS_ROUTE = '/api/beat-jobs';
 const VOICE_ROUTE = '/api/beat-tts';
+const BROWSER_JOBS_KEY = 'hatsuBeatBrowserJobsV1';
+
+function readBrowserJobs() {
+    try {
+        const raw = JSON.parse(globalThis.localStorage?.getItem(BROWSER_JOBS_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+    } catch {
+        return {};
+    }
+}
+
+function writeBrowserJobs(map) {
+    try {
+        globalThis.localStorage?.setItem(BROWSER_JOBS_KEY, JSON.stringify(map));
+    } catch {
+        throw new Error('浏览器本地存储空间不足，请先导出 .txt 备份或清理旧脚本。');
+    }
+}
+
+function isStaticServerFallback(error) {
+    return Boolean(error && error.noLocalApi === true);
+}
 
 function namedRoute(route, name, fields) {
     const query = new URLSearchParams({ name: normalizeBeatJobName(name), ...fields });
@@ -15,32 +37,68 @@ function namedRoute(route, name, fields) {
 }
 
 async function checkedFetch(url, options) {
-    const response = await fetch(url, options);
+    let response;
+    try {
+        response = await fetch(url, options);
+    } catch {
+        const err = new Error('无法连接本地服务。');
+        err.noLocalApi = true;
+        throw err;
+    }
     if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(typeof body?.error === 'string' ? body.error : `本地文件请求失败（HTTP ${response.status}）。`);
+        if (typeof body?.error === 'string') throw new Error(body.error);
+        const err = new Error(`本地文件请求失败（HTTP ${response.status}）。`);
+        if (response.status === 404 || response.status === 405) err.noLocalApi = true;
+        throw err;
     }
     return response;
 }
 
 export async function listBeatJobs({ signal } = {}) {
-    const response = await checkedFetch(JOBS_ROUTE, { cache: 'no-store', signal });
-    return (await response.json()).jobs;
+    try {
+        const response = await checkedFetch(JOBS_ROUTE, { cache: 'no-store', signal });
+        return (await response.json()).jobs;
+    } catch (error) {
+        if (!isStaticServerFallback(error)) throw error;
+        const map = readBrowserJobs();
+        return Object.keys(map)
+            .sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }))
+            .map(name => ({ name, storage: 'browser' }));
+    }
 }
 
 export async function loadBeatJob(name, { signal } = {}) {
-    const job = await checkedFetch(namedRoute(JOBS_ROUTE, name), { cache: 'no-store', signal });
-    const { url } = await job.json();
-    return (await checkedFetch(url, { cache: 'no-store', signal })).text();
+    const cleanName = normalizeBeatJobName(name);
+    try {
+        const job = await checkedFetch(namedRoute(JOBS_ROUTE, cleanName), { cache: 'no-store', signal });
+        const { url } = await job.json();
+        return (await checkedFetch(url, { cache: 'no-store', signal })).text();
+    } catch (error) {
+        if (!isStaticServerFallback(error)) throw error;
+        const map = readBrowserJobs();
+        if (typeof map[cleanName] === 'string') return map[cleanName];
+        throw new Error('找不到该脚本。');
+    }
 }
 
 export async function saveBeatJob(name, source) {
-    const response = await checkedFetch(namedRoute(JOBS_ROUTE, name), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: source,
-    });
-    return response.json();
+    const cleanName = normalizeBeatJobName(name);
+    try {
+        const response = await checkedFetch(namedRoute(JOBS_ROUTE, cleanName), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: source,
+        });
+        return response.json();
+    } catch (error) {
+        if (!isStaticServerFallback(error)) throw error;
+        if (!String(source || '').trim()) throw new Error('脚本不能为空。');
+        const map = readBrowserJobs();
+        map[cleanName] = String(source);
+        writeBrowserJobs(map);
+        return { name: cleanName, storage: 'browser' };
+    }
 }
 
 export function canExportBeatVoice(beat) {

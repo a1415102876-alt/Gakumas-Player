@@ -1,4 +1,4 @@
-import { listBeatJobs, loadBeatJob } from '../beat-local-jobs.js';
+import { listBeatJobs, loadBeatJob } from '../beat-local-jobs.js?v=20261214-browser-jobs-v1';
 import { BeatPlayerApp } from '../beat-player.js?v=20261214-editor-player-v1';
 import { writeBeatAudioVolumes } from '../beat-audio.js';
 import { setLivePictureOptions } from '../live-portrait.js?v=20261214-editor-player-v1';
