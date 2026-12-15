@@ -34,60 +34,9 @@
     .free-start-idols[hidden] { display: none; }
     .free-start-idols .free-pill-btn { padding: 6px 12px; background: #fff; border-color: rgba(43,36,32,.12); }
     .free-start-idols .free-pill-btn.is-active { background: #ff6b2b; color: #fff; border-color: #ff6b2b; }
-    /* Top bar: current place */
-    .free-time-pill { cursor: default; }
-    .free-place-chip {
-      flex: 0 0 auto; align-self: center; display: grid; gap: 1px; min-height: 38px; padding: 5px 14px;
-      border: 0; border-radius: 20px; color: #fff; background: #e45e8d; box-shadow: 0 5px 10px rgba(173, 60, 103, .22);
-      text-align: left; cursor: pointer; font: inherit;
-    }
-    .free-place-chip small { font-size: 8px; opacity: .82; }
-    .free-place-chip strong { font-size: 12px; white-space: nowrap; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
-    .free-place-chip:hover { background: #ff6b2b; }
-    /* Right rail badges and bottom-left menu */
-    /* The produce page's rail and corner rules are more specific; restate them for this page. */
-    .sandbox-home-app .sandbox-side-actions.free-side-rail { top: 92px; }
-    .sandbox-home-app .sandbox-corner-actions.free-corner-actions { top: auto; bottom: 96px; left: 10px; right: auto; }
-    .free-side-rail i[hidden] { display: none; }
-    .free-side-rail button.is-suggested span { color: #fff; background: #ff6b2b; border-color: #fff; animation: free-pulse 1.6s ease-in-out infinite; }
-    @keyframes free-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,43,.55); } 50% { box-shadow: 0 0 0 8px rgba(255,107,43,0); } }
-    @media (prefers-reduced-motion: reduce) { .free-side-rail button.is-suggested span { animation: none; } }
-    .free-side-rail svg, .free-corner-actions svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .free-corner-actions { justify-content: flex-start; }
-    .free-corner-actions > button { display: grid; place-items: center; }
-    .free-menu {
-      position: absolute; left: 0; bottom: 48px; display: grid; width: 236px; max-height: min(72svh, 520px); overflow-y: auto;
-      padding: 6px; gap: 1px; border-radius: 16px; background: rgba(255, 250, 243, .97); backdrop-filter: blur(12px);
-      box-shadow: 0 0 0 1px rgba(43, 36, 32, .08), 0 14px 36px rgba(30, 18, 10, .28); pointer-events: auto;
-      transform-origin: left bottom; animation: free-menu-in .18s ease-out;
-    }
-    .free-menu[hidden] { display: none; }
-    @keyframes free-menu-in { from { opacity: 0; transform: translateY(6px) scale(.97); } }
-    /* The corner rule turns every button into a 38px glass circle; menu rows opt out of it. */
-    .sandbox-home-app .sandbox-corner-actions .free-menu button, .sandbox-home-app .sandbox-corner-actions .free-menu a {
-      display: grid; grid-template-columns: 30px 1fr; align-items: center; justify-items: start; place-items: center start; gap: 10px; width: 100%; height: auto; min-height: 44px;
-      padding: 6px 10px 6px 6px; border: 0; border-radius: 11px; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
-      color: #2b2420; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transform: none; transition: background .15s, color .15s;
-    }
-    .sandbox-home-app .sandbox-corner-actions .free-menu svg {
-      width: 30px; height: 30px; padding: 6px; box-sizing: border-box; border-radius: 9px; background: #fff0e4; color: #e0661f;
-      fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
-    }
-    .free-menu span { display: grid; justify-items: start; gap: 1px; min-width: 0; width: 100%; }
-    .free-menu b { font-size: 13.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
-    .free-menu small { overflow: hidden; color: #8f7d70; font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
-    .free-menu hr { width: calc(100% - 16px); height: 1px; margin: 4px auto; border: 0; background: rgba(43, 36, 32, .08); }
-    .sandbox-home-app .sandbox-corner-actions .free-menu button:hover, .sandbox-home-app .sandbox-corner-actions .free-menu a:hover,
-    .sandbox-home-app .sandbox-corner-actions .free-menu button:focus-visible, .sandbox-home-app .sandbox-corner-actions .free-menu a:focus-visible {
-      background: #ffe9db; color: #c8440a; transform: none; outline: none;
-    }
-    .sandbox-home-app .sandbox-corner-actions .free-menu .is-danger svg { background: #ffe8ea; color: #d63a4a; }
-    .sandbox-home-app .sandbox-corner-actions .free-menu .is-danger:hover { background: #ffe8ea; color: #c22a3a; }
-    /* Starter checklist */
     .free-guide-card {
-      position: absolute; left: 16px; top: 232px; z-index: 13; width: min(290px, 70vw); max-height: calc(100% - 420px); overflow: auto;
-      border-radius: 16px; background: rgba(255, 250, 243, .95); color: #2b2420;
-      box-shadow: 0 10px 28px rgba(0,0,0,.22); border: 1px solid rgba(255,107,43,.3); overflow: hidden;
+      border-radius: 16px; color: #2b2420;
+      box-shadow: 0 10px 28px rgba(0,0,0,.22); border: 1px solid rgba(255,107,43,.3);
     }
     .free-guide-card[hidden] { display: none; }
     .free-guide-card header { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: linear-gradient(115deg, #ffb51f, #ff7a2f 55%, #ff4d8a); color: #fff; }
@@ -114,21 +63,6 @@
     }
     .sp-sns-post-action:hover { filter: brightness(1.06); }
     .free-modal-head h2 small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #8a7a6c; }
-    .free-present-bar {
-      position: absolute; top: 96px; left: 16px; z-index: 12; display: flex; flex-wrap: wrap; gap: 6px;
-      max-width: min(560px, calc(100% - 100px));
-    }
-    .free-actor-chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-      background: rgba(25, 22, 32, 0.78); color: #fff; font-size: 12px; border: 1px solid rgba(255,255,255,0.18);
-      backdrop-filter: blur(8px);
-    }
-    .free-actor-chip button {
-      border: 0; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 700;
-      background: rgba(255,255,255,0.18); color: #fff; cursor: pointer;
-    }
-    .free-actor-chip button:hover { background: #ff6b2b; }
-    .free-actor-chip .is-tag { color: #ffd38c; font-weight: 700; }
     .free-modal {
       position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center;
       background: rgba(16, 14, 22, 0.68); backdrop-filter: blur(6px); padding: 16px;
@@ -148,8 +82,6 @@
     .free-bond-row b { color: #c8440a; }
     .free-bond-row.is-perk { background: #fff0e4; border-radius: 10px; padding: 8px 10px; }
     .free-bond-rankup button { align-self: flex-end; }
-    .free-quest-hook-card.is-bond { border-color: rgba(255,77,138,0.55); }
-    .free-quest-hook-card.is-bond small { color: #ff4d8a; font-weight: 800; letter-spacing: .08em; }
     .free-roster-grid.is-main { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); }
     .free-main-card { border: 1px solid rgba(43,36,32,0.12); border-top: 4px solid var(--idol, #ff6b2b); border-radius: 14px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
     .free-main-card > header { display: flex; align-items: center; gap: 10px; }
@@ -185,9 +117,6 @@
     .free-song-notes small { color: #9a8a7c; margin-right: 6px; }
     .free-song-lyrics summary { cursor: pointer; font-size: 12px; font-weight: 700; color: #c8440a; }
     .free-song-lyrics pre { white-space: pre-wrap; font-family: inherit; font-size: 12px; line-height: 1.7; max-height: 40vh; overflow: auto; background: #fff; border-radius: 10px; padding: 10px 12px; }
-    .free-quest-hook-card.is-song { border-color: rgba(120,90,255,0.5); }
-    .free-quest-hook-card.is-song small { color: #6b4dff; font-weight: 800; letter-spacing: .08em; }
-    .free-activity-btn.is-song { background: #6b4dff; border-color: #6b4dff; color: #fff; }
     .free-idol-bond { font-size: 12px; margin: 2px 0; }
     .free-idol-bond summary { cursor: pointer; font-weight: 700; color: #c8440a; }
     .free-idol-bond ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
@@ -220,7 +149,7 @@
     .free-badge.is-produced { background: #ffe2d1; color: #c8440a; }
     .free-badge.is-lover { background: #ffd8e8; color: #b51f63; }
     .free-badge.is-l2 { background: #dff2ff; color: #0b5d99; }
-    .free-map-surface { width: 100%; min-height: 460px; border-radius: 12px; overflow: hidden; background: #1d1a24; }
+    .free-map-surface { width: 100%; border-radius: 12px; overflow: hidden; background: #1d1a24; }
     .free-map-tabs { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
     .free-quick-places { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .free-quick-places button {
@@ -228,27 +157,11 @@
       padding: 4px 10px; font-size: 12px; cursor: pointer;
     }
     .free-quick-places button:hover { background: #ff6b2b; color: #fff; border-color: #ff6b2b; }
-    .free-quest-hook-bar {
-      position: absolute; top: 96px; right: 84px; z-index: 14; display: flex; flex-direction: column; gap: 8px;
-      max-width: min(320px, 42vw);
-    }
-    .free-quest-hook-card {
-      background: rgba(255, 250, 243, 0.94); color: #2b2420; border-radius: 14px; padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22); border: 1px solid rgba(255,107,43,0.35); font-size: 12px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .free-quest-hook-card strong { font-size: 13px; color: #c8440a; }
-    .free-quest-hook-card button {
-      border: 0; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700; text-align: left;
-      background: #ff6b2b; color: #fff; cursor: pointer;
-    }
-    .free-quest-hook-card button:hover { background: #e85a1c; }
     .free-key-items { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; padding: 8px 10px; border-radius: 10px; background: #f6ede1; font-size: 12px; }
     .free-sns-card {
       border: 1px solid rgba(43,36,32,0.12); border-radius: 12px; padding: 12px 14px; background: #fff;
       margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px;
     }
-    .free-activity-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
     .free-move-picker {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px;
       padding: 6px 10px; border-radius: 12px; background: rgba(25,22,32,0.82); color: #fff;
@@ -261,33 +174,10 @@
     }
     .free-move-picker button:hover { background: #e85a1c; }
     .free-move-picker .is-dismiss { background: rgba(255,255,255,0.16); font-weight: 600; }
-    /* The speaker plate sits on the dialogue card's top edge: keep the actions above it. */
-    .free-activity-bar:not(:empty) { margin-bottom: 26px; }
-    .free-activity-btn {
-      border: 1px solid rgba(255,255,255,0.28); background: rgba(25,22,32,0.78); color: #fff;
-      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
-      backdrop-filter: blur(8px);
-    }
-    .free-activity-btn:hover { background: #ff6b2b; border-color: #ff6b2b; }
     .free-activity-btn:disabled { opacity: .5; cursor: wait; }
     @media (max-width: 767px) {
-      /* Phones: the camera button sits at top 104px / left 80px, the playback buttons on the right
-         from about two thirds down; keep the overlays in the gaps and the checklist to one step. */
-      .free-present-bar { top: 140px; left: 8px; max-width: calc(100% - 70px); }
-      .free-actor-chip { flex-wrap: wrap; }
-      .free-quest-hook-bar { top: auto; bottom: 230px; right: 60px; max-width: calc(100% - 76px); }
-      .free-guide-card { top: 184px; left: 8px; width: min(230px, calc(100% - 70px)); max-height: none; }
-      .free-guide-card li:not(.is-current) { display: none; }
       .free-guide-card li p { font-size: 11px; }
       .free-guide-card footer { padding-bottom: 8px; }
-      .sandbox-home-app .sandbox-side-actions.free-side-rail { top: 128px; gap: 4px; }
-      .sandbox-home-app .sandbox-side-actions.free-side-rail button { min-height: 48px; }
-      .sandbox-home-app .sandbox-corner-actions.free-corner-actions { bottom: 300px; left: 8px; }
-      .sandbox-home-app .sandbox-corner-actions .free-menu button, .sandbox-home-app .sandbox-corner-actions .free-menu a { min-height: 38px; padding-block: 4px; }
-      .free-menu { max-height: calc(100svh - 420px); }
-      .free-menu hr { margin-block: 2px; }
-      .free-place-chip { padding-inline: 10px; }
-      .free-place-chip strong { max-width: 5.5em; }
     }
     .free-live-tools { position: absolute; top: 12px; right: 14px; z-index: 1; display: flex; gap: 8px; }
     .free-live-tools button { padding: 7px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(0,0,0,.5); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; opacity: .6; }
@@ -579,9 +469,10 @@
   <link rel="stylesheet" href="./sandbox/sandbox-rider-app.css?v=20261210-rider-v1">
   <link rel="stylesheet" href="./sandbox/sandbox-job-fastfood.css?v=20261210-fastfood-job-v1">
   <link rel="stylesheet" href="./sandbox/sandbox-job-va11.css?v=20261210-va11-p0">
+  <link rel="stylesheet" href="./sandbox/sandbox-free-layout.css?v=20261214-hud-v2">
 </head>
 <body class="sandbox-home-page">
-  <main class="sandbox-home-app">
+  <main class="sandbox-home-app" data-free-mode="explore">
     <section id="freeStart" class="sandbox-start free-start" hidden>
       <h1>Hatsuboshi Days<small style="display:block;font-size:.42em;font-weight:600;letter-spacing:.12em;opacity:.72;margin-top:4px;">初星日常 · 学园偶像自由沙盒</small></h1>
       <p class="free-start-lead">没有排好的日程，时间按分钟流动。在学园里自由走动、偶遇偶像，和心仪的她成为搭档。</p>
@@ -607,16 +498,70 @@
       <a class="sandbox-start-player-link" href="./sandbox-home.html">返回育成模式 · 初星日常</a>
     </section>
 
-    <header class="sandbox-topbar">
-      <div id="freeDayChip" class="sandbox-day-chip" aria-label="日期"><small id="freeWeekday">周一</small><strong id="freeDay">1</strong></div>
-      <div class="sandbox-time-pill free-time-pill"><small id="freeWeather">晴朗</small><strong id="freeClock">上午 08:00</strong></div>
-      <div class="sandbox-resource-strip" aria-label="当前资源">
-        <span title="体力：训练、打工会消耗，吃饭和睡觉恢复"><b>体力</b><strong id="freeEnergy">100/100</strong></span>
-        <span title="初星币：打工和委托获得，用于吃饭、送礼、约会"><b>初星币</b><strong id="freeCoins">1200</strong></span>
-        <span title="已签约的担当人数"><b>担当</b><strong id="freeProducedCount">0</strong></span>
+    <header class="free-hud hud-head">
+      <div class="stamp paper">
+        <div id="freeDayChip" class="date" aria-label="日期"><small>DAY</small><b id="freeDay">01</b></div>
+        <div class="clock">
+          <small><span id="freeWeekday">周一</span><svg id="freeSunnyIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></svg><span id="freeWeather">晴</span></small>
+          <b id="freeClock">08:00</b>
+        </div>
+        <button type="button" id="freePlaceChip" class="loc" title="打开学园地图"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6 3V6"/></svg><span id="freePlaceName">上学路</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <button type="button" id="freePlaceChip" class="free-place-chip" aria-label="打开地图移动"><small>当前位置</small><strong id="freePlaceName">上学路</strong></button>
+      <div class="res paper">
+        <span title="体力 · 训练、打工消耗，吃饭和睡觉恢复"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg><b id="freeEnergy">100</b><small id="freeEnergyCap">/ 100</small></span>
+        <span title="初星币 · 打工和委托获得，可用于吃饭、送礼、约会"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7l4 5-4 5-4-5z"/></svg><b id="freeCoins">1,200</b></span>
+      </div>
+      <nav class="nav paper">
+        <button type="button" id="freeQuestBtn" aria-label="任务"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 19V5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0 0 4h13v-4M9 8h6m-6 4h4"/></svg><span>任务</span><i id="freeQuestBadge" hidden></i></button>
+        <button type="button" id="freePhoneBtn" aria-label="手机"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M8 2h8q3 0 3 3v14q0 3-3 3H8q-3 0-3-3V5q0-3 3-3ZM11 18h2"/></svg><span>手机</span><i id="freePhoneBadge" hidden></i></button>
+        <button type="button" id="freeMenuBtn" aria-label="菜单" data-sheet="freeMenu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>菜单</span></button>
+      </nav>
     </header>
+
+    <dialog id="freeSheet" aria-labelledby="freeSheetTitle">
+      <header><h2 id="freeSheetTitle"></h2><button type="button" aria-label="关闭" id="freeSheetClose"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 5l14 14m0-14L5 19"/></svg></button></header>
+      <div class="sheet-body">
+        <div id="freePeople" data-title="互动" hidden>
+          <div id="freePresentBar" class="free-present-bar" aria-label="当前在场偶像"></div>
+        </div>
+        <div id="freeActions" data-title="此处行动" hidden>
+          <div id="freeQuestActionBar" class="free-quest-hook-bar" aria-label="此处可触发的任务"></div>
+          <div id="freeActivityBar" class="free-activity-bar" aria-label="此处可执行行动"></div>
+          <div class="sheet-links">
+            <button type="button" data-shortcut="freePlaceChip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6 3V6"/></svg>学园地图</button>
+            <button type="button" data-shortcut="freeSleepBtn">回公寓休息</button>
+          </div>
+        </div>
+        <div id="freeGuide" data-title="入学手帖" hidden>
+          <aside id="freeGuideCard" class="free-guide-card" aria-label="开局引导" hidden>
+            <header><small>开局引导</small><strong id="freeGuideProgress">0 / 5</strong><button type="button" id="freeGuideToggle" aria-expanded="true" aria-label="收起开局引导">−</button></header>
+            <ol id="freeGuideList"></ol>
+            <footer><button type="button" id="freeGuideDismiss">不需要引导</button></footer>
+          </aside>
+        </div>
+        <div id="freeMenu" data-title="菜单" hidden>
+          <p><span id="freeSceneLabel"></span>　担当 <b id="freeProducedCount">0</b> 人</p>
+          <div class="sheet-links">
+            <button type="button" id="freeMapBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span><b>地图</b></button>
+            <button type="button" id="freeRosterBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.2c2.4.1 4.3 1.6 5 4.3"/></svg></span><b>名录</b></button>
+            <button type="button" id="freeMemoryBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 4.5v15A2.5 2.5 0 0 1 7.5 17h11"/><path d="M9 9h6M9 12.5h4.5"/></svg></span><b>记忆</b><i id="freeMemoryBadge" hidden></i></button>
+            <button type="button" id="freeSleepBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg></span><b>休息</b></button>
+            <button type="button" id="freeViewBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>视角解锁</button>
+          </div>
+          <div class="sheet-grid">
+            <button type="button" id="freeMenuSavesBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span><b>存档 / 读档</b><small>槽位 · 导出</small></span></button>
+            <button type="button" id="freeMenuProfileBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19c1.2-3.2 3.6-4.8 6.5-4.8s5.3 1.6 6.5 4.8"/></svg><span><b>个人档案</b><small>名称 · 额外设定</small></span></button>
+            <button type="button" id="freeMenuPresetBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg><span><b>琴音预设</b><small>提示词链 · 幕后思考</small></span></button>
+            <button type="button" id="freeMenuSettingsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg><span><b>设置</b><small>API · 语音 · 画面</small></span></button>
+            <button type="button" id="freeMenuCheatBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg><span><b>状态修改器</b><small>演示 · 改好感/数值/瞬移</small></span></button>
+            <button type="button" id="freeReplayIntroBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/><path d="M10.5 9.5v5l4-2.5z"/></svg><span><b>重看开场</b><small>回放开局剧情</small></span></button>
+            <button type="button" id="freeShowGuideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-3.5L6 20z"/><path d="m9.5 10 1.8 1.8 3.4-3.4"/></svg><span><b>入学手帖</b><small>新手任务清单</small></span></button>
+            <button type="button" id="freeResetBtn" class="is-danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg><span><b>重新开局</b><small>清空当前进度</small></span></button>
+            <a href="./sandbox-home.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6"/><path d="M4 12h11a5 5 0 0 1 0 10h-1"/></svg><span><b>返回主页</b><small>育成模式 · 模式选择</small></span></a>
+          </div>
+        </div>
+      </div>
+    </dialog>
 
     <section class="sandbox-stage-wrap" aria-label="自由沙盒三维舞台">
       <div id="beatStage" class="beat-stage sandbox-stage" data-shot="medium">
@@ -625,46 +570,26 @@
         <div class="stage-light stage-light-right"></div>
         <div class="stage-floor"></div>
         <div class="stage-vignette"></div>
-        <div class="sandbox-scene-label"><span class="sandbox-live-dot"></span><span id="freeSceneLabel">上学路</span></div>
-        <div id="freePresentBar" class="free-present-bar" aria-label="当前在场偶像"></div>
-        <div id="freeQuestActionBar" class="free-quest-hook-bar" aria-label="此处可触发的任务"></div>
-        <aside id="freeGuideCard" class="free-guide-card" aria-label="开局引导" hidden>
-          <header><small>开局引导</small><strong id="freeGuideProgress">0 / 5</strong><button type="button" id="freeGuideToggle" aria-expanded="true" aria-label="收起开局引导">−</button></header>
-          <ol id="freeGuideList"></ol>
-          <footer><button type="button" id="freeGuideDismiss">不需要引导</button></footer>
-        </aside>
-        <div class="sandbox-side-actions sandbox-side-right free-side-rail" aria-label="右侧入口">
-          <button type="button" id="freeMapBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></span><b>地图</b></button>
-          <button type="button" id="freeQuestBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.5 5.4 5.9.6-4.4 4 1.2 5.8L12 16.1 6.8 19l1.2-5.8-4.4-4 5.9-.6z"/></svg></span><b>任务</b><i id="freeQuestBadge" hidden></i></button>
-          <button type="button" id="freePhoneBtn" aria-label="打开手机"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><circle cx="12" cy="18" r="1"/></svg></span><b>手机</b><i id="freePhoneBadge" hidden></i></button>
-          <button type="button" id="freeRosterBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.2c2.4.1 4.3 1.6 5 4.3"/></svg></span><b>名录</b></button>
-          <button type="button" id="freeMemoryBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 4.5v15A2.5 2.5 0 0 1 7.5 17h11"/><path d="M9 9h6M9 12.5h4.5"/></svg></span><b>记忆</b><i id="freeMemoryBadge" hidden></i></button>
-          <button type="button" id="freeProfileBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17.2c.9-2.2 2.5-3.2 4.5-3.2s3.6 1 4.5 3.2"/></svg></span><b>档案</b></button>
-          <button type="button" id="freeSleepBtn"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg></span><b>休息</b></button>
-        </div>
-        <div class="sandbox-corner-actions free-corner-actions">
-          <button type="button" id="freeMenuBtn" aria-label="菜单" aria-expanded="false" aria-controls="freeMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
-          <button type="button" id="freeSavesBtn" aria-label="存档 / 读档" title="存档 / 读档"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></button>
-          <button type="button" id="freeSettingsBtn" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg></button>
-          <div id="freeMenu" class="free-menu" role="menu" hidden>
-            <button type="button" role="menuitem" id="freeMenuSavesBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span><b>存档 / 读档</b><small>槽位 · 导出</small></span></button>
-            <button type="button" role="menuitem" id="freeMenuProfileBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19c1.2-3.2 3.6-4.8 6.5-4.8s5.3 1.6 6.5 4.8"/></svg><span><b>个人档案</b><small>名称 · 额外设定</small></span></button>
-            <button type="button" role="menuitem" id="freeMenuPresetBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg><span><b>琴音预设</b><small>提示词链 · 幕后思考</small></span></button>
-            <button type="button" role="menuitem" id="freeMenuSettingsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg><span><b>设置</b><small>API · 语音 · 画面</small></span></button>
-            <button type="button" role="menuitem" id="freeMenuCheatBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg><span><b>状态修改器</b><small>演示 · 改好感/数值/瞬移</small></span></button>
-            <hr>
-            <button type="button" role="menuitem" id="freeReplayIntroBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/><path d="M10.5 9.5v5l4-2.5z"/></svg><span><b>重看开场</b><small>回放开局剧情</small></span></button>
-            <button type="button" role="menuitem" id="freeShowGuideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-3.5L6 20z"/><path d="m9.5 10 1.8 1.8 3.4-3.4"/></svg><span><b>显示开局引导</b><small>新手任务清单</small></span></button>
-            <hr>
-            <button type="button" role="menuitem" id="freeResetBtn" class="is-danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg><span><b>重新开局</b><small>清空当前进度</small></span></button>
-            <a role="menuitem" href="./sandbox-home.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6"/><path d="M4 12h11a5 5 0 0 1 0 10h-1"/></svg><span><b>返回主页</b><small>育成模式 · 模式选择</small></span></a>
+        <div class="free-hud hud-foot">
+          <aside class="note" aria-label="今日手帖">
+            <div class="label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 1Q13 11 23 12 13 13 12 23 11 13 1 12 11 11 12 1Z"/></svg><span id="freeNoteLabel"></span></div>
+            <h2 id="freeNoteTitle"></h2>
+            <p id="freeNoteDetail"></p>
+            <button type="button" class="sun" id="freeNoteGo"><span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </aside>
+          <div>
+            <div class="who" id="freeWho" hidden><span></span><b></b></div>
+            <div class="act">
+              <button type="button" class="ink" id="freeTalkBtn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 6q0-3 3-3h12q3 0 3 3v9q0 3-3 3h-7l-6 4v-4q-2 0-2-3ZM8 9h8m-8 4h5"/></svg><span>交谈</span></button>
+              <button type="button" class="white" id="freeInteractBtn" data-sheet="freePeople"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M17 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM3 21q1-6 9-6t9 6"/></svg>互动</button>
+              <button type="button" class="white" id="freeActionBtn" data-sheet="freeActions"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>此处行动</button>
+            </div>
           </div>
         </div>
 
         <div class="sandbox-story-chrome is-visible">
           <div class="sandbox-dialogue-stack">
             <div id="freeMovePickerBar" class="free-move-picker" hidden></div>
-            <div id="freeActivityBar" class="free-activity-bar" aria-label="此处可执行行动"></div>
             <div id="beatDialogueCard" class="dialogue-card sandbox-dialogue-card" tabindex="0">
               <img id="beatSpeakerPortrait" class="beat-speaker-portrait" hidden alt="" draggable="false">
               <div class="speaker-plate"><strong id="beatSpeaker">旁白</strong></div>
@@ -681,12 +606,14 @@
             <div id="sandboxRetryBar" class="sandbox-retry-bar" role="alert" hidden><span data-retry-text></span><button type="button" data-retry-run>重新生成</button><button type="button" data-retry-fallback hidden>用简短版继续</button></div>
           </div>
           <div id="chatLog" hidden></div>
-          <div class="sandbox-player-toolbar" aria-label="播放控制">
+          <div class="free-playback" aria-label="播放控制">
             <button id="previousBeatBtn" type="button" title="上一段">上一段</button>
             <button id="playBeatBtn" type="button" aria-pressed="false" title="播放 / 暂停">播放</button>
             <button id="nextBeatBtn" type="button" title="下一段">下一段</button>
             <button id="stopBeatBtn" type="button" title="停止">停止</button>
             <label title="自动播放"><input id="beatAutoPlay" type="checkbox" checked>自动</label>
+            <button id="freeStoryChat" type="button">交谈</button>
+            <button id="freeExploreBtn" type="button">返回探索</button>
           </div>
         </div>
       </div>
@@ -1128,6 +1055,6 @@
     </div>
   </main>
   <script src="./fish-tts.js?v=20261106-tts-host-v1"></script>
-  <script type="module" src="./sandbox/sandbox-free.js?v=20261213-debut-v2"></script>
+  <script type="module" src="./sandbox/sandbox-free.js?v=20261214-hud-v2"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { createFreeHud } from './sandbox-free-hud.js?v=20261214-hud-v2';
 /**
  * 初星学园 · 自由沙盒模式前端入口（Phase 1 MVP）。
  * 复用 BeatPlayerApp（含 Staging v2）、交互式学园/城市地图、L1 原作作息表与本地聊天桥接。
@@ -143,7 +144,7 @@ import {
   markIntroSeen,
   nextGuideStep,
   openingScript,
-} from './sandbox-free-guide.js?v=20261212-guide-left-v1';
+} from './sandbox-free-guide.js?v=20261214-hud-v2';
 import { TAVERN_SOURCES, chatTransport, normalizeChatTransport, normalizeTavernProxy, normalizeTavernSource } from '../chat-transport.js?v=20261209-kotone-proto-v1';
 import {
   addKotonePresetEntry,
@@ -567,10 +568,35 @@ const bridge = {
 };
 
 const app = new BeatPlayerApp(document, { loadSample: false, chatBridge: bridge });
+const hud = createFreeHud({
+  onExit() {
+    app.stop();
+    // stop() also pauses the shared renderer. Exploration still needs a live
+    // stage when the viewport changes or a panel is dismissed.
+    app.director.resume();
+    app.director.stage?.invalidate();
+    app.onScriptEnd();
+    if (hud.mode === 'chat') hud.show('explore');
+  },
+});
+// A two-shot crops both speakers out on a narrow stage. The player automatically
+// mirrors this preset to the active speaker's slot. Keep the original wide framing.
+const narrowStage = window.matchMedia('(max-aspect-ratio: 1/1)');
+function frameOpening() {
+  if (hud.mode !== 'opening') return;
+  const beats = app.compiled.beats;
+  if (new Set(beats.map((beat) => beat.speaker)).size !== 2) return;
+  for (const beat of beats) {
+    if (narrowStage.matches) beat.stagingCamera = 'telephoto_closeup_left';
+    else delete beat.stagingCamera;
+  }
+  const current = beats[app.state.current];
+  if (current) app.applyShot(current);
+}
+narrowStage.addEventListener('change', frameOpening);
 const syncViewport = () => {
   responsiveLayout.refresh();
-  placeGuideCard();
-  const resize =() => app.director?.allEntries?.()?.forEach((e) => e?.player?.resize?.());
+  const resize = () => app.director?.allEntries?.()?.forEach((e) => e?.player?.resize?.());
   if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(resize);
   else resize();
 };
@@ -589,11 +615,18 @@ app.onSuggestedActions = (options) => {
 app.onScriptEnd = () => {
   scriptEndedToken = sceneToken;
   const target = pendingAutoMoveTarget;
-  if (!target) return;
+  if (!target) {
+    if (hud.mode === 'opening') presentLocationScene();
+    else if (hud.mode === 'story') hud.show('explore');
+    return;
+  }
   pendingAutoMoveTarget = null;
   moveToLocation(target.id, { skipDeparture: true });
 };
-app.onChatSending = () => clearRetryBar();
+app.onChatSending = () => {
+  clearRetryBar();
+  hud.show('chat');
+};
 app.onChatFailed = ({ text, error }) => {
   const retryText = String(text || pendingPlayerText || '').trim();
   if (!retryText) return;
@@ -719,7 +752,8 @@ function presentLocationScene(arrivalNote = '') {
     }
   }
   const script = beats.join('\n');
-  void playScript(script, { autoplay: false });
+  void playScript(script, { autoplay: false, mode: 'explore' });
+  if (arrivalNote) app.setChatStatus(arrivalNote);
 }
 
 let sceneToken = 0;
@@ -730,11 +764,13 @@ let scriptEndedToken = 0; // the scene whose last line the player has clicked pa
  * app.preloadPromise mid-load, so wait for whichever promise is current; a newer scene (another
  * playScript call) cancels this one.
  */
-async function playScript(script, { autoplay = false } = {}) {
+async function playScript(script, { autoplay = false, mode = 'story' } = {}) {
   const token = ++sceneToken;
   app.stop();
   app.elements.script.value = script;
+  hud.show(mode);
   app.compile({ silent: true });
+  frameOpening();
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const pending = app.preloadPromise;
     const ready = await Promise.resolve(pending).catch(() => false);
@@ -795,12 +831,15 @@ function renderHud() {
   const loc = getSandboxLocation(state.currentLocationId);
   const producedCount = Object.values(state.roster || {}).filter((r) => r.isProduced).length;
 
-  $('freeDay').textContent = String(state.day);
+  $('freeDay').textContent = String(state.day).padStart(2, '0');
   $('freeWeekday').textContent = wd.label;
-  $('freeWeather').textContent = weather.label;
-  $('freeClock').textContent = formatFreeClock(state.clockMinutes);
-  $('freeEnergy').textContent = `${state.energy}/${state.maxEnergy}`;
-  $('freeCoins').textContent = String(state.coins);
+  $('freeWeather').textContent = weather.id === 'sunny' ? '晴' : weather.label;
+  $('freeSunnyIcon').toggleAttribute('hidden', weather.id !== 'sunny');
+  $('freeClock').textContent = formatFreeClock(state.clockMinutes).slice(-5);
+
+  $('freeEnergy').textContent = String(state.energy);
+  $('freeEnergyCap').textContent = '/ ' + state.maxEnergy;
+  $('freeCoins').textContent = Number(state.coins).toLocaleString('zh-CN');
   $('freeProducedCount').textContent = String(producedCount);
   const activePerfume = activePerfumeBuff(state.shop, state.day);
   $('freeSceneLabel').textContent = `${loc.label} · ${formatFreeClock(state.clockMinutes)}${activePerfume ? ' · ✨香水生效中' : ''}`;
@@ -812,7 +851,7 @@ function renderHud() {
   renderPhoneBadge();
   freePhone?.refresh?.();
   remindFirstLives();
-  // Night or low energy: the rest button glows so a new player finds the way into day 2.
+  // The planner and the menu share the same rest suggestion.
   $('freeSleepBtn').classList.toggle('is-suggested', state.clockMinutes >= 20 * 60 || state.energy <= 20);
 
   const bar = $('freePresentBar');
@@ -822,7 +861,7 @@ function renderHud() {
   if (!present.length) {
     const empty = document.createElement('span');
     empty.className = 'free-actor-chip';
-    empty.textContent = '这里没有其他偶像，打开右侧「地图」去别处看看';
+    empty.textContent = '这里没有其他偶像，点左上角的地点去别处看看';
     bar.append(empty);
   } else {
     for (const p of present) {
@@ -872,7 +911,7 @@ function renderHud() {
           const started = startScoutQuest(state, p.idolId);
           if (!started.ok) return;
           state = writeFreeSandboxSave(started.state);
-          app.setChatStatus(`已向 ${p.name} 发起担当劝诱！在右侧选择你打动她的方式。`);
+          app.setChatStatus(`已向 ${p.name} 发起担当劝诱！在「此处行动」中选择你打动她的方式。`);
           guideTick('bond', { quiet: true });
           renderHud();
         });
@@ -908,9 +947,18 @@ function renderHud() {
     }
   }
 
-  placeGuideCard();
   renderActivityBar(present.map((p) => p.idolId));
   renderQuestActionBar(present.map((p) => p.idolId));
+  hud.refresh({
+    present, compIds,
+    song: nextSongAction(present),
+    destination() {
+      const next = currentWhereabouts()[0];
+      if (!next) return '';
+      const minutes = travelMinutesBetween(state.currentLocationId, next.locationId);
+      return next.short + '在' + next.place + '，走过去需要 ' + minutes + ' 分钟。';
+    },
+  });
 }
 
 const FACILITY_ACTIVITIES = Object.freeze({
@@ -941,8 +989,6 @@ function renderActivityBar(presentIdolIds) {
     const shopBtn = document.createElement('button');
     shopBtn.type = 'button';
     shopBtn.className = 'free-activity-btn';
-    shopBtn.style.background = '#ff6b2b';
-    shopBtn.style.borderColor = '#ff6b2b';
     shopBtn.textContent = '🛍️ 逛服饰店（买衣服 / 换装）';
     shopBtn.addEventListener('click', () => openClothingShop({ mode: 'shop' }));
     bar.append(shopBtn);
@@ -951,8 +997,6 @@ function renderActivityBar(presentIdolIds) {
     const cardBtn = document.createElement('button');
     cardBtn.type = 'button';
     cardBtn.className = 'free-activity-btn';
-    cardBtn.style.background = '#ff6b2b';
-    cardBtn.style.borderColor = '#ff6b2b';
     cardBtn.textContent = '🃏 进入初星牌店（抽卡包 / 组卡）';
     cardBtn.addEventListener('click', () => freeCardShop.open('packs'));
     bar.append(cardBtn);
@@ -963,8 +1007,6 @@ function renderActivityBar(presentIdolIds) {
     const snapBtn = document.createElement('button');
     snapBtn.type = 'button';
     snapBtn.className = 'free-activity-btn';
-    snapBtn.style.background = 'rgba(34, 28, 36, 0.85)';
-    snapBtn.style.borderColor = '#ffd08a';
     snapBtn.textContent = `📷 拍照模式（${leadShort}）`;
     snapBtn.title = '进入 3D 摄影模式摆 Pose、加贴纸滤镜并发布到初星圈';
     snapBtn.addEventListener('click', () => freePhotoMode.openStudio(leadId));
@@ -976,8 +1018,6 @@ function renderActivityBar(presentIdolIds) {
     const gwentBtn = document.createElement('button');
     gwentBtn.type = 'button';
     gwentBtn.className = 'free-activity-btn';
-    gwentBtn.style.background = 'linear-gradient(90deg, #f37f1c, #ee4e7e)';
-    gwentBtn.style.borderColor = '#ffd08a';
     gwentBtn.textContent = `🃏 来把初星牌吧（对决 ${leadShort}）`;
     gwentBtn.title = '不管刚才在聊什么，直接掏出牌盒来一局！';
     gwentBtn.addEventListener('click', () => challengeIdolToTcgDuel(leadId));
@@ -1335,6 +1375,7 @@ async function triggerOutfitReactionScene({ action = 'buy', idolName = '', item 
 
   app.stop();
   app.elements.script.value = script;
+  hud.show('story');
   app.compile({ silent: true });
   const preload = app.preloadPromise;
   preload?.then((ok) => {
@@ -1532,6 +1573,7 @@ async function runConfessionScene(idolId, { outcomeOverride = null, reasonOverri
   const playConfession = (confessionScript) => {
     app.stop();
     app.elements.script.value = confessionScript;
+    hud.show('story');
     app.compile({ silent: true });
     app.preloadPromise?.then((ok) => ok && app.goTo(0, { autoplay: true })).catch(() => {});
     app.setChatStatus(reason);
@@ -1649,6 +1691,7 @@ async function runCohabitationProposalScene(idolId, { alreadyStarted = false } =
 
   app.stop();
   app.elements.script.value = script;
+  hud.show('story');
   app.compile({ silent: true });
   const preload = app.preloadPromise;
   preload?.then((ok) => {
@@ -1699,6 +1742,7 @@ async function triggerCohabitationMorningScene(cohabitingEntries, fallbackNote) 
       recordStoryTurn({ kind: 'cohabit_morning', playerText: `第${state.day}日清晨在公寓醒来`, rawReply: raw });
       app.stop();
       app.elements.script.value = norm.script;
+      hud.show('story');
       app.compile({ silent: true });
       const preload = app.preloadPromise;
       preload?.then((ok) => ok && app.preloadPromise === preload && app.goTo(0, { autoplay: true })).catch(() => {});
@@ -1756,7 +1800,7 @@ function renderQuestActionBar(presentIdolIds) {
   for (const id of presentIdolIds) {
     const entry = state.roster?.[id];
     const status = entry?.isProduced ? freeSongStatus(entry) : null;
-    if (!status || !['give_lyrics', 'listen_demo', 'milestone'].includes(status.step)) continue;
+    if (!status || !(status.step in SONG_STEP_BUTTON)) continue;
     bar.append(songActionCard(entry, status));
   }
   for (const entry of Object.values(state.roster || {})) {
@@ -1789,7 +1833,7 @@ function firstLivesLeftToday() {
   });
 }
 
-/** 走到了能办事的地方：在画面旁边给一张卡片。 */
+/** 走到了能办事的地方：在「此处行动」里给一张卡片。 */
 function debutActionCard(entry, presentIds) {
   const status = firstLivePlanStatus(state, entry.idolId, { presentIdolIds: presentIds });
   const here = state.currentLocationId;
@@ -1802,6 +1846,7 @@ function debutActionCard(entry, presentIds) {
   if (!spot) return null;
   const card = document.createElement('div');
   card.className = 'free-quest-hook-card is-song';
+  card.dataset.debut = '';
   card.innerHTML = `
     <small>FIRST LIVE</small>
     <strong>${escapeXml(entry.name)} · 初次公演</strong>
@@ -2067,9 +2112,44 @@ async function loadLyrics(idolId) {
 const SONG_KIND_FOR_STEP = { give_lyrics: 'lyrics', listen_demo: 'demo', milestone: 'milestone' };
 const SONG_STEP_BUTTON = { give_lyrics: '▸ 把歌词交给她', listen_demo: '▸ 一起试听 Demo', milestone: '▸ 观看练习剧情' };
 
+function songProgress(status) {
+  return `《${status.title}》 · 第 ${SONG_STEP_ORDER[status.step] + 1} 步，共 ${SONG_STEPS.length} 步`;
+}
+
+function nextSongAction(present) {
+  for (const { entry } of present) {
+    if (!entry.isProduced || entry.firstLiveCleared) continue;
+    const status = freeSongStatus(entry);
+    const detail = songProgress(status);
+    const main = () => openQuests('main');
+    if (status.step === 'make_demo') {
+      return { title: '给' + entry.short + '的歌选编曲', detail, action: '选择编曲', run: main };
+    }
+    if (status.step === 'practice') {
+      const here = SONG_PRACTICE_LOCATIONS.includes(state.currentLocationId);
+      return {
+        title: '和' + entry.short + '练习主打歌', detail: detail + ' · ' + status.song.mastery + '%',
+        action: here ? '查看练习' : '去练习室', run: here ? () => hud.open('freeActions') : openMap,
+      };
+    }
+    if (status.step === 'ready') {
+      return { title: '筹备' + entry.short + '的初次公演', detail, action: '查看条件', run: main };
+    }
+  }
+  return null;
+}
+
 function songActionCard(entry, status) {
   const card = document.createElement('div');
   card.className = 'free-quest-hook-card is-song';
+  const [title, action] = {
+    give_lyrics: [`把歌词交给${entry.short}`, '递给她'],
+    listen_demo: [`和${entry.short}一起试听`, '试听 Demo'],
+    milestone: [`看看${entry.short}的练习成果`, '观看练习剧情'],
+  }[status.step];
+  card.dataset.song = title;
+  card.dataset.detail = songProgress(status);
+  card.dataset.action = action;
   card.innerHTML = `
     <small>SIGNATURE SONG</small>
     <strong>${escapeXml(entry.name)} · 《${escapeXml(status.title)}》</strong>
@@ -2653,6 +2733,7 @@ async function runQuestStepScene(quest, step, chosenOption, { targetStepIndex = 
 
     app.stop();
     app.elements.script.value = playedScript;
+    hud.show('story');
     app.compile({ silent: true });
     app.preloadPromise?.then((ok) => ok && app.goTo(0, { autoplay: true })).catch(() => {});
 
@@ -3010,6 +3091,7 @@ async function triggerArrivalScene({
       });
       app.stop();
       app.elements.script.value = norm.script;
+      hud.show('story');
       app.compile({ silent: true });
       const preload = app.preloadPromise;
       preload?.then((ok) => {
@@ -3060,7 +3142,7 @@ function moveToLocation(locationId, { skipDeparture = false } = {}) {
   renderHud();
   const loc = getSandboxLocation(targetId);
   const note = disc.newlyUnlocked.length
-    ? `来到${loc.label}时触发了新任务「${disc.newlyUnlocked[0].title}」！（打开右侧「任务」，或手机里的「初星圈」看看）`
+    ? `来到${loc.label}时触发了新任务「${disc.newlyUnlocked[0].title}」！（打开右上角「任务」，或手机里的「初星圈」看看）`
     : (mins ? `步行 ${mins} 分钟来到了${loc.label}。` : `停留在${loc.label}。`);
   void triggerArrivalScene({
     loc,
@@ -3743,7 +3825,7 @@ function playOpening() {
     stHost: isSillyTavernHost(),
   });
   state = writeFreeSandboxSave(markIntroSeen(state));
-  void playScript(script, { autoplay: true });
+  void playScript(script, { autoplay: true, mode: 'opening' });
   renderGuide();
 }
 
@@ -3763,7 +3845,7 @@ function guideHint(step) {
     if (seen.length) return `${step.hint} 此刻${seen.map((w) => `${w.short}在${w.place}`).join('，')}。`;
   }
   if (step.key === 'talk' && !aiReady()) {
-    return '和偶像对话需要 AI：先在左下角「设置」里填好 AI 接口。暂时没有的话可以先跳过这一步。';
+    return '和偶像对话需要 AI：先在菜单的「设置」里填好 AI 接口。暂时没有的话可以先跳过这一步。';
   }
   return step.hint;
 }
@@ -3788,20 +3870,11 @@ function guideButton(step) {
     go.addEventListener('click', () => guideTick('talk'));
   } else if (step.key === 'talk') {
     go.textContent = '去输入框';
-    go.addEventListener('click', () => $('chatInput')?.focus());
+    go.addEventListener('click', hud.chat);
   } else {
     return null;
   }
   return go;
-}
-
-/** Keep the checklist just under the present-idol chips, which wrap to more rows with more idols. */
-function placeGuideCard() {
-  const card = $('freeGuideCard');
-  const bar = $('freePresentBar');
-  if (!card || !bar) return;
-  const minTop = window.matchMedia?.('(max-width: 767px)').matches ? 184 : 232;
-  card.style.top = `${Math.max(minTop, bar.offsetTop + bar.offsetHeight + 10)}px`;
 }
 
 function renderGuide() {
@@ -3816,7 +3889,6 @@ function renderGuide() {
   const current = nextGuideStep(state, opts);
   card.hidden = false;
   card.classList.toggle('is-collapsed', guideCollapsed);
-  placeGuideCard();
   const toggle = $('freeGuideToggle');
   toggle.textContent = guideCollapsed ? '+' : '−';
   toggle.setAttribute('aria-expanded', String(!guideCollapsed));
@@ -3860,19 +3932,9 @@ function guideTick(key, { quiet = false } = {}) {
 }
 
 function closeMenu() {
-  $('freeMenu').hidden = true;
-  $('freeMenuBtn').setAttribute('aria-expanded', 'false');
+  hud.close();
 }
 
-$('freeMenuBtn').addEventListener('click', (event) => {
-  event.stopPropagation();
-  const open = $('freeMenu').hidden;
-  $('freeMenu').hidden = !open;
-  $('freeMenuBtn').setAttribute('aria-expanded', String(open));
-});
-document.addEventListener('click', (event) => {
-  if (!$('freeMenu').hidden && !event.target.closest('#freeMenu')) closeMenu();
-});
 $('freeReplayIntroBtn').addEventListener('click', () => {
   closeMenu();
   if (state) playOpening();
@@ -3883,7 +3945,8 @@ $('freeShowGuideBtn').addEventListener('click', () => {
   state = writeFreeSandboxSave({ ...state, guide: { ...state.guide, dismissed: false } });
   guideCollapsed = false;
   renderGuide();
-  if (!guideActive(state)) app.setChatStatus('开局引导的步骤都已完成。');
+  if (guideActive(state, guideOptions())) hud.open('freeGuide');
+  else app.setChatStatus('开局引导的步骤都已完成。');
 });
 $('freeGuideToggle').addEventListener('click', () => {
   guideCollapsed = !guideCollapsed;
@@ -3892,7 +3955,7 @@ $('freeGuideToggle').addEventListener('click', () => {
 $('freeGuideDismiss').addEventListener('click', () => {
   state = writeFreeSandboxSave(dismissGuide(state));
   renderGuide();
-  app.setChatStatus('已关闭开局引导，可以在左下角菜单里重新打开。');
+  app.setChatStatus('已关闭开局引导，可以在右上角菜单里重新打开。');
 });
 
 // ---- Phone: LINE, 初星圈 (quest clues), Hatsuboshi Today (whereabouts), music ----------
@@ -3953,7 +4016,7 @@ function freeSnsFeedPosts() {
       text: item.text,
       time: item.day === state.day ? item.time : `第${item.day}日`,
       note: item.questTitle,
-      clueNote: `已记下${item.day === state.day ? '' : `（第${item.day}日）`}，进度看右侧「任务」。`,
+      clueNote: `已记下${item.day === state.day ? '' : `（第${item.day}日）`}，进度看右上角「任务」。`,
       canLike: false,
     }));
   return [...photos, ...open, ...recorded];
@@ -4668,11 +4731,6 @@ function applySandboxDialogueFontSize(source) {
   const root = document.querySelector('.sandbox-home-app');
   const cssSize = `${picture.dialogueFontSize}px`;
   root?.style.setProperty('--sandbox-dialogue-font-size', cssSize);
-  const isDesktop = root?.classList.contains('is-desktop-layout');
-  document.querySelectorAll('.sandbox-dialogue-card p').forEach((node) => {
-    if (isDesktop) node.style.setProperty('font-size', cssSize, 'important');
-    else node.style.removeProperty('font-size');
-  });
   const input = $('sandboxDialogueFontSize');
   const output = $('sandboxDialogueFontSizeValue');
   if (input) input.value = String(picture.dialogueFontSize);
