@@ -14,6 +14,7 @@ import {
   deleteKotonePresetEntry,
   extractMeowssiahReply,
   isGeminiExtraFieldError,
+  isMissingThoughtSignatureError,
   moveKotonePresetEntry,
   readKotonePreset,
   transformToMeowssiahRequest,
@@ -49,7 +50,8 @@ test('transformToMeowssiahRequest builds EFFORT LEVEL 0, context tool history, t
   assert.equal(req.messages[3].role, 'assistant');
   assert.equal(req.messages[3].tool_calls[0].function.name, CONTEXT_TOOL_NAME);
   assert.equal(req.messages[3].tool_calls[0].signature, THOUGHT_SIGNATURE);
-  assert.equal(req.messages[3].tool_calls[0].extra_content.google.thoughtSignature, THOUGHT_SIGNATURE);
+  assert.equal(req.messages[3].tool_calls[0].thought_signature, THOUGHT_SIGNATURE);
+  assert.equal(req.messages[3].tool_calls[0].extra_content.google.thought_signature, THOUGHT_SIGNATURE);
   assert.equal(req.messages[4].role, 'tool');
   assert.equal(req.messages[4].name, CONTEXT_TOOL_NAME);
   assert.match(req.messages[4].content, /初星学园系统设定与Beat格式要求/);
@@ -311,4 +313,48 @@ test('Kotone preset supports adding, editing, reordering, and deleting custom or
   const deleted = deleteKotonePresetEntry(preset, added.entry.id);
   assert.equal(deleted.ok, true);
   assert.equal(deleted.preset.entries.length, 11);
+});
+
+test('missing thought_signature 400 is not misclassified as extra field and falls back to standard protocol', async () => {
+  const errBody = JSON.stringify([{
+    error: {
+      code: 400,
+      message: 'Function call is missing a thought_signature in functionCall parts. Additional data, function call `default_api:context` , position 3.',
+    },
+  }]);
+  assert.equal(isMissingThoughtSignatureError(400, errBody), true);
+  assert.equal(isGeminiExtraFieldError(400, errBody), false);
+
+  const bodies = [];
+  const bridge = createLocalChatBridge({
+    getSettings: () => ({
+      transport: 'openai',
+      baseUrl: 'https://example.invalid/v1',
+      apiKey: 'sk-test',
+      model: 'gemini-3.8-flash',
+      requestProtocol: MEOWSSIAH_PROTOCOL,
+    }),
+    fetchImpl: async (_url, init) => {
+      const parsed = JSON.parse(init.body);
+      bodies.push(parsed);
+      if (bodies.length === 1) {
+        return new Response(errBody, { status: 400, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({
+        choices: [{
+          finish_reason: 'stop',
+          message: {
+            role: 'assistant',
+            content: '<beat speaker="藤田琴音" cue="talk"><display lang="zh">回退到标准协议后成功了！</display></beat>',
+          },
+        }],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    },
+  });
+
+  const result = await bridge.send('你好呀', { useHistory: false });
+  assert.equal(bodies.length, 2);
+  assert.equal(Boolean(bodies[0].tools?.length), true);
+  assert.equal(bodies[1].tools, undefined);
+  assert.match(result.rawText, /回退到标准协议后成功了/);
 });

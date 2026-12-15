@@ -2,7 +2,7 @@ import { listBeatJobs, loadBeatJob } from '../beat-local-jobs.js?v=20261214-brow
 import { BeatPlayerApp } from '../beat-player.js?v=20261214-editor-player-v1';
 import { writeBeatAudioVolumes } from '../beat-audio.js';
 import { setLivePictureOptions } from '../live-portrait.js?v=20261214-editor-player-v1';
-import { createLocalChatBridge, normalizeChatReply, playerChatScene } from '../beat-chat.js?v=20261214-editor-player-v1';
+import { createLocalChatBridge, normalizeChatReply, playerChatScene } from '../beat-chat.js?v=20261215-thought-sig-v1';
 import { createChatMemoryPanel } from './chat-memory-panel.js?v=20261107-chat-memory-v1';
 import { mountResourceMonitor } from '../resource-monitor.js?v=20261108-resource-monitor-v1';
 import { loadTavernWorldbook } from '../worldbook-scan.js?v=20261024-worldbook-v1';

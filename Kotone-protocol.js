@@ -376,7 +376,8 @@ function buildToolCallObject({ id, name, args, stripGeminiExtras = false }) {
   };
   if (!stripGeminiExtras) {
     call.signature = THOUGHT_SIGNATURE;
-    call.extra_content = { google: { thoughtSignature: THOUGHT_SIGNATURE } };
+    call.thought_signature = THOUGHT_SIGNATURE;
+    call.extra_content = { google: { thought_signature: THOUGHT_SIGNATURE } };
   }
   return call;
 }
@@ -384,6 +385,7 @@ function buildToolCallObject({ id, name, args, stripGeminiExtras = false }) {
 function buildAssistantMessage(fields, { stripGeminiExtras = false } = {}) {
   const msg = { role: 'assistant', ...fields };
   if (!stripGeminiExtras) {
+    msg.thought_signature = THOUGHT_SIGNATURE;
     msg.thoughtSignature = THOUGHT_SIGNATURE;
   }
   return msg;
@@ -836,12 +838,23 @@ export function extractMeowssiahReply(json) {
 export const extractKotoneReply = extractMeowssiahReply;
 
 /**
+ * Detect HTTP 400 errors where Gemini (or a proxy forwarding to Gemini) reports
+ * that synthetic functionCall history is missing a `thought_signature`.
+ * Retrying by stripping extras makes this worse; the caller should fall back to standard protocol.
+ */
+export function isMissingThoughtSignatureError(status, responseText) {
+  if (Number(status) !== 400 && Number(status) !== 422) return false;
+  return /missing\s+a?\s*thought[_ ]?signature/i.test(String(responseText || ''));
+}
+
+/**
  * Detect HTTP 400 errors caused by strict OpenAI-compatible gateways rejecting
  * Gemini-specific fields (`toolConfig`, `thoughtSignature`, `propertyOrdering`, `extra_content`).
  */
 export function isGeminiExtraFieldError(status, responseText) {
   if (Number(status) !== 400 && Number(status) !== 422) return false;
-  return /toolConfig|thoughtSignature|propertyOrdering|extra_content|signature|unknown[_ ]?(field|parameter)|unrecognized|extra[_ ]?inputs/i.test(
+  if (isMissingThoughtSignatureError(status, responseText)) return false;
+  return /toolConfig|thoughtSignature|thought_signature|propertyOrdering|extra_content|signature|unknown[_ ]?(field|parameter)|unrecognized|extra[_ ]?inputs/i.test(
     String(responseText || ''),
   );
 }

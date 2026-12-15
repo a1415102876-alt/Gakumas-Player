@@ -7,9 +7,10 @@ import {
     STANDARD_PROTOCOL,
     extractMeowssiahReply,
     isGeminiExtraFieldError,
+    isMissingThoughtSignatureError,
     normalizeRequestProtocol,
     transformToMeowssiahRequest,
-} from './Kotone-protocol.js?v=20261210-idol-psych-v1';
+} from './Kotone-protocol.js?v=20261215-thought-sig-v1';
 import { locationSpotPrompt } from './stage-location-presets.js?v=20261208-location-spots-v1';
 export { chatCompletionsUrl } from './chat-transport.js?v=20261209-kotone-proto-v1';
 
@@ -706,7 +707,7 @@ export function createLocalChatBridge({ fetchImpl = globalThis.fetch, getSetting
                 }
                 let response;
                 let responseText = '';
-                const useMeowssiah = normalizeRequestProtocol(requestProtocolOverride ?? settings.requestProtocol, { defaultProtocol: STANDARD_PROTOCOL }) === MEOWSSIAH_PROTOCOL;
+                let useMeowssiah = normalizeRequestProtocol(requestProtocolOverride ?? settings.requestProtocol, { defaultProtocol: STANDARD_PROTOCOL }) === MEOWSSIAH_PROTOCOL;
                 const isMakerSuiteSource = transport.kind === 'tavern' && normalizeTavernSource(settings.tavernSource) === 'makersuite';
                 let stripGeminiExtras = false;
                 for (let index = 0; index < tokenCandidates.length; index += 1) {
@@ -748,6 +749,11 @@ export function createLocalChatBridge({ fetchImpl = globalThis.fetch, getSetting
                     }
                     if (response.ok) break;
                     responseText = typeof response.text === 'function' ? await response.text().catch(() => '') : '';
+                    if (useMeowssiah && isMissingThoughtSignatureError(response.status, responseText)) {
+                        useMeowssiah = false;
+                        index -= 1;
+                        continue;
+                    }
                     if (useMeowssiah && !stripGeminiExtras && isGeminiExtraFieldError(response.status, responseText)) {
                         stripGeminiExtras = true;
                         index -= 1;
