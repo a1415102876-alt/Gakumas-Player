@@ -348,11 +348,11 @@ export function countEnabledKotoneModules(preset) {
   return norm.entries.filter((e) => e.enabled).length;
 }
 
-export function normalizeRequestProtocol(value, { defaultProtocol = MEOWSSIAH_PROTOCOL } = {}) {
+export function normalizeRequestProtocol(value, { defaultProtocol = STANDARD_PROTOCOL } = {}) {
   const text = String(value || '').trim().toLowerCase();
   if (text === MEOWSSIAH_PROTOCOL || text === 'kotone') return MEOWSSIAH_PROTOCOL;
   if (text === STANDARD_PROTOCOL) return STANDARD_PROTOCOL;
-  return defaultProtocol === STANDARD_PROTOCOL ? STANDARD_PROTOCOL : MEOWSSIAH_PROTOCOL;
+  return defaultProtocol === MEOWSSIAH_PROTOCOL ? MEOWSSIAH_PROTOCOL : STANDARD_PROTOCOL;
 }
 
 function extractMessageText(content) {
@@ -838,13 +838,15 @@ export function extractMeowssiahReply(json) {
 export const extractKotoneReply = extractMeowssiahReply;
 
 /**
- * Detect HTTP 400 errors where Gemini (or a proxy forwarding to Gemini) reports
- * that synthetic functionCall history is missing a `thought_signature`.
+ * Detect HTTP 400 errors where thinking models (Gemini `thought_signature`, or
+ * DeepSeek/Kimi/Qwen/GLM `reasoning_content`) reject synthetic `tool_calls` history.
  * Retrying by stripping extras makes this worse; the caller should fall back to standard protocol.
  */
 export function isMissingThoughtSignatureError(status, responseText) {
   if (Number(status) !== 400 && Number(status) !== 422) return false;
-  return /missing\s+a?\s*thought[_ ]?signature/i.test(String(responseText || ''));
+  return /missing\s+a?\s*thought[_ ]?signature|reasoning_content[\s\S]{0,80}(?:must be passed|missing|required|cannot be empty)|missing[\s\S]{0,40}reasoning_content/i.test(
+    String(responseText || ''),
+  );
 }
 
 /**

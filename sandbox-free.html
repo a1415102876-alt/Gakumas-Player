@@ -806,12 +806,11 @@
             </div>
             <label for="sandboxApiModel">模型</label>
             <input id="sandboxApiModel" type="text" placeholder="模型名" autocomplete="off" spellcheck="false">
-            <label for="sandboxRequestProtocol">请求协议</label>
-            <select id="sandboxRequestProtocol">
-              <option value="meowssiah">琴音幕后工具协议（kotone_reply + 零隐式思考）</option>
-              <option value="standard">标准对话协议（纯 messages）</option>
-            </select>
-            <p class="sandbox-settings-note">琴音幕后协议会通过 tool_choice 强制调用 kotone_reply(think_kotone, game_content)，以藤田琴音的元气口吻在幕后构思剧情/运镜/五感，并将设定转为 context 工具历史与 EFFORT LEVEL: 0.；若个别旧接口不支持函数调用，可切回标准协议。</p>
+            <div class="sandbox-settings-toggle" style="margin-top:8px;">
+              <label for="sandboxRequestProtocol">开启 Gemini 破甲</label>
+              <input id="sandboxRequestProtocol" type="checkbox">
+            </div>
+            <p class="sandbox-settings-note">默认关闭（标准对话协议，兼容所有模型）。开启后走琴音协议（kotone_reply + 零隐式思考），推荐用于 Gemini 系列模型。</p>
             <div style="margin-top:6px;">
               <button type="button" id="freeOpenPresetFromSettingsBtn" class="free-top-btn is-accent">配置琴音提示词链预设</button>
             </div>
@@ -1055,6 +1054,6 @@
     </div>
   </main>
   <script src="./fish-tts.js?v=20261106-tts-host-v1"></script>
-  <script type="module" src="./sandbox/sandbox-free.js?v=20261214-hud-v2"></script>
+  <script type="module" src="./sandbox/sandbox-free.js?v=20261216-gemini-toggle-v1"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ import { mountResourceMonitor } from '../resource-monitor.js?v=20261108-resource
 import { loadTavernWorldbook } from '../worldbook-scan.js?v=20261024-worldbook-v1';
 import { applyFishTtsSettings, fishTtsStatus, resolveFishTtsSettings } from '../free-chat-tts.js?v=irodori-tts-v1';
 import { createIrodoriSpeech, IRODORI_CHARACTERS, readIrodoriConnection, readIrodoriVoices, saveIrodoriConnection, saveIrodoriVoices } from '../irodori-tts.js?v=irodori-connection-v1';
-import { SANDBOX_CHAT_SETTINGS_KEY, buildSandboxChatSettings, mergeStoredChatSettings, readStoredFreeChatSettings } from '../sandbox/sandbox-chat.js?v=20261106-player-chat-v1';
+import { SANDBOX_CHAT_SETTINGS_KEY, buildSandboxChatSettings, mergeStoredChatSettings, readStoredFreeChatSettings } from '../sandbox/sandbox-chat.js?v=20261216-gemini-toggle-v1';
 import { aaLevel } from '../gakumas-aa.js?v=20261105-aa-level-v1';
 import { SANDBOX_PICTURE_KEY, normalizeSandboxPicture } from '../sandbox/sandbox-picture.js?v=20261214-editor-player-v1';
 import { buildWeirdContinuationPrompt, buildWeirdScriptPrompt, compactGeneratedBeatStaging, extractClosedBeatScript, normalizeWeirdLanguage, prepareDirectBeatScript, prepareGeneratedJapaneseScript, stripProducerTts, WEIRD_SCRIPT_MODE } from '../sandbox/sandbox-weird-script.js?v=20261214-editor-player-v2';
@@ -416,6 +416,7 @@ async function generate({ continuation = false } = {}) {
     useHistory: false,
     systemPrompt: '',
     characterName: '',
+    requestProtocol: 'standard',
     normalizeOptions,
     signal: view.controller.signal,
   };
@@ -811,6 +812,7 @@ function openSettings() {
   field('gpApiBase').value = stored.baseUrl || '';
   field('gpApiModel').value = stored.model || '';
   field('gpApiKey').value = stored.apiKey || '';
+  if (field('gpGeminiJailbreak')) field('gpGeminiJailbreak').checked = stored.requestProtocol === 'meowssiah';
   const voice = resolveFishTtsSettings();
   field('gpTtsEnabled').checked = Boolean(voice.enabled);
   if (field('gpProducerVoiceEnabled')) field('gpProducerVoiceEnabled').checked = readProducerVoiceEnabled();
@@ -903,6 +905,7 @@ function saveSettings() {
     model: field('gpApiModel').value,
     apiKey: field('gpApiKey').value,
   }, { allowEmpty: true });
+  next.requestProtocol = field('gpGeminiJailbreak')?.checked ? 'meowssiah' : 'standard';
   localStorage.setItem(SANDBOX_CHAT_SETTINGS_KEY, JSON.stringify(next));
   const previousVoice = resolveFishTtsSettings();
   const previousIrodori = localPlayer ? readIrodoriVoices() : {};

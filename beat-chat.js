@@ -10,7 +10,7 @@ import {
     isMissingThoughtSignatureError,
     normalizeRequestProtocol,
     transformToMeowssiahRequest,
-} from './Kotone-protocol.js?v=20261215-thought-sig-v1';
+} from './Kotone-protocol.js?v=20261216-reasoning-fallback-v1';
 import { locationSpotPrompt } from './stage-location-presets.js?v=20261208-location-spots-v1';
 export { chatCompletionsUrl } from './chat-transport.js?v=20261209-kotone-proto-v1';
 

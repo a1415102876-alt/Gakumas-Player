@@ -357,4 +357,13 @@ test('missing thought_signature 400 is not misclassified as extra field and fall
   assert.equal(Boolean(bodies[0].tools?.length), true);
   assert.equal(bodies[1].tools, undefined);
   assert.match(result.rawText, /回退到标准协议后成功了/);
+
+  const reasoningErr = JSON.stringify({
+    error: {
+      message: 'The `reasoning_content` in thinking mode must be passed back to the API.',
+      type: 'invalid_request_error',
+    },
+  });
+  assert.equal(isMissingThoughtSignatureError(400, reasoningErr), true);
+  assert.equal(isGeminiExtraFieldError(400, reasoningErr), false);
 });

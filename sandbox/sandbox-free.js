@@ -4764,7 +4764,7 @@ function fillSandboxSettings() {
   if (source) source.value = normalizeTavernSource(stored.tavernSource);
   if ($('sandboxTavernProxy')) $('sandboxTavernProxy').value = stored.tavernProxy || '';
   if ($('sandboxTavernPassword')) $('sandboxTavernPassword').value = stored.tavernPassword || '';
-  if ($('sandboxRequestProtocol')) $('sandboxRequestProtocol').value = normalizeRequestProtocol(stored.requestProtocol);
+  if ($('sandboxRequestProtocol')) $('sandboxRequestProtocol').checked = normalizeRequestProtocol(stored.requestProtocol) === 'meowssiah';
   syncApiTransportFields();
   const fast = normalizeFastApiSettings(stored.fastApi);
   const fastSource = $('sandboxFastTavernSource');
@@ -4821,7 +4821,7 @@ function saveSandboxSettings() {
   next.tavernSource = normalizeTavernSource($('sandboxTavernSource')?.value);
   next.tavernProxy = normalizeTavernProxy($('sandboxTavernProxy')?.value);
   next.tavernPassword = String($('sandboxTavernPassword')?.value || '').trim();
-  next.requestProtocol = normalizeRequestProtocol($('sandboxRequestProtocol')?.value);
+  next.requestProtocol = $('sandboxRequestProtocol')?.checked ? 'meowssiah' : 'standard';
   const fastTasks = {};
   for (const key of FAST_API_TASK_KEYS) {
     const el = $(`sandboxFastTask_${key}`);

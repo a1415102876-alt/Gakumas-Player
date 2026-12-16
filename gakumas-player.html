@@ -373,6 +373,8 @@
         <label>API 地址<input id="gpApiBase" type="text" inputmode="url" placeholder="https://example.com/v1" autocomplete="off" spellcheck="false"></label>
         <label>模型<input id="gpApiModel" type="text" placeholder="模型名" autocomplete="off" spellcheck="false"></label>
         <label>密钥<input id="gpApiKey" type="password" placeholder="只保存在本机" autocomplete="off"></label>
+        <label class="gp-switch"><input id="gpGeminiJailbreak" type="checkbox"><span>开启 Gemini 破甲</span></label>
+        <p class="gp-settings-note">默认关闭（标准协议，兼容所有模型）。开启后走琴音协议，仅推荐用于 Gemini 系列模型。</p>
       </fieldset>
       <fieldset>
         <legend>角色语音</legend>
@@ -451,6 +453,6 @@
   <script src="./fish-tts.js?v=producer-voice-v1"></script>
   <script type="module" src="./gakumas-player/notices.js?v=1"></script>
   <script type="module" src="./gakumas-player/gakumas-gakuen.js?v=20261107-gakuen-v1"></script>
-  <script type="module" src="./gakumas-player/gakumas-player.js?v=20261214-browser-jobs-v1"></script>
+  <script type="module" src="./gakumas-player/gakumas-player.js?v=20261216-gemini-toggle-v1"></script>
 </body>
 </html>
