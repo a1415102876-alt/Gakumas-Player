@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rendererLogicalSize, resetRendererCanvasViewport, shouldAccumulateStageLayers } from '../stage-renderer-core.js';
+import { FLAT_PLATE_POST, flatPlatePostSettings, rendererLogicalSize, resetRendererCanvasViewport, shouldAccumulateStageLayers } from '../stage-renderer-core.js';
 
 function makeRenderer(pixelRatio = 1) {
     const calls = [];
@@ -59,9 +59,25 @@ test('shared renderer export size overrides its smaller CSS preview and falls ba
     assert.deepEqual(rendererLogicalSize(canvas), { width: 1280, height: 720 });
 });
 
-test('2D plate composition stays on the same direct path with or without actors', () => {
+test('2D plate frames accumulate only through a ready plate pass, with or without actors', () => {
+    assert.equal(shouldAccumulateStageLayers({ hasFlatPlate: true, plateReady: true }), true);
+    assert.equal(shouldAccumulateStageLayers({ hasFlatPlate: true, plateReady: false }), false);
+    // 3D scene compatibility does not decide a plate frame.
     assert.equal(shouldAccumulateStageLayers({ hasFlatPlate: true, compatible: true }), false);
-    assert.equal(shouldAccumulateStageLayers({ hasFlatPlate: true, compatible: false }), false);
+});
+
+test('2D plate post profile matches the shape of a scene post and leaves grading to LookPass', () => {
+    const settings = flatPlatePostSettings();
+    assert.equal(settings.grading, null);
+    assert.equal(settings.sceneId, null);
+    for (const name of ['bloom', 'diffusion', 'chromatic']) assert.equal(settings[name].enabled, true, name);
+    for (const name of ['paraffin', 'vignette', 'starStreak']) assert.equal(settings[name].enabled, false, name);
+    assert.equal(settings.diffusion.blend, 0.52);
+    assert.equal(settings.bloom.threshold, 0.95);
+    // Each call returns a copy the post pass may keep.
+    settings.bloom.intensity = 9;
+    assert.equal(flatPlatePostSettings().bloom.intensity, 2);
+    assert.ok(Object.isFrozen(FLAT_PLATE_POST.bloom));
 });
 
 test('3D/background accumulation remains available when no 2D plate is present', () => {

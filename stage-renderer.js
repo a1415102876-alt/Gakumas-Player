@@ -3,7 +3,7 @@ import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js?v=20261005-
 import { GakumasLookPass } from './gakumas-look.js?v=20261123-glow';
 import { GakumasPostPass, disposePostTargets } from './gakumas-post.js?v=20261123-bloom-square';
 import { collectPostTargets, estimateRendererResources } from './gpu-resource-estimator.js?v=20261115-game-bloom-v2';
-import { rendererLogicalSize, resetRendererCanvasViewport, shouldAccumulateStageLayers } from './stage-renderer-core.js?v=20261118-live-export-v2';
+import { flatPlatePostSettings, rendererLogicalSize, resetRendererCanvasViewport, shouldAccumulateStageLayers } from './stage-renderer-core.js?v=20261217-plate-post';
 
 // Everything that is bound to one WebGL context: the canvas, the renderer, the
 // outline effect, the look pass and the post-processing targets.
@@ -77,6 +77,14 @@ export class StageRenderer {
         this.backgroundPlateMaterial = null;
         this.backgroundPlateScene = null;
         this.backgroundPlateCamera = null;
+        // Stage-wide post for a flat 2D plate (see FLAT_PLATE_POST). Created
+        // with the first plate and kept, like a scene pool's fallback pass.
+        this.platePost = null;
+        // Whether the actor layers last seen over the plate could be captured
+        // for accumulation (their AA setting makes their pass active). A
+        // plate-only frame follows them, so the plate keeps one look while
+        // idols enter and leave.
+        this.plateLayersCapturable = true;
         this.accumulating = false;
         this.accumulationTarget = null;
         this.accumulationOutput = null;
@@ -390,17 +398,24 @@ void main(){
         this.invalidate();
     }
 
+    ensurePlatePost() {
+        if (!this.shared || !this.renderer) return null;
+        if (!this.platePost) {
+            this.platePost = this.createPostPass();
+            this.platePost.apply(flatPlatePostSettings());
+        }
+        return this.platePost;
+    }
+
     drawBackgroundPlate() {
         if (!this.backgroundPlate || !this.backgroundPlateScene || !this.renderer) return;
         if (!this.accumulating) {
-            // A flat 2D plate used to be drawn straight to the canvas. That
-            // bypassed the same LookPass used by actor layers, so a frame with
-            // no visible actor looked darker than the identical frame after an
-            // actor was added. Render the plate through the shared pass so its
-            // saturation, warmth and output encoding are identical in both
-            // cases. The pass also restores the full canvas viewport when it
-            // presents the result, which avoids stale sub-viewport remnants
-            // around a newly scaled image.
+            // Fallback when the actor layers cannot be captured (their pass is
+            // inactive, e.g. AA off): present the plate through the shared
+            // LookPass so its saturation, warmth and output encoding match the
+            // layers drawn over it. The pass also restores the full canvas
+            // viewport, which avoids stale sub-viewport remnants around a
+            // newly scaled image.
             this.lookPass.presentPlate(
                 this.backgroundPlateTexture,
                 this.backgroundPlateMaterial.uniforms.gkCover.value,
@@ -408,9 +423,9 @@ void main(){
             return;
         }
 
-        // Accumulation defers the final LookPass until all actor layers have
-        // been blended. Keep the plate in that composition target so it
-        // receives exactly one final grade with the rest of the frame.
+        // Accumulation defers the stage post and the final LookPass until all
+        // actor layers have been blended. Keep the plate in that composition
+        // target so it receives exactly one post and grade with the frame.
         const autoClear = this.renderer.autoClear;
         this.renderer.autoClear = false;
         this.renderer.setRenderTarget(this.accumulationTarget);
@@ -445,7 +460,49 @@ void main(){
         }
     }
 
+    // Float targets can only be blended with EXT_float_blend on WebGL2.
+    canBlendColorType(colorType) {
+        const floatingPoint = colorType === THREE.HalfFloatType || colorType === THREE.FloatType;
+        return !floatingPoint || Boolean(this.renderer.capabilities?.isWebGL2
+            && typeof this.renderer.extensions?.has === 'function'
+            && this.renderer.extensions.has('EXT_float_blend'));
+    }
+
+    // A flat 2D plate composes the frame with its own plate pass. Actor layers
+    // only need to be capturable (active pass, no scene HDR grade of their
+    // own); their settings are irrelevant because they render without their
+    // composite and the plate pass runs the stage post once.
+    canAccumulateOverPlate(layers) {
+        const plate = this.ensurePlatePost();
+        const passes = layers.map(actor => actor?.postPass);
+        if (passes.length) this.plateLayersCapturable = passes.every(pass => pass?.active && !pass.usesSceneHDR);
+        const lead = passes.find(pass => pass?.active);
+        if (plate && lead) {
+            // The passes share scratch targets: matching the layers' render
+            // scale keeps a plate-only frame from resizing them.
+            plate.setQuality({
+                taa: lead.modules.taa,
+                fxaa: lead.modules.fxaa,
+                renderScale: lead.renderScale,
+                renderPixelBudget: lead.renderPixelBudget,
+            });
+        }
+        const hasBackground = Boolean(this.backgroundLayer && this.backgroundVisible);
+        const background = hasBackground ? this.backgroundPost : null;
+        const backgroundReady = !hasBackground || Boolean(background?.active && !background.usesSceneHDR);
+        const all = [plate, ...(background ? [background] : []), ...passes];
+        const colorType = plate?.color?.texture?.type;
+        const plateReady = Boolean(plate?.active)
+            && this.plateLayersCapturable
+            && backgroundReady
+            && all.every(pass => pass?.color?.texture?.type === colorType)
+            && this.canBlendColorType(colorType);
+        if (plateReady) this.accumulationType = colorType;
+        return shouldAccumulateStageLayers({ hasFlatPlate: true, plateReady });
+    }
+
     canAccumulate(layers) {
+        if (this.backgroundPlate) return this.canAccumulateOverPlate(layers);
         const passes = layers.map(actor => actor?.postPass);
         if (passes.some(pass => !pass?.active)) return false;
         // A configured shared background is part of the composed image even
@@ -471,19 +528,9 @@ void main(){
         // an 8-bit target would clamp highlights before the final pass.
         const colorType = all[0].color?.texture?.type;
         if (!all.every(pass => pass.color?.texture?.type === colorType)) return false;
-        const floatingPoint = colorType === THREE.HalfFloatType || colorType === THREE.FloatType;
-        if (floatingPoint && (!this.renderer.capabilities?.isWebGL2
-            || typeof this.renderer.extensions?.has !== 'function'
-            || !this.renderer.extensions.has('EXT_float_blend'))) return false;
+        if (!this.canBlendColorType(colorType)) return false;
         this.accumulationType = colorType;
-        // A flat 2D plate is already resolved in canvas space by
-        // drawBackgroundPlate(). Keeping it out of the accumulation target
-        // makes the no-actor frame and the actor-over-plate frame use exactly
-        // the same LookPass path. 3D scene backgrounds still use accumulation.
-        return shouldAccumulateStageLayers({
-            hasFlatPlate: Boolean(this.backgroundPlate),
-            compatible: true,
-        });
+        return shouldAccumulateStageLayers({ hasFlatPlate: false, compatible: true });
     }
 
     ensureAccumulationTargets() {
@@ -578,6 +625,13 @@ void main(){
 
     finishAccumulation(finalPass) {
         if (!this.accumulating || !finalPass || !this.accumulationTarget) return;
+        if (finalPass === this.platePost) {
+            // The plate pass draws no camera view of its own, so it sizes the
+            // shared bloom/diffusion targets itself (a no-op once an actor
+            // layer has sized them this frame at the same render scale).
+            this.renderer.getSize(finalPass.size);
+            finalPass.setSize(finalPass.size.x, finalPass.size.y);
+        }
         const output = finalPass.renderCaptured(this.accumulationTarget.texture, this.accumulationOutput);
         this.renderer.setRenderTarget(null);
         this.lookPass.presentTexture(output);
@@ -682,7 +736,11 @@ void main(){
                 if (this.accumulating) this.accumulateTexture(foreground, null, { gamma: this.foregroundGammaBlend === true });
                 else this.lookPass.presentTexture(foreground);
             }
-            if (this.accumulating) this.finishAccumulation(this.backgroundPost || actors[0]?.postPass);
+            if (this.accumulating) {
+                this.finishAccumulation(this.backgroundPlate
+                    ? this.platePost
+                    : this.backgroundPost || actors[0]?.postPass);
+            }
             this.finishActorLayers();
             if (this.afterCompose) {
                 // Composition paths may leave a shared intermediate target
@@ -794,6 +852,7 @@ void main(){
         this.backgroundPlateMaterial = null;
         this.backgroundPlateScene = null;
         this.backgroundPlateCamera = null;
+        this.platePost = null;
         this.lookPass?.dispose();
         this.lookPass = null;
         for (const pass of this.postPasses) pass.dispose();
