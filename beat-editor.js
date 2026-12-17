@@ -1,4 +1,4 @@
-import { beatVoiceFingerprint, canExportBeatVoice, getExportedBeatVoice, listBeatJobs, listExportedBeatVoices, loadBeatJob, normalizeBeatJobName, saveBeatJob, synthesizeBeatVoice, writeExportedBeatVoice } from './beat-local-jobs.js?v=20261214-browser-jobs-v1';
+import { beatVoiceFingerprint, canExportBeatVoice, getExportedBeatVoice, listBeatJobs, listExportedBeatVoices, loadBeatJob, normalizeBeatJobName, synthesizeBeatVoice, writeExportedBeatVoice } from './beat-local-jobs.js?v=20261214-browser-jobs-v1';
 import { actorPoseFromObject, cameraPoseFromObject } from './scene-free-look.js?v=20261102-actor-pose-v1';
 import { BeatPlayerApp } from './beat-player.js?v=20261214-editor-player-v1';
 import { beatBackgroundLabel } from './beat-background-labels.js';
@@ -878,21 +878,34 @@ async function runJobAction(errorLabel, action, statusId = 'beatEditorJobStatus'
     }
 }
 
+// Hand the script to the browser as a download (<name>.txt). The browser
+// decides where it lands (usually the Downloads folder, or asks); reopen it
+// with 「打开文件」.
+function downloadScriptFile(name, script) {
+    const url = URL.createObjectURL(new Blob([script], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${name}.txt`;
+    link.hidden = true;
+    document.body.append(link);
+    try {
+        link.click();
+    } finally {
+        link.remove();
+        // Revoking in the same task can cancel the download in some browsers.
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }
+}
+
 function saveNamedScript() {
     return runJobAction('保存脚本失败', async report => {
         const name = editorScriptName({ required: true });
-        const nameInput = qs('beatEditorJobName').value;
-        const editorDocument = state.document;
         const script = serializeAndStore();
-        report(`正在保存「${name}」…`);
-        await saveBeatJob(name, script);
-        if (state.document === editorDocument && qs('beatEditorJobName').value === nameInput) {
-            setEditorScriptName(name);
-            setDirty(false);
-            storeEditorSource(script, name);
-        }
-        report(`已保存「${name}」。`, 'ok');
-        void refreshSavedJobs(name).catch(() => {});
+        downloadScriptFile(name, script);
+        setEditorScriptName(name);
+        setDirty(false);
+        storeEditorSource(script, name);
+        report(`已下载「${name}.txt」，在浏览器的下载位置。`, 'ok');
     });
 }
 
