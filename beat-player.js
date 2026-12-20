@@ -3,7 +3,7 @@ import { createSceneDirector } from './live-portrait.js?v=20261212-lipsync-overo
 import { resolveSharedStageMode } from './stage-mode.js?v=20261112-single-renderer-v1';
 import { performanceRecommendations } from './performance-monitor-core.js?v=20261030-perf-diagnostic-v2';
 import { sceneIdolId } from './scene-protocol.js?v=20261111-hkne-motions-v1';
-import { buildStageSlides, cameraWalkOffset, parseBeatScript, resolveActorPoses, resolveBeatCue } from './beat-protocol.js?v=20261212-seated-posture-v1';
+import { buildStageSlides, cameraWalkOffset, parseBeatScript, resolveActorPoses, resolveBeatCue } from './beat-protocol.js?v=20261220-beat-shots-v1';
 import { applyActorPose, applyCameraPose } from './scene-free-look.js?v=20261103-camera-lens-v1';
 import { BeatScenePool } from './beat-scene-pool.js?v=20261202-bg-return-v1';
 import { isBeatScene } from './beat-background-assets.js?v=20261108-chat-clock-v1';
@@ -20,7 +20,7 @@ import { buildDialogueAssetPlan } from './dialogue-asset-plan.js?v=20261212-seat
 import { createResourceLoading } from './resource-loading.js?v=20261202-profile-bytes';
 import { ResourceBarrier } from './resource-barrier.js';
 import { buildChatPrompt, createChatBridge, normalizeChatReply } from './beat-chat.js?v=20261212-seated-posture-v1';
-import { BeatStagingV2 } from './beat-staging-v2.js?v=20261212-trio-slot-fix-v1';
+import { BeatStagingV2 } from './beat-staging-v2.js?v=20261220-beat-shots-v1';
 import { estimateTypewriterDuration, isProducerSpeaker, typewriterDelayMs, TYPEWRITER_DEFAULTS } from './dialogue-reveal.js?v=producer-voice-v1';
 import { listCustomBackgrounds, loadCustomBackgroundImage } from './custom-background.js?v=20261112-custom-background-v3';
 
@@ -1350,6 +1350,8 @@ export class BeatPlayerApp {
                 background: (globalCustom || beatCustom) ? '' : beat?.background || '',
                 effectiveShot,
                 speakerId: beatActorId(beat?.speaker),
+                focusId: presentation.focus,
+                interaction,
                 stageElement: this.elements.stage,
                 fixedCameraOptions: this.fixedCameraOptions,
                 scene3d,

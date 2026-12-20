@@ -147,7 +147,9 @@ export function cameraPoseFromFormation(placed, camera, anchor = {}, options = {
     const subject = (camera.subjectSlot && slots.find(slot => slot.id === camera.subjectSlot))
         || slots[0];
     const others = slots.filter(slot => slot.id !== subject.id);
-    const near = others[0] || null;
+    // Both sides of the pair look over the lone actor's shoulder.
+    const near = (camera.automatic && camera.family === 'ots_pair' && others.find(slot => slot.id === 'single'))
+        || others[0] || null;
     const size = String(camera.size || 'medium').toLowerCase();
     const distance = DISTANCE_FROM_SIZE[size] || DISTANCE_FROM_SIZE.medium;
     const headHeights = options?.headHeightBySlot || null;
@@ -282,9 +284,10 @@ export function cameraPoseFromFormation(placed, camera, anchor = {}, options = {
         const px = -uz;
         const pz = ux;
         const back = tightOts ? (closeOts ? 0.94 : 1.05) : 0.42;
-        const side = family === 'fake_ots'
-            ? 0.18
-            : (tightOts ? (closeOts ? 0.56 : 0.58) : 0.28);
+        // At this short setback the foreground head can cover the speaker.
+        // Move automatic shots out past the shoulder, retaining named presets.
+        const side = tightOts ? (closeOts ? 0.56 : 0.58)
+            : camera.automatic ? 0.38 : (family === 'fake_ots' ? 0.18 : 0.28);
         const aimShift = tightOts ? (closeOts ? 0.17 : 0.16) : 0;
         // Official still has the foreground head on the right (`ots_on_left_*`
         // looks at the left actor over the right actor's shoulder); the reverse
@@ -366,6 +369,14 @@ export function cameraPoseFromFormation(placed, camera, anchor = {}, options = {
         camY = baseCamY - Math.tan(MathUtils.degToRad(orbitPitch)) * effDistance * 0.35;
     }
 
+    // Automatic Beat cuts keep the same amount of the subject in frame
+    // across different formation distances. Named cameras keep their own lens.
+    if (camera.frameHeight > 0) {
+        const range = Math.hypot(target.x - camX, target.z - camZ);
+        target.y = headY - (size === 'medium' ? 0.26 : 0.06);
+        lensFov = MathUtils.radToDeg(2 * Math.atan2(camera.frameHeight / 2, range));
+    }
+
     const dx = target.x - camX;
     const dy = target.y - camY;
     const dz = target.z - camZ;
@@ -443,7 +454,7 @@ export function resolveStagingState(input = {}) {
  * When `cameraPose` is supplied, draw order is sorted farthest-first so closer
  * actors always composite cleanly in front of farther actors and the 3D room.
  */
-export function applyFormationPoses(director, placed, idols, lookByIdol = {}, cameraPose = null) {
+export function applyFormationPoses(director, placed, idols, lookByIdol = {}, cameraPose = null, soloSlot = null) {
     const assignment = [];
     const slots = placed?.slots || [];
     for (let index = 0; index < slots.length; index += 1) {
@@ -462,9 +473,10 @@ export function applyFormationPoses(director, placed, idols, lookByIdol = {}, ca
             z: slot.position.z,
             yaw: slot.yaw,
         };
+        const visible = !soloSlot || slot.id === soloSlot;
         entry.present = true;
-        entry.view?.show?.(true);
-        entry.player.setPresentationActive?.(true);
+        entry.view?.show?.(visible);
+        entry.player.setPresentationActive?.(visible);
         entry.player.attention?.hold?.(true);
         entry.player.setActorPose?.(pose);
         entry.player.setShotFrame?.({ scale: 1, shiftX: 0, originY: 0.5 });

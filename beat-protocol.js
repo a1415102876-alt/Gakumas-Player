@@ -187,9 +187,10 @@ function isCustomBackgroundName(value) {
 
 function parseAttributes(source) {
     const attributes = {};
-    const pattern = /([A-Za-z][\w-]*)\s*=\s*(["'])(.*?)\2/g;
+    // Accept bare shot tokens in pasted scripts, without scanning inside quoted values.
+    const pattern = /([A-Za-z][\w-]*)\s*=\s*(["'])(.*?)\2|(?:^|\s)shot\s*=\s*([\w\p{L}]+)(?=\s|$)/gu;
     let match;
-    while ((match = pattern.exec(source))) attributes[match[1]] = match[3].trim();
+    while ((match = pattern.exec(source))) attributes[match[1] || 'shot'] = (match[3] ?? match[4]).trim();
     const costumeKeyword = source.match(/(?:^|\s)costume:([A-Za-z0-9_-]+)(?=\s|$)/i);
     if (!attributes.costume && costumeKeyword) attributes.costume = costumeKeyword[1];
     return attributes;
