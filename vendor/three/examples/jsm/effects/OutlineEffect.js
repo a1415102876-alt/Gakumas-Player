@@ -94,13 +94,53 @@ class OutlineEffect {
 
 		//this.cache = cache;  // for debug
 
+		const OUTLINE_FOCAL_KEYS = [
+			[ 0.0, 5.0, -0.116667, -0.116667 ],
+			[ 30.0, 1.5, -0.032898, -0.032898 ],
+			[ 50.0, 0.9, -0.019001, -0.019001 ],
+			[ 90.0, 0.5, -0.00587, -0.00587 ],
+			[ 150.0, 0.3, -0.001877, -0.001877 ],
+			[ 300.0, 0.15, -0.000586, -0.000586 ],
+			[ 500.0, 0.095, -0.00015, -0.00015 ],
+			[ 1000.0, 0.045, 0.0, 0.0 ]
+		];
+
+		function evalOutlineFocalScale( focalMm ) {
+
+			const f = Number.isFinite( focalMm ) ? focalMm : 0.0;
+			if ( f <= OUTLINE_FOCAL_KEYS[ 0 ][ 0 ] ) return OUTLINE_FOCAL_KEYS[ 0 ][ 1 ];
+			const last = OUTLINE_FOCAL_KEYS[ OUTLINE_FOCAL_KEYS.length - 1 ];
+			if ( f >= last[ 0 ] ) return last[ 1 ];
+			for ( let i = 0; i < OUTLINE_FOCAL_KEYS.length - 1; i ++ ) {
+
+				const a = OUTLINE_FOCAL_KEYS[ i ];
+				const b = OUTLINE_FOCAL_KEYS[ i + 1 ];
+				if ( f >= a[ 0 ] && f <= b[ 0 ] ) {
+
+					const dt = b[ 0 ] - a[ 0 ];
+					const u = ( f - a[ 0 ] ) / dt;
+					const u2 = u * u;
+					const u3 = u2 * u;
+					return ( 2 * u3 - 3 * u2 + 1 ) * a[ 1 ]
+						+ ( u3 - 2 * u2 + u ) * dt * a[ 3 ]
+						+ ( - 2 * u3 + 3 * u2 ) * b[ 1 ]
+						+ ( u3 - u2 ) * dt * b[ 2 ];
+
+				}
+
+			}
+			return last[ 1 ];
+
+		}
+
 		const uniformsOutline = {
 			outlineThickness: { value: defaultThickness },
 			outlineColor: { value: defaultColor },
 			outlineAlpha: { value: defaultAlpha },
 			gakumasVertexColorEnabled: { value: 0.0 },
 			gakumasOutlineUseTangent: { value: 0.0 },
-			gakumasOutlineParam: { value: new Vector4( 0.05, 5.0, 0.011, 0.45 ) }
+			gakumasOutlineParam: { value: new Vector4( 0.05, 5.0, 0.011111111, 0.45 ) },
+			gakumasOutlineLightColor: { value: new Color( 1, 1, 1 ) }
 		};
 
 		const vertexShader = `
@@ -134,13 +174,36 @@ void main() {
     #include <displacementmap_vertex>
     #include <project_vertex>
     vec3 gkOutlineNormal = objectNormal;
-    if ( gakumasOutlineUseTangent > 0.5 && dot( tangent.xyz, tangent.xyz ) > 0.000001 ) gkOutlineNormal = normalize( tangent.xyz );
+    float gkTanLen = 1.0;
+    if ( gakumasOutlineUseTangent > 0.5 ) {
+        float rawTanLen = length( tangent.xyz );
+        gkTanLen = rawTanLen;
+        vec3 tanDir = tangent.xyz;
+        #ifdef USE_SKINNING
+            mat4 gkSkinMat = mat4( 0.0 );
+            gkSkinMat += skinWeight.x * boneMatX;
+            gkSkinMat += skinWeight.y * boneMatY;
+            gkSkinMat += skinWeight.z * boneMatZ;
+            gkSkinMat += skinWeight.w * boneMatW;
+            vec3 skinnedTan = mat3( gkSkinMat ) * tangent.xyz;
+            float skinnedTanLen = length( skinnedTan );
+            tanDir = skinnedTanLen > 0.000001 ? skinnedTan * ( rawTanLen / skinnedTanLen ) : tangent.xyz;
+        #endif
+        gkOutlineNormal = tanDir;
+    }
     if ( gakumasVertexColorEnabled > 0.5 ) {
-        float distanceFactor = min( length( mvPosition.xyz ) * gakumasOutlineParam.z * gakumasOutlineParam.w, 1.0 );
+        // Convert world-space view distance back to meters so _OutlineParam matches Unity's scale.
+        float gkModelScale = max( length( modelMatrix[ 0 ].xyz ), 0.0001 );
+        float distanceFactor = min( ( length( mvPosition.xyz ) / gkModelScale ) * gakumasOutlineParam.z * gakumasOutlineParam.w, 1.0 );
         float width = mix( gakumasOutlineParam.x, gakumasOutlineParam.y, distanceFactor );
-        width *= 0.01 * lowBits.z / 15.0 * max( outlineThickness, 0.0 ) / 0.0022;
-        vec3 viewNormal = normalize( normalMatrix * gkOutlineNormal );
-        gl_Position = projectionMatrix * vec4( mvPosition.xyz + width * viewNormal, 1.0 );
+        width *= 0.01 * ( lowBits.z / 15.0 ) * gkModelScale * ( max( outlineThickness, 0.0 ) / 0.004 );
+        vec3 viewRaw = normalMatrix * gkOutlineNormal;
+        float viewLen = length( viewRaw );
+        vec3 viewDir = ( gakumasOutlineUseTangent > 0.5 && gkTanLen > 0.000001 && viewLen > 0.000001 )
+            ? viewRaw * ( gkTanLen / viewLen )
+            : ( viewLen > 0.000001 ? viewRaw / viewLen : vec3( 0.0 ) );
+        if ( gakumasOutlineUseTangent > 0.5 && gkTanLen <= 0.000001 ) viewDir = vec3( 0.0 );
+        gl_Position = projectionMatrix * vec4( mvPosition.xyz + width * viewDir, 1.0 );
         gl_Position.z += highBits.z / 15.0 * 0.0001333333494;
     } else {
         vec4 innerPosition = projectionMatrix * modelViewMatrix * vec4( transformed - objectNormal, 1.0 );
@@ -163,6 +226,7 @@ void main() {
 			'uniform vec3 outlineColor;',
 			'uniform float outlineAlpha;',
 			'uniform float gakumasVertexColorEnabled;',
+			'uniform vec3 gakumasOutlineLightColor;',
 			'varying vec4 gakumasOutlineColor;',
 
 			'void main() {',
@@ -170,7 +234,8 @@ void main() {
 			'	#include <clipping_planes_fragment>',
 			'	#include <logdepthbuf_fragment>',
 
-			'gl_FragColor = vec4( mix( outlineColor, gakumasOutlineColor.rgb, gakumasVertexColorEnabled ), outlineAlpha );',
+			'	vec3 gkOutRgb = mix( outlineColor, clamp( gakumasOutlineColor.rgb * gakumasOutlineLightColor, vec3( 0.0 ), vec3( 1000.0 ) ), gakumasVertexColorEnabled );',
+			'	gl_FragColor = vec4( gkOutRgb, mix( outlineAlpha, 1.0, gakumasVertexColorEnabled ) );',
 
 			'	#include <tonemapping_fragment>',
 			'	#include <encodings_fragment>',
@@ -294,15 +359,28 @@ void main() {
 			// just in case
 			if ( originalMaterial === undefined ) return;
 
-			updateUniforms( material, originalMaterial );
+			updateUniforms( material, originalMaterial, camera );
 
 		}
 
-		function updateUniforms( material, originalMaterial ) {
+		function updateUniforms( material, originalMaterial, camera ) {
 
 			const outlineParameters = originalMaterial.userData.outlineParameters;
-			material.uniforms.gakumasVertexColorEnabled.value = originalMaterial.userData.gakumasVertexColorEnabled ? 1.0 : 0.0;
+			const useGkVC = originalMaterial.userData.gakumasVertexColorEnabled ? 1.0 : 0.0;
+			material.uniforms.gakumasVertexColorEnabled.value = useGkVC;
 			material.uniforms.gakumasOutlineUseTangent.value = originalMaterial.userData.gakumasOutlineUseTangent ? 1.0 : 0.0;
+			if ( camera?.projectionMatrix?.elements ) {
+				// proj[5] = 1/tan(fovY/2); focalLength = 24 / (2 * tan(fovY/2)) = 12 * proj[5] (35mm vertical sensor = 24mm).
+				const focalMm = 12.0 * Math.abs( camera.projectionMatrix.elements[ 5 ] || 1.0 );
+				material.uniforms.gakumasOutlineParam.value.set( 0.05, 5.0, 1.0 / 90.0, evalOutlineFocalScale( focalMm ) );
+			}
+			const gkU = originalMaterial.userData.gakumasUniforms;
+			if ( gkU?.gkLightColor?.value ) {
+				const s = gkU.gkLightStrength ? gkU.gkLightStrength.value : 1.0;
+				material.uniforms.gakumasOutlineLightColor.value.copy( gkU.gkLightColor.value ).multiplyScalar( s );
+			} else {
+				material.uniforms.gakumasOutlineLightColor.value.setRGB( 1, 1, 1 );
+			}
 
 			material.uniforms.outlineAlpha.value = originalMaterial.opacity;
 
@@ -347,7 +425,9 @@ void main() {
 
 				}
 
-				material.transparent = ( outlineParameters.alpha !== undefined && outlineParameters.alpha < 1.0 ) ? true : originalMaterial.transparent;
+				material.transparent = originalMaterial.userData.gakumasVertexColorEnabled
+					? false
+					: ( outlineParameters.alpha !== undefined && outlineParameters.alpha < 1.0 ) ? true : originalMaterial.transparent;
 
 				if ( outlineParameters.keepAlive !== undefined ) cache[ originalMaterial.uuid ].keepAlive = outlineParameters.keepAlive;
 

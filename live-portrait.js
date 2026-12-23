@@ -453,7 +453,7 @@ export class LivePortraitRuntime {
         });
         this.shadowStrength = GAKUMAS_LOOK.shadow;
         this.gakumasPasses = { characterShadow: true, hairCover: true, hairCoverMinimum: 0.35 };
-        this.outline = { color: '#000000', alpha: 0.82, thickness: 0.004 };
+        this.outline = { color: '#000000', alpha: 1.0, thickness: 0.004 };
         this.characterCenter = new THREE.Vector3(0, 8, 0);
         this.characterShadowFit = { center: new THREE.Vector3(0, 8, 0), radius: 10 };
         // The WebGL context and its passes live on the stage; see the getters below.
@@ -3296,7 +3296,7 @@ export class LivePortraitRuntime {
                 material.userData.gakumasAlphaLayer = false;
                 const isMainHair = actorPass === 'hair' && !/hirco/i.test(`${material.name || ''} ${hairTextureName || ''}`);
                 material.userData.gakumasOutlineAlphaExcluded = !isEyeLayer && !isMainHair && /(?:_alp|_alpha)(?:\.|_|$)/i.test(hairTextureName);
-                material.userData.gakumasOutlineUseTangent = isMainHair;
+                material.userData.gakumasOutlineUseTangent = Boolean(material.userData.gakumasVertexColorEnabled && child.geometry?.getAttribute?.('tangent'));
                 material.userData.gakumasOutlineExcluded = isEyeLayer || /^(?:m_ebs|m_eyelash)$/i.test(material.name.trim());
                 material.userData.gakumasEyeLayer = isEyeLayer;
                 material.userData.gakumasActorPass = actorPass;
@@ -3315,7 +3315,9 @@ export class LivePortraitRuntime {
                     GK_HAIR: role === 'hair' || actorPass === 'hairHighlight',
                     GK_HAIR_HIGHLIGHT_PASS: actorPass === 'hairHighlight',
                     GK_FACE: role === 'face',
-                    GK_EYE: isEyeLayer,
+                    // ShaderType 4 (iris) and ShaderType 5 (EyeHighlight) take
+                    // different BRDF paths now; see gakumas-shader.js.
+                    GK_EYE: actorPass === 'eye',
                     GK_EYE_HIGHLIGHT: actorPass === 'eyeHighlight',
                 };
                 material.userData.gakumasBaseTransparent ??= material.transparent;
@@ -3451,8 +3453,8 @@ export class LivePortraitRuntime {
                     GK_HAIR: role === 'hair',
                     GK_HAIR_HIGHLIGHT_PASS: false,
                     GK_FACE: role === 'face',
-                    GK_EYE: role === 'eye' || role === 'eyeHighlight',
-                    GK_EYE_HIGHLIGHT: false,
+                    GK_EYE: role === 'eye',
+                    GK_EYE_HIGHLIGHT: role === 'eyeHighlight',
                 };
                 material.alphaTest = 0.33;
                 material.side = THREE.FrontSide;
