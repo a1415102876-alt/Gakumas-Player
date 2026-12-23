@@ -61,10 +61,10 @@ export const GAKUMAS_LOOK = Object.freeze({
     specFloor: [0.16, 0.14, 0.13],
     specHorizon: [0.55, 0.42, 0.34],
     contrast: 1,
-    saturation: 1.1,
-    warmth: [1.03, 0.995, 0.96],
-    bloom: 0.2,
-    bloomKnee: 0.72,
+    saturation: 1,
+    warmth: [1, 1, 1],
+    bloom: 0,
+    bloomKnee: 0.9,
     bloomRadius: 1,
 });
 
