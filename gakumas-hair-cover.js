@@ -74,11 +74,18 @@ export class HairCoverStage {
         material.depthTest = true;
         material.depthFunc = THREE.LessEqualDepth;
         material.polygonOffset = false;
-        // This model's eyes already use a higher stencil layer and show
-        // through the ordinary hair pass. HairCover only supplies the view
-        // dependent fade; it must not add a late stencil-gated redraw that
-        // paints the whole face in front of the eye layer.
-        material.stencilWrite = false;
+        // Match game Pass 4 (UniversalGBufferActorHair): only draw the
+        // view-dependent hair fade over eye/eyebrow stencil (> 64) without
+        // overwriting the stencil buffer or stripping the rest of the hair's
+        // highlight.
+        material.stencilWrite = true;
+        material.stencilFunc = THREE.LessStencilFunc;
+        material.stencilRef = 64;
+        material.stencilFuncMask = 108;
+        material.stencilWriteMask = 0;
+        material.stencilFail = THREE.KeepStencilOp;
+        material.stencilZFail = THREE.KeepStencilOp;
+        material.stencilZPass = THREE.KeepStencilOp;
         material.alphaTest = 0;
         material.colorWrite = true;
         material.blending = THREE.CustomBlending;
