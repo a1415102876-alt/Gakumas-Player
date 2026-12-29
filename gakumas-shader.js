@@ -6,10 +6,9 @@
 //   - ramp.a is the shade amount, shade.a the litA/litB blend; skin saturation
 //     uses shade.a
 //   - direct spec uses its own saturate(dot(N_matcap, L))
-//   - rim uses the un-normalised MatCap basis and the vertex A nibble
+//   - rim uses the view-space normal and the vertex A nibble
 //   - direct-light response for the two eye surfaces is split: only the iris
-//     surface gets the eye BRDF; eye highlight uses albedo * eye color
-//     through the normal actor path.
+//     surface gets the eye BRDF; the additive glint receives diffuse light.
 // Additional game layers (FaceParts glint, layer map, reflection cube/sphere,
 // emission, volumetric fog and facial decals) are not implemented here.
 
@@ -178,6 +177,10 @@ vec4 gkVertexLow = gakumasVertexColor * 255.0 - gkVertexHigh * 16.0;
 gkRampAddId = gkVertexLow.y / 15.0;
 gkRimMask = gkVertexHigh.w / 15.0;`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `
+// The highlight card uses ONE + ONE blending, so zero alpha alone cannot hide it.
+#ifdef GK_EYE_HIGHLIGHT
+if (opacity <= 0.0) discard;
+#endif
 #ifdef GK_HAIR_COVER_PASS
 float gkHairFadeMask = 0.0;
 #ifdef USE_MAP
@@ -266,7 +269,8 @@ float gkLighting = clamp(gkNdl * 0.5 + 0.5 + (gkOffset - gkMatCapOffset) * 0.5, 
 // blend the larger of the two ramp coordinates by def.b.
 vec3 gkReflWS = reflect(gkNormalWS, normalize(gkHeadRight));
 vec3 gkReflMat = vec3(dot(gkReflWS, gkViewSide), dot(gkReflWS, gkViewUp), dot(gkReflWS, gkViewWS));
-float gkNdlRefl = gkMainLightWorld > 0.5 ? dot(gkReflWS, gkLight) : dot(gkReflMat, gkLight);
+vec3 gkReflScene = normalize(mat3(gkWorldToScene) * gkReflWS);
+float gkNdlRefl = gkMainLightWorld > 0.5 ? dot(gkReflScene, gkLight) : dot(gkReflMat, gkLight);
 float gkFaceLight = clamp(gkNdlRefl * 0.5 + 0.5 + (gkOffset - gkMatCapOffset) * 0.5, 0.0, 1.0);
 gkLighting = mix(gkLighting, max(gkLighting, gkFaceLight), gkDef.b);
 #endif
@@ -296,7 +300,13 @@ if (gkHairProp < 0.5) {
 vec4 gkRamp = vec4(1.0, 1.0, 1.0, 0.0);
 vec3 gkAlbedo = gkBase;
 if (gkUseShade) {
-    gkRamp = texture2D(gkRampMap, vec2(clamp(gkLighting, 0.0, 1.0), 0.5));
+    if (gkHasRamp > 0.5) {
+        gkRamp = texture2D(gkRampMap, vec2(clamp(gkLighting, 0.0, 1.0), 0.5));
+    } else {
+        // External packs can provide a shade map without the shared ramp.
+        float gkFallbackShade = 1.0 - smoothstep(0.35, 0.65, gkLighting);
+        gkRamp = vec4(vec3(1.0 - 0.3 * gkFallbackShade), gkFallbackShade);
+    }
     float gkShadowRatio = gkRamp.a * gkShadeApply;
     vec3 gkLitA = mix(gkBase, gkShade.rgb * gkShadeMultiply, gkShadowRatio);
     vec3 gkRampTint = mix(gkRamp.rgb, gkRamp.rgb * gkShadeMultiply, gkRamp.a);
@@ -307,10 +317,8 @@ if (gkUseShade) {
     gkAlbedo = mix(vec3(gkLum), gkAlbedo, gkSkinSat);
 }
 #ifdef GK_EYE_HIGHLIGHT
-// ShaderType 5: texel * 2.996 (HDR material colour) * _EyeHighlightColor. It
-// then runs the normal actor path; the old special case that bypassed the
-// BRDF and zeroed the environment was Gakumas-Player-only.
-gkAlbedo *= 2.99607849 * gkEyeHighlightColor * opacity;
+// ShaderType 5 uses the atlas RGB and expression opacity, independent of atlas alpha.
+gkAlbedo = diffuseColor.rgb * 2.99607849 * gkEyeHighlightColor * opacity;
 #endif
 
 // PBR diffuse / specular / Fresnel.
@@ -330,6 +338,10 @@ gkGrazing = clamp(gkSmoothness + 0.04, 0.0, 1.0);
 #endif
 float gkFresnelTerm = pow(clamp(1.0 - gkMatNormal.z, 0.0, 1.0), 4.0);
 vec3 gkEnvBrdf = (1.0 / (gkRoughness2 + 1.0)) * mix(gkSpecF0, vec3(gkGrazing), gkFresnelTerm);
+#ifdef GK_EYE_HIGHLIGHT
+// Black texels must contribute zero even under specular fill or a white rim.
+gkEnvBrdf = vec3(0.0);
+#endif
 
 vec3 gkSky = gkActorSH[0] - gkActorSH[6];
 gkSky += gkActorSH[3] * gkSceneNormal.x + gkActorSH[1] * gkSceneNormal.y + gkActorSH[2] * gkSceneNormal.z;
@@ -435,6 +447,7 @@ if (gkAddLightCount > 0 && gkAddLightScale > 0.0) {
 }
 reflectedLight.directDiffuse += gkAdditional * gkAddLightScale;
 
+#ifndef GK_EYE_HIGHLIGHT
 // Rim: game uses the view-space normal against matCapRimLight.xyz, weight
 // min(2 * def.r, 1) * vertex A nibble; the HDR rim colour already includes
 // intensity. gkRimStrength is this project's separate look control.
@@ -443,6 +456,7 @@ float gkRim = pow(clamp(1.0 - dot(gkNormalView, gkRimDir), 0.0, 1.0), max(gkRimP
 gkRim = min(gkRim, 1.0) * gkRimBase;
 vec3 gkRimLit = mix(vec3(1.0), gkAlbedo, clamp(gkRimAlbedo, 0.0, 1.0)) * gkRimColor * gkRimStrength * gkRim;
 reflectedLight.directDiffuse += gkRimLit + gkShadeAdditive * gkRamp.a;
+#endif
 
 if (gkDebugView > 0) {
     vec3 gkDebugColor = diffuseColor.rgb;

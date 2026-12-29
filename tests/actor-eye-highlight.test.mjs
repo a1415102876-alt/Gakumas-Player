@@ -54,7 +54,9 @@ test('injected highlight shader uses the captured HDR multiplier, scene tint and
     const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
     injectActorShader(shader, {});
     const glsl = shader.fragmentShader;
-    assert.match(glsl, /gkActorColor = diffuseColor\.rgb \* 2\.99607849 \* gkEyeHighlightColor \* opacity;/);
+    assert.match(glsl, /#ifdef GK_EYE_HIGHLIGHT\s+if \(opacity <= 0\.0\) discard;/);
+    assert.match(glsl, /gkAlbedo = diffuseColor\.rgb \* 2\.99607849 \* gkEyeHighlightColor \* opacity;/);
     assert.match(glsl, /#ifdef GK_EYE_HIGHLIGHT\s+(?:\/\/.*\n\s*)*gkEnvBrdf = vec3\(0\.0\)/);
+    assert.match(glsl, /#ifndef GK_EYE_HIGHLIGHT[^#]*directDiffuse \+= gkRimLit[^#]*#endif/);
     assert.doesNotMatch(glsl, /gkEyeHighlightMask/);
 });

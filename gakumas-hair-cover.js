@@ -82,7 +82,9 @@ export class HairCoverStage {
         material.stencilFunc = THREE.LessStencilFunc;
         material.stencilRef = 64;
         material.stencilFuncMask = 108;
-        material.stencilWriteMask = 0;
+        // KEEP preserves every stencil bit during this draw. WebGL also applies
+        // the write mask to the next clear, so leave all bits writable.
+        material.stencilWriteMask = 0xff;
         material.stencilFail = THREE.KeepStencilOp;
         material.stencilZFail = THREE.KeepStencilOp;
         material.stencilZPass = THREE.KeepStencilOp;

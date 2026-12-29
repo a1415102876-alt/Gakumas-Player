@@ -180,12 +180,9 @@ void main() {
         gkTanLen = rawTanLen;
         vec3 tanDir = tangent.xyz;
         #ifdef USE_SKINNING
-            mat4 gkSkinMat = mat4( 0.0 );
-            gkSkinMat += skinWeight.x * boneMatX;
-            gkSkinMat += skinWeight.y * boneMatY;
-            gkSkinMat += skinWeight.z * boneMatZ;
-            gkSkinMat += skinWeight.w * boneMatW;
-            vec3 skinnedTan = mat3( gkSkinMat ) * tangent.xyz;
+            // skinnormal_vertex converts the bone blend back to mesh space.
+            // Using the raw bone matrices would apply the root rotation again in normalMatrix.
+            vec3 skinnedTan = mat3( skinMatrix ) * tangent.xyz;
             float skinnedTanLen = length( skinnedTan );
             tanDir = skinnedTanLen > 0.000001 ? skinnedTan * ( rawTanLen / skinnedTanLen ) : tangent.xyz;
         #endif
