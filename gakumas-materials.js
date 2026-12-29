@@ -113,7 +113,10 @@ export function selectMaterialTextures(material, entries) {
 }
 
 export function textureUsesColorSpace(kind) {
-    return !['def', 'anisotropic'].includes(kind);
+    // Gakumas-Player's R2 *_def.png RGB channels are stored sRGB-encoded (alpha
+    // stays linear), unlike raw linear BC7 exports. Verified on hmsz and fktn:
+    // hardware sRGB decode recovers the exact linear _DefMap values.
+    return kind !== 'anisotropic';
 }
 
 export function setTextureColorSpace(texture, colorSpace) {

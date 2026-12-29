@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { materialSpecularScale, selectMaterialTextures, textureDescriptor } from '../gakumas-materials.js';
+import { materialSpecularScale, selectMaterialTextures, textureDescriptor, textureUsesColorSpace } from '../gakumas-materials.js';
 
 const shaderPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'gakumas-shader.js');
 const shaderSource = fs.readFileSync(shaderPath, 'utf8');
@@ -19,6 +19,20 @@ test('Agitato specular reduction is limited to Lilia clothing materials', () => 
 test('actor shader applies the per-material scale to direct and environment specular', () => {
     assert.match(shaderSource, /uniform float gkMaterialSpecularScale;/);
     assert.match(shaderSource, /gkSpecMask \*= gkMaterialSpecularScale;/);
+});
+
+test('actor def RGB is decoded on upload and the anisotropic data stays linear', () => {
+    assert.equal(textureUsesColorSpace('def'), true);
+    assert.equal(textureUsesColorSpace('anisotropic'), false);
+});
+
+test('world lighting compares both face normals with the key in scene space', () => {
+    assert.match(shaderSource, /gkReflScene = normalize\(mat3\(gkWorldToScene\) \* gkReflWS\)/);
+    assert.match(shaderSource, /gkNdlRefl = gkMainLightWorld > 0\.5 \? dot\(gkReflScene, gkLight\) : dot\(gkReflMat, gkLight\)/);
+});
+
+test('a missing ramp still shades materials with a shade map', () => {
+    assert.match(shaderSource, /if \(gkHasRamp > 0\.5\) \{\s*gkRamp = texture2D\(gkRampMap,[^}]*\} else \{[^}]*smoothstep\([^)]*gkLighting\)[^}]*gkRamp = vec4\(/);
 });
 
 const textureEntries = names => names.map(name => ({ ...textureDescriptor(name), name }));
